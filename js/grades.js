@@ -7,7 +7,7 @@ const full3=g=>g&&avg(g)!=null&&g.r1!=null&&g.r2!=null,need=(g,t)=>Math.ceil((t-
 const exN=k=>k==='pe'?'ДЗ':'Экзамен',cutT=t=>t.length>45?t.slice(0,40)+' ...':t,f2=x=>x==null?'':Number.isInteger(x)?String(x):x.toFixed(2);
 const gpa=()=>{const G=gr(),a=SUBS.map(s=>total(G[s.k])).filter(x=>x!=null);return a.length?{n:a.length,avg:r2(a.reduce((x,y)=>x+y,0)/a.length),gpa:r2(a.reduce((x,y)=>x+ +letter(Math.round(y))[2].replace(',','.'),0)/a.length)}:null};
 const gIn=(k,f,v,t)=>`<input inputmode="decimal" placeholder=" " data-g="${f}" data-k="${k}" value="${v==null?'':v}" aria-label="${t}"${f==='c'&&((gr()[k]||{}).m||[]).length?' readonly title="Среднее из текущих оценок"':''} autocomplete="off">`;
-const gBar=()=>`<div class="gbar"><label class="gl1">Цель <select id="goal">${[50,60,70,75,80,85,90,95].map(x=>`<option${x===SET.goal?' selected':''}>${x}</option>`).join('')}</select></label><button class="btn o" data-a="imp">Взять из Platonus</button><button class="btn" data-a="gst">Ввести оценки</button></div>`;
+const gBar=()=>`<div class="gbar"><label class="gl1">Цель <select id="goal">${[50,60,70,75,80,85,90,95].map(x=>`<option${x===SET.goal?' selected':''}>${x}</option>`).join('')}</select></label><button class="btn" data-a="imp">Взять из Platonus</button></div>`;
 const hintG=(k,g)=>{if(!g||rate(g)==null)return'';const t=total(g);if(t!=null)return t>=SET.goal?`Цель ${SET.goal} достигнута`:`До цели не хватило ${f2(r2(SET.goal-t))}`;if(!full3(g))return'Впиши РК 1 и РК 2, посчитаю экзамен';const r=rate(g);if(r<50)return'Рейтинг ниже 50, допуска нет';return`Для ${SET.goal} на экзамене нужно: ${needT(need(g,SET.goal))}`};
 const teach=k=>{const l=SCH.tpl.find(x=>x.k===k&&x.kind==='Л')||SCH.tpl.find(x=>x.k===k)||{no:'',teacher:''};return{no:l.no,t:l.teacher.replace(/^(\S+) (\S)\S* (\S)\S*$/,'$1 $2.$3')}};
 function gPlat(s,i){const g=gr()[s.k]||{},r=rate(g),f=total(g),c=f==null?'#95a5a6':f>=90?'#2ecc71':f>=50?'#3498db':'#e74c3c',t=teach(s.k),v=(x,n)=>`<span><b>${x}</b>${n}</span>`;
@@ -15,12 +15,12 @@ function gPlat(s,i){const g=gr()[s.k]||{},r=rate(g),f=total(g),c=f==null?'#95a5a
 const gCol=v=>v==null||!v?'#e5e5ea':v>=90?'#34c759':v>=70?'#5aa9e6':v>=50?'#e3c92c':'#f0413b';
 function gSp(s,i){const g=gr()[s.k]||{},ring=(f,v,t)=>`<label class="rn1${f?'':' ro'}"><span class="rw"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" style="stroke:${gCol(v)};stroke-dasharray:${(v||0)*1.005} 101"/></svg>${f?gIn(s.k,f,v,t):`<b class="num">${v==null?0:Math.round(v)}</b>`}</span>${t}</label>`;
  return`<section class="gs" data-c="${s.k}"><header><div><b>${esc(s.name)}</b><small>${esc(teach(s.k).t)}</small></div><button class="lk" data-a="ged" data-k="${s.k}">Текущие${(g.m||[]).length?': '+g.m.length:''}</button></header><div class="gr4">${ring('c',avg(g),'Ср. тек.')}${ring('',rate(g),'Рейтинг')}${ring('e',g.e,exN(s.k))}${ring('',total(g),'Итог')}${ring('r1',g.r1,'РК 1')}${ring('r2',g.r2,'РК 2')}</div><p class="jhint">${hintG(s.k,g)}</p></section>`}
-const sumG=()=>{const a=gpa();return a?`<div class="gsum"><span>Средний итог <b class="num">${f2(a.avg)}</b></span><span>GPA <b class="num">${a.gpa.toFixed(2)}</b></span><span class="mu">по ${plural(a.n,'предмету','предметам','предметам')}</span></div>`:'<p class="mu">Нажми на клетку и впиши балл или открой «Ввести оценки». Они остаются только на этом устройстве.</p>'};
-PG.gra=()=>graM()==='sp'?`<div class="gsp"><header><h1>Оценки</h1>${gBar()}</header>${sumG()}<div class="gsg">${SUBS.map(gSp).join('')}</div></div>`:shell(bc('Журнал обучающегося')+`<div class="card jcrd"><div class="fl2"><label>Год:<select><option>2026</option></select></label><label>Академический период:<select><option>1</option></select></label>${gBar()}</div>${sumG()}<div class="jr">${SUBS.map(gPlat).join('')}</div></div>`);
+const sumG=()=>{const a=gpa();return a?`<div class="gsum"><span>Средний итог <b class="num">${f2(a.avg)}</b></span><span>GPA <b class="num">${a.gpa.toFixed(2)}</b></span><span class="mu">по ${plural(a.n,'предмету','предметам','предметам')}</span></div>`:'<p class="mu">Нажми на клетку и впиши балл. Оценки остаются только на этом устройстве.</p>'};
+PG.gra=()=>graM()==='sp'?`<div class="gsp"><header><h1>Оценки</h1>${gBar()}</header>${sumG()}<div class="gsg">${SUBS.map(gSp).join('')}</div></div>`:shell(bc('Журнал обучающегося')+`<div class="card jcrd"><div class="fl2"><p class="fx1"><span>Год:</span><b>2026</b></p><p class="fx1"><span>Академический период:</span><b>1</b></p>${gBar()}</div>${sumG()}<div class="jr">${SUBS.map(gPlat).join('')}</div></div>`);
 const num0=v=>{v=String(v==null?'':v).replace(',','.').trim();return v===''||!/^\d+(\.\d+)?$/.test(v)?null:Math.max(0,Math.min(100,r2(+v)))};
 /* сохранить клетку, не теряя фокус в соседней */
 function setG(k,f,v){const G=gr(),g=G[k]=G[k]||{};if(v==null)delete g[f];else g[f]=v;if(!Object.keys(g).length)delete G[k];store('gr',G);setTimeout(()=>reG(k),0);if(R3)R3.redo()}
-function reG(k){const el=$(`[data-c="${k}"]`);if(!el)return;const a=document.activeElement,f=a&&a.dataset&&a.dataset.k===k?a.dataset.g:'';const t=document.createElement('div'),ol=[...el.querySelectorAll('circle')].map(c=>[c.getAttribute('class'),c.style.strokeDasharray,c.style.strokeDashoffset]);t.innerHTML=(isPh()&&graM()==='sp'?pjV:graM()==='sp'?gSp:gPlat)(S[k]);const nw=[...t.querySelectorAll('circle')];el.replaceWith(t.firstChild);nw.forEach((c,i)=>{const o=ol[i];if(!c.classList.contains('v')||!o||!o[0])return;const a=c.style.strokeDasharray,b=c.style.strokeDashoffset;c.style.strokeDasharray=o[1];c.style.strokeDashoffset=o[2];c.getBoundingClientRect();c.style.strokeDasharray=a;c.style.strokeDashoffset=b});if(f){const n=$(`[data-c="${k}"] [data-g="${f}"]`);if(n){n.focus();n.select()}}const s=$('.gsum');if(s||gpa()){const x=document.createElement('div');x.innerHTML=sumG();const o=s||$('.jcrd>.mu,.gsp>.mu');if(o)o.replaceWith(x.firstChild)}}
+function reG(k){if(isPh()&&graM()==='sp')return pUp(k);const el=$(`[data-c="${k}"]`);if(!el)return;const a=document.activeElement,f=a&&a.dataset&&a.dataset.k===k?a.dataset.g:'';const t=document.createElement('div'),ol=[...el.querySelectorAll('circle')].map(c=>[c.getAttribute('class'),c.style.strokeDasharray,c.style.strokeDashoffset]);t.innerHTML=(graM()==='sp'?gSp:gPlat)(S[k]);const nw=[...t.querySelectorAll('circle')];el.replaceWith(t.firstChild);nw.forEach((c,i)=>{const o=ol[i];if(!c.classList.contains('v')||!o||!o[0])return;const a=c.style.strokeDasharray,b=c.style.strokeDashoffset;c.style.strokeDasharray=o[1];c.style.strokeDashoffset=o[2];c.getBoundingClientRect();c.style.strokeDasharray=a;c.style.strokeDashoffset=b});if(f){const n=$(`[data-c="${k}"] [data-g="${f}"]`);if(n){n.focus();n.select()}}const s=$('.gsum');if(s||gpa()){const x=document.createElement('div');x.innerHTML=sumG();const o=s||$('.jcrd>.mu,.gsp>.mu');if(o)o.replaceWith(x.firstChild)}}
 /* ===== ввод оценок: одно окно на компьютере и на телефоне. Всё сохраняется сразу, «Дальше» ведёт по клеткам и предметам.
    На телефоне своя цифровая клавиатура, чтобы системная не закрывала поля ===== */
 let GK='';
@@ -32,13 +32,15 @@ function gedH(k){const g=gr()[k]||{},i=SUBS.findIndex(s=>s.k===k),ph=phM(),f=(n,
  return`<div class="ged"><header><button class="rb1" data-a="gen" data-n="-1"${i?'':' disabled'} aria-label="Предыдущий предмет"><i class="bx bx-chevron-left"></i></button><h2>${esc(ph?S[k].short:S[k].name)}<small>${i+1} из ${SUBS.length}</small></h2><button class="rb1" data-a="gen" data-n="1"${i<SUBS.length-1?'':' disabled'} aria-label="Следующий предмет"><i class="bx bx-chevron-right"></i></button></header>
  <h3>Текущие оценки</h3><div class="gem">${gemH(k)}</div><div class="ge3">${f('r1','РК 1')}${f('r2','РК 2')}${f('e',exN(k))}</div><div class="geo">${geoH(k)}</div>
  ${ph?`<div class="gpd">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(x=>`<button data-a="gep" data-v="${x}"${x==='del'?' aria-label="Стереть"><i class="bx bx-left-arrow-alt"></i>':'>'+x}</button>`).join('')}</div>`:''}
- <div class="ged-b"><button class="btn o" data-a="gex">Очистить</button><button class="btn o" data-a="cls">Закрыть</button><button class="btn" data-a="geo">Дальше</button></div></div>`}
+ <div class="ged-b"><button class="btn o" data-a="gex">Очистить</button><button class="btn" data-a="geo">Дальше</button></div></div>`}
 const gTo=e=>{if(e){e.focus();e.select()}};
 function gedO(k,f){GK=k;dlg(gedH(k),'540px');$('#dlg').classList.add('gef');gTo(f?$(`.ged [data-ge="${f}"]`):$('#gnw'))}
 const gSav=()=>{reG(GK);if(R3)R3.redo()};
 /* добавить оценку из поля; можно сразу несколько через пробел */
 function gAdd(){const i=$('#gnw'),v=i.value.replace(/(\d),(\d)/g,'$1.$2').split(/[\s;,]+/).filter(Boolean).map(num0);if(!v.length)return false;if(v.some(x=>x==null)){toast('Впиши оценку от 0 до 100');i.select();return true}
- const G=gr(),g=G[GK]=G[GK]||{};g.m=(g.m||[]).concat(v);delete g.c;store('gr',G);gRe();return true}
+ const G=gr(),g=G[GK]=G[GK]||{};g.m=(g.m||(g.c!=null?[g.c]:[])).concat(v);delete g.c;store('gr',G);gRe();return true}
+/* средняя из списка: нажатие открывает список */
+document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input[data-g=c][readonly]'))gedO(t.dataset.k)});
 const gRe=()=>{$('.gem').innerHTML=gemH(GK);$('.geo').innerHTML=geoH(GK);gTo($('#gnw'));gSav()};
 /* следующая клетка, а после экзамена следующий предмет */
 function gNx(){const a=document.activeElement,l=gFs();if(a&&a.id==='gnw'&&gAdd())return;const i=l.indexOf(a);let n=l[i+1];if(n&&n.dataset.ge==='c'&&a.id==='gnw')n=l.find(x=>x.dataset.ge==='r1');if(n)return gTo(n);const s=SUBS[SUBS.findIndex(s=>s.k===GK)+1];if(s)gedO(s.k);else{$('#dlg').close();toast('Оценки сохранены')}}
@@ -51,8 +53,6 @@ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest(
 Object.assign(AC,{
 
  marks(e){if(S[e.k])gedO(e.k)},ged(e,ev){if(!S[e.k])return;gedO(e.k)},
- /* первый предмет, где чего-то не хватает */
- gst(){const G=gr();gedO((SUBS.find(s=>!full3(G[s.k])||G[s.k].e==null)||SUBS[0]).k)},
  gen(e){const s=SUBS[SUBS.findIndex(s=>s.k===GK)+ +e.n];if(s)gedO(s.k)},gea(){if(!gAdd())gTo($('#gnw'))},geo(){gNx()},
  gep(e){const l=gFs(),i=l.includes(document.activeElement)?document.activeElement:l[0];if(!i)return;if(document.activeElement!==i)i.focus();const a=i.selectionStart,b=i.selectionEnd,v=i.value;let s=e.v==='del'?(a===b?v.slice(0,Math.max(0,a-1)):v.slice(0,a))+v.slice(b):v.slice(0,a)+e.v+v.slice(b);if(e.v!=='del'&&/\d{4}/.test(s))return;const p=e.v==='del'?(a===b?Math.max(0,a-1):a):a+1;i.value=s;i.setSelectionRange(p,p);i.dispatchEvent(new Event('input',{bubbles:true}))},
  gex(){const k=GK;ask('Очистить оценки?',esc(S[k].name),'Очистить',()=>{const G=gr();delete G[k];store('gr',G);reG(k);if(R3)R3.redo();gedO(k)})},
@@ -63,15 +63,27 @@ Object.assign(AC,{
 });
 /* ===== данные из программы ===== */
 const unpack=async s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(await inflate(Uint8Array.from(b,c=>c.charCodeAt(0)))))};
-const kByName=n=>{const a=norm(n);const s=SUBS.find(s=>norm(s.name)===a)||SUBS.find(s=>{const b=norm(s.name);return a.length>5&&(b.startsWith(a)||a.startsWith(b))});return s?s.k:null};
+/* название из Platonus или Timetable -> наш предмет. «C ++ Builder» и «C++Builder» одно и то же, а русское и английское название сходятся по латинским словам. Второе число: насколько похоже */
+const nmW=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s*\+\s*/g,'+').replace(/\+\+(?=[a-zа-я])/g,'++ ').replace(/[^a-zа-яәіңғүұқөһ0-9+#]+/g,' ').trim(),kir=t=>/[а-я]/.test(t);
+function kMatch(n){const a=nmW(n),w=a.split(' ').filter(x=>x.length>2);let k=null,top=0;if(a)SUBS.forEach(s=>{const b=nmW(s.name),v=b.split(' ').filter(x=>x.length>2),c=w.filter(x=>v.includes(x)),m=Math.min(w.length,v.length),
+ q=a===b?4:a.length>5&&(b.startsWith(a)||a.startsWith(b))?3:m>1&&c.length/m>=.8?2:kir(a)!==kir(b)&&(c.length>1||c.some(x=>x.includes('+')))?1:0;if(q>top){top=q;k=s.k}});return[k,top]}
+const kByName=n=>kMatch(n)[0];
 async function readProg(t){t=String(t).trim();const m=t.match(/studyplay-(grades|timetable):([\w\-+\/=]+)/);return m?unpack(m[2]):JSON.parse(t)}
 /* оценки остаются только в этом браузере */
-function grImp(d){const G=gr();let n=0;[].concat(d.subjects).forEach(s=>{const k=kByName(s.subject);if(!k)return;const x=s.exams||{},g={},ek=Object.keys(x).find(y=>/^экз/i.test(y))||Object.keys(x).find(y=>/^(дз|диф|зач)/i.test(y)),m=[].concat(s.current||[]).map(c=>num0(c&&c.mark)).filter(v=>v!=null),set=(f,v)=>{if(v!=null)g[f]=v};if(m.length)g.m=m;else set('c',num0(x['Ср.тек.']));set('r1',num0(x['РК 1']));set('r2',num0(x['РК 2']));const e=ek?num0(x[ek]):null;if(!(e===0&&!/^экз/i.test(ek)))set('e',e);if(Object.keys(g).length){G[k]=g;n++}});store('gr',G);return n}
+/* то, что есть в Platonus, главнее. Своё, вписанное руками, остаётся только там, где в Platonus пусто или ещё 0. store('grp'): что взяли в прошлый раз */
+function grImp(d){const G=gr(),P=store('grp')||{},hit={},miss=[];
+ [].concat(d.subjects||[]).forEach(s=>{const x=s.exams||{},ks=Object.keys(x),by=re=>{const y=ks.find(y=>re.test(y.trim()));return y==null?null:num0(x[y])},ek=ks.find(y=>/^экз/i.test(y.trim()))||ks.find(y=>!/^(ср|рк|рейт|итог)/i.test(y.trim())&&num0(x[y])!=null),m=[].concat(s.current||[]).map(c=>num0(c&&c.mark)).filter(v=>v!=null),p={c:by(/^ср/i),r1:by(/^рк\s*1/i),r2:by(/^рк\s*2/i),e:ek?num0(x[ek]):null};
+  if(p.e===0&&!/^экз/i.test(ek.trim()))p.e=null;if(m.length)p.m=m;if(!m.length&&Object.values(p).every(v=>v==null))return;const[k,q]=kMatch(s.subject);if(!k)return void miss.push(s.subject);if(!hit[k]||hit[k].q<q)hit[k]={q,p}});
+ Object.keys(hit).forEach(k=>{const p=hit[k].p,o=G[k]||{},l=P[k]||{},g={},cs=x=>JSON.stringify([x.m||null,x.c==null?null:x.c]),me=((o.m||[]).length||o.c!=null)&&cs(o)!==l.mc;
+  if(p.m)g.m=p.m;else if(p.c!=null&&(p.c||!me))g.c=p.c;else if(me){if(o.m)g.m=o.m;else g.c=o.c}
+  ['r1','r2','e'].forEach(f=>{const own=o[f]!=null&&o[f]!==l[f],v=p[f]==null||p[f]===0&&own?own?o[f]:null:p[f];if(v!=null)g[f]=v});
+  G[k]=g;P[k]={r1:p.r1,r2:p.r2,e:p.e,mc:p.m||p.c!=null?cs(g):''}});
+ store('gr',G);store('grp',P);return{n:Object.keys(hit).length,miss}}
 async function importText(t){
  let d;try{d=await readProg(t);if(!d||!/^studyplay-/.test(d.format))throw 0}catch(e){toast('Это не данные программы «Сборщик»');return false}
- const out=[];if(d.format==='studyplay-grades'&&d.subjects){const n=grImp(d);out.push(`оценки: ${plural(n,'предмет','предмета','предметов')}`)}
- const tt=d.format==='studyplay-timetable'?d:d.timetable;if(tt&&tt.weeks){const r=readTT(tt),w=store('ttw')||{};Object.assign(w,r.weeks);store('ttw',w);if(r.ex.length)store('ttx',r.ex);out.push('расписание: '+plural(Object.keys(r.weeks).length,'неделя','недели','недель'));await load();IX=null}
- if(!out.length){toast('Новых данных нет');return false}if($('#dlg').open)$('#dlg').close();toast('Взял '+out.join(', '));if(R3)R3.redo();if(page)draw(1);return true}
+ const out=[];let miss=[];if(d.format==='studyplay-grades'&&d.subjects){const r=grImp(d);miss=r.miss;if(r.n)out.push(`оценки: ${plural(r.n,'предмет','предмета','предметов')}`)}
+ const tt=d.format==='studyplay-timetable'?d:d.timetable;if(tt&&tt.weeks){const r=readTT(tt),w=store('ttw')||{};miss=miss.concat(r.miss);Object.assign(w,r.weeks);store('ttw',w);if(r.ex.length)store('ttx',r.ex);out.push('расписание: '+plural(Object.keys(r.weeks).length,'неделя','недели','недель'));await load();IX=null}
+ miss=[...new Set(miss)];const no=miss.length?'. Нет на сайте: '+miss.join(', '):'';if(!out.length){toast('Новых данных нет'+no);return false}if($('#dlg').open)$('#dlg').close();toast('Взял '+out.join(', ')+no);if(R3)R3.redo();if(page)draw(1);return true}
 /* таблица Timetable -> пары. add(name) вызывается для незнакомых предметов */
 function parseTT(html){const doc=new DOMParser().parseFromString(html,'text/html'),dn=D.map(x=>x.toLowerCase()),o=[],day=c=>{const t=norm(c.textContent);return dn.findIndex(d=>t.startsWith(d))};
  const t=[...doc.querySelectorAll('table')].map(t=>[t,[...t.rows].find(r=>[...r.cells].filter(c=>day(c)>=0).length>2)]).find(x=>x[1]);if(!t)return o;const rows=[...t[0].rows],H=[...t[1].cells];

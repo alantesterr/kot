@@ -34,7 +34,7 @@ function setKey(e){e.preventDefault();const k=KS;if(e.key==='Escape'){KS='';retu
 
 /* ===== нажатия ===== */
 document.addEventListener('click',ev=>{const t=ev.target;if(KS&&!t.closest('[data-a=kset]')){KS='';draw(1)}const f=t.closest('[data-f]');if(f){seeFile(FILES[f.dataset.f]);return}
- const g=t.closest('[data-go]');if(g){if($('#dlg').open)$('#dlg').close();return void go(g.dataset.go)}const b=t.closest('[data-a]');if(b){if(!b.disabled&&AC[b.dataset.a])AC[b.dataset.a](b.dataset,ev,b);return}
+ const g=t.closest('[data-go]');if(g){if($('#dlg').open)$('#dlg').close();return void go(g.dataset.go)}const b=t.closest('[data-a]');if(b){if(b.closest('.avm'))$('#pop').classList.remove('on');if(!b.disabled&&AC[b.dataset.a])AC[b.dataset.a](b.dataset,ev,b);return}
  if(t.closest('#bub'))return $('#bub').classList.remove('on');
  if(t===$('#dlg'))return $('#dlg').close();if(t.id==='shade'||t.id==='fnd')return closeAll();
  if(t.id==='dim'){if($('#pan').classList.contains('on')||$('#pop').classList.contains('on'))return closeAll();return live()?toast(LVT):void go('')}
@@ -44,7 +44,7 @@ document.addEventListener('submit',e=>{const f=e.target,v=Object.fromEntries(new
  if(f.id==='hwf')hwAdd(v);else if(f.id==='ownf')ownS(f.dataset.i,v);
  else if(f.id==='fdf')newDir(v.n);else if(f.id==='sayf')say(v.q);else admForm(f)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cr'){cEx=+t.value;$('#cv').textContent=cEx;$('#ct').innerHTML=calc()}else if(t.closest('#fnd'))find(t.value);else if(t.id==='fq'){fQ=t.value;draw(1)}else if(t.dataset.key&&Z){Z.a[t.dataset.q]=t.value;saveZ();const n=$(`.pn[data-n][data-i="${t.dataset.q}"]`),a=$('#ans');if(n)n.classList.toggle('a',ansd(+t.dataset.q));if(a)a.textContent=answN();owPick(+t.dataset.q)}});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.g)setG(d.k,d.g,num0(t.value));else if(d.ad)adSet(t);else if(d.key);else if(d.q&&Z)pickA(t);else if(t.id==='cs'){cSub=t.value;$('#ct').innerHTML=calc()}else if(d.fm)moveF(d.fm,t.value);else if(t.id==='wsel')AC.wk({w:t.value});else if(t.id==='goal'){setv('goal',+t.value);draw(1)}else if(t.id==='qs')AC.q({i:t.value});else if(t.id==='rsel')go(`sub/${arg[0]}/${arg[1]}/${t.value}`);else if(t.id==='snm'){setv('name',t.value.trim());rail()}else if(t.id==='adw'){adW=t.value;draw(1)}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.g)setG(d.k,d.g,num0(t.value));else if(d.ad)adSet(t);else if(d.key);else if(d.q&&Z)pickA(t);else if(t.id==='cs'){cSub=t.value;$('#ct').innerHTML=calc()}else if(t.id==='wsel')AC.wk({w:t.value});else if(t.id==='goal'){setv('goal',+t.value);draw(1)}else if(t.id==='qs')AC.q({i:t.value});else if(t.id==='rsel')go(`sub/${arg[0]}/${arg[1]}/${t.value}`);else if(t.id==='snm'){setv('name',t.value.trim());rail()}else if(t.id==='adw'){adW=t.value;draw(1)}});
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.g&&!e.target.readOnly)e.target.select()});
 document.addEventListener('keydown',e=>{
  if(KS)return setKey(e);
