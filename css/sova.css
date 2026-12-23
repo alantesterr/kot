@@ -372,3 +372,4 @@ body.ph #win,body.ph.full #win{width:100vw;height:100vh;height:100dvh;left:0;top
 .ph .ddb{flex-wrap:nowrap}.ph .ddb small{flex:none;max-width:84px;white-space:normal;text-align:right}
 /* админ: собрать */
 .adc{border:1px solid #dfe4ea;border-radius:10px;margin:0 0 12px;padding:4px 14px}.adc header{display:flex;justify-content:space-between;gap:12px;padding:9px 0}.adc>div{display:flex;align-items:center;gap:12px;border-top:1px solid #e9edf1;padding:8px 0}.adc label{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;cursor:pointer;overflow-wrap:anywhere}.adc input{width:18px;height:18px;flex:none;margin:2px 0 0}.adc small{display:block;color:#5d6b7a;font-size:14px}.adc select{height:36px;border:1px solid #c4ccd4;border-radius:6px;background:#fff;max-width:130px}.ad .stc>p{max-width:70ch;margin:0 0 12px}
+.ad .btn{white-space:normal;max-width:100%;height:auto;min-height:38px}

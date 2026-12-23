@@ -1,5 +1,5 @@
 ﻿# Программа «Сборщик» для сайта: оценки из Platonus + расписание со ссылками из Timetable.
-# Всё в одном окне: вход, подключение кнопок сайта, выбор браузера, «Получить всё».
+# Всё в одном окне: вход, подключение кнопок сайта, выбор браузера, «Собрать всё и передать на сайт».
 # Запуск: двойной щелчок по Sborshik.vbs
 
 param(
@@ -7,6 +7,7 @@ param(
     [switch]$Auto,          # запуск кнопкой с сайта: получить оценки, отдать сайту и закрыться
     [switch]$Schedule,      # вместе с -Auto: вместо оценок взять расписание с timetable.kgu.kz
     [switch]$All,           # вместе с -Auto: оценки, расписание и файлы курсов за один вход
+    [string]$Key,           # одноразовый ключ, который дал сайт
     [switch]$Files          # вместе с -Auto: скачать файлы курсов из учебной аудитории Platonus
 )
 
@@ -719,31 +720,109 @@ function To-DataTable($rows) {
     ,$dt
 }
 
+# ---------- передача на сайт без буфера ----------
+# Пока программа работает, она отвечает на http://127.0.0.1 (только этот компьютер): сайт сам забирает данные.
+# Отвечает только своему сайту и только по одноразовому ключу; раздаёт только файлы из списка «Файлы курсов».
+$SiteRx = '^(https://alantesterr\.github\.io|http://(127\.0\.0\.1|localhost):\d{2,5})$'
+$script:Give = $null
+$GiveScript = {
+    param($g, $rx)
+    while ($g.listener.IsListening) {
+        try { $c = $g.listener.GetContext() } catch { break }
+        try {
+            $q = $c.Request; $a = $c.Response; $o = [string]$q.Headers['Origin']
+            $a.Headers['Cache-Control'] = 'no-store'; $a.Headers['X-Content-Type-Options'] = 'nosniff'
+            if ($o -notmatch $rx) { $a.StatusCode = 403; continue }
+            $a.Headers['Access-Control-Allow-Origin'] = $o; $a.Headers['Vary'] = 'Origin'
+            if ($q.HttpMethod -eq 'OPTIONS') { $a.Headers['Access-Control-Allow-Private-Network'] = 'true'; $a.StatusCode = 204; continue }
+            if ($q.HttpMethod -ne 'GET' -or [string]$q.QueryString['k'] -cne $g.key) { $a.StatusCode = 403; continue }
+            $g.seen = $true; $g.last = [DateTime]::UtcNow
+            $txt = $null
+            switch ($q.Url.AbsolutePath) {
+                '/st' { $txt = @{ v = 2; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
+                '/data' { $txt = [string]$g.data }
+                '/list' { $txt = [string]$g.index }
+                '/bye' { $txt = '{}'; $g.bye = $true }
+                '/f' {
+                    $i = -1
+                    if ([int]::TryParse([string]$q.QueryString['i'], [ref]$i) -and $g.done -and $i -ge 0 -and $i -lt @($g.files).Count) {
+                        $root = [IO.Path]::GetFullPath($g.dir).TrimEnd('\') + '\'
+                        $full = [IO.Path]::GetFullPath((Join-Path $root (@($g.files)[$i] -replace '/', '\')))
+                        if ($full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and [IO.File]::Exists($full)) {
+                            $s = [IO.File]::OpenRead($full)
+                            try { $a.ContentType = 'application/octet-stream'; $a.ContentLength64 = $s.Length; $s.CopyTo($a.OutputStream) } finally { $s.Close() }
+                        } else { $a.StatusCode = 404 }
+                    } else { $a.StatusCode = 404 }
+                }
+                default { $a.StatusCode = 404 }
+            }
+            if ($null -ne $txt) { $b = [Text.Encoding]::UTF8.GetBytes($txt); $a.ContentType = 'application/json; charset=utf-8'; $a.ContentLength64 = $b.Length; $a.OutputStream.Write($b, 0, $b.Length) }
+            $g.last = [DateTime]::UtcNow
+        } catch {} finally { try { $c.Response.Close() } catch {} }
+    }
+}
+function Give-Start([string]$k) {
+    Give-Stop
+    foreach ($p in 47815, 47816, 47817) {
+        $l = New-Object Net.HttpListener; $l.Prefixes.Add("http://127.0.0.1:$p/")
+        try { $l.Start() } catch { $l.Close(); continue }
+        $g = [hashtable]::Synchronized(@{ key = $k; step = 'Начинаю'; done = $false; bad = @(); data = ''; index = ''; files = @(); dir = $FilesDir; last = [DateTime]::UtcNow; seen = $false; bye = $false; listener = $l })
+        $g.ps = [PowerShell]::Create(); [void]$g.ps.AddScript($GiveScript.ToString()).AddArgument($g).AddArgument($SiteRx); [void]$g.ps.BeginInvoke()
+        $script:Give = $g; return $true
+    }
+    $false
+}
+function Give-Stop { if ($script:Give) { try { $script:Give.listener.Stop(); $script:Give.listener.Close() } catch {}; $script:Give = $null } }
+function Give-Fill($res, $tt, $fr, $bad) {
+    $g = $script:Give
+    if ($res -or $tt) { $g.data = StudyPlay-Json $res $tt }
+    if ($fr) {
+        $g.index = [IO.File]::ReadAllText((Join-Path $FilesDir $FilesIndexName), [Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
+        $g.files = @((Parse-Json $g.index).files | ForEach-Object { [string]$_.path })
+    }
+    $g.bad = @($bad); $g.last = [DateTime]::UtcNow; $g.done = $true
+}
+function New-Key { [Guid]::NewGuid().ToString('N') }
+
+# ===== Тихий запуск кнопкой сайта: всё собрать и отдать сайту без окон =====
+if ($Auto -and $Key -cmatch '^[a-z0-9]{16,40}$' -and (Give-Start $Key)) {
+    $cr1 = Get-Creds (Load-Config); $g = $script:Give
+    $needPl = -not $Schedule; $needTt = $All -or $Schedule
+    if ((-not $needPl -or ($cr1.pl.login -and $cr1.pl.pw)) -and (-not $Schedule -or ($cr1.tt.login -and $cr1.tt.pw))) {
+        $st = [Action[string]]{ param($t) $script:Give.step = $t }
+        $res = $null; $tt = $null; $fr = $null; $bad = @()
+        function Wait-Cooldown($path) { while (($left = Cooldown-Left $path) -gt 0) { $script:Give.step = "Platonus и Timetable пускают раз в минуту, жду $left сек"; Start-Sleep -Milliseconds 900 } }
+        if ($needPl) {
+            Wait-Cooldown $lastPath
+            if (-not $Files) { try { $res = Fetch-Grades $cr1.pl.login $cr1.pl.pw $st } catch { $bad += 'Platonus: ' + (Friendly $_.Exception.Message 'pl') } }
+            if ($Files -or ($All -and $res)) { try { $fr = Fetch-CourseFiles $cr1.pl.login $cr1.pl.pw $st -Reuse:([bool]$res) } catch { $bad += 'Файлы: ' + (Friendly $_.Exception.Message 'pl') } }
+        }
+        if ($needTt) {
+            if ($cr1.tt.login -and $cr1.tt.pw) { Wait-Cooldown $ttLastPath; try { $tt = Fetch-Timetable $cr1.tt.login $cr1.tt.pw $st } catch { $bad += 'Timetable: ' + (Friendly $_.Exception.Message 'tt') } }
+            else { $bad += 'Timetable: в программе не сохранён пароль' }
+        }
+        Give-Fill $res $tt $fr $bad
+        # ждём, пока сайт заберёт; если он молчит, отдаём через буфер, как раньше
+        while (-not $g.bye -and ([DateTime]::UtcNow - $g.last).TotalSeconds -lt 120) { Start-Sleep -Milliseconds 200 }
+        Start-Sleep -Milliseconds 300
+        $took = $g.seen; $data = $g.data; Give-Stop
+        if (-not $took) {
+            $top0 = New-Object Windows.Forms.Form; $top0.TopMost = $true
+            if ($data) { [Windows.Forms.Clipboard]::SetText('studyplay-grades:' + (Pack-B64 $data)) }
+            [Windows.Forms.MessageBox]::Show($top0, $(if ($data) { 'Сайт не смог связаться с программой. Вернитесь на сайт и нажмите Ctrl+V.' } else { "Не получилось собрать.`n`n" + ($bad -join "`n") }), 'Сборщик', 'OK', 'Information') | Out-Null
+        }
+        return
+    }
+    $g.step = 'Введи логин и пароль в окне программы и нажми «Собрать всё и передать на сайт»'
+}
+
 # ===== Тихий запуск с сайта: пароль сохранён — окно не показываем =====
 # Кнопка «Обновить оценки» — только оценки, «Обновить расписание» (-Schedule) — только расписание.
 # Результат кладётся в буфер обмена для вкладки сайта, программа закрывается.
-if ($Auto) {
+if ($Auto -and -not $script:Give) {
     $c0 = Load-Config; $cr0 = Get-Creds $c0
     $top0 = New-Object Windows.Forms.Form; $top0.TopMost = $true   # чтобы сообщения не прятались за браузер
     $who = if ($Schedule) { $cr0.tt } else { $cr0.pl }
-    if ($All -and $cr0.pl.login -and $cr0.pl.pw) {
-        # кнопка «Собрать всё» в админке: один вход в Platonus, потом Timetable
-        $left = Cooldown-Left
-        if ($left -gt 0) { [Windows.Forms.MessageBox]::Show($top0, "Подождите $left сек: входить в Platonus можно не чаще раза в минуту.", 'Сборщик', 'OK', 'Information') | Out-Null; return }
-        $quiet = [Action[string]]{ param($t) }
-        $res = $null; $tt = $null; $fr = $null; $bad = @()
-        try { $res = Fetch-Grades $cr0.pl.login $cr0.pl.pw $quiet } catch { $bad += 'Оценки: ' + (Friendly $_.Exception.Message 'pl') }
-        if ($res) { try { $fr = Fetch-CourseFiles $cr0.pl.login $cr0.pl.pw $quiet -Reuse } catch { $bad += 'Файлы: ' + (Friendly $_.Exception.Message 'pl') } }
-        if ($cr0.tt.login -and $cr0.tt.pw) { try { $tt = Fetch-Timetable $cr0.tt.login $cr0.tt.pw $quiet } catch { $bad += 'Расписание: ' + (Friendly $_.Exception.Message 'tt') } }
-        else { $bad += 'Расписание: нет сохранённого пароля от Timetable' }
-        if ($res) { [Windows.Forms.Clipboard]::SetText('studyplay-grades:' + (Pack-B64 (StudyPlay-Json $res $tt))) }
-        elseif ($tt) { [Windows.Forms.Clipboard]::SetText('studyplay-timetable:' + (Pack-B64 ($tt | ConvertTo-Json -Depth 6 -Compress))) }
-        $m = if ($res -or $tt) { 'Готово. Вернитесь на сайт и нажмите Ctrl+V.' } else { 'Ничего не получилось собрать.' }
-        if ($fr) { $m += "`n`nФайлов в папке «Файлы курсов»: $($fr.Files), новых: $($fr.Added)." }
-        if ($bad) { $m += "`n`n" + ($bad -join "`n") }
-        [Windows.Forms.MessageBox]::Show($top0, $m, 'Сборщик', 'OK', $(if ($bad) { 'Warning' } else { 'Information' })) | Out-Null
-        return
-    }
     if ($Files -and $who.login -and $who.pw) {
         # кнопка «Скачать из Platonus» на сайте: файлы — в папку, потом показать её
         $left = Cooldown-Left
@@ -781,10 +860,10 @@ if ($Auto) {
         return
     }
     if ($Schedule) {   # пароль ещё не сохранён
-        [Windows.Forms.MessageBox]::Show($top0, 'Сначала откройте программу (Sborshik.vbs), введите логин и пароль, отметьте «Запомнить пароль» и нажмите «Получить всё». После этого кнопка «Обновить расписание» заработает.', 'Сборщик', 'OK', 'Information') | Out-Null
+        [Windows.Forms.MessageBox]::Show($top0, 'Сначала откройте программу (Sborshik.vbs), введите логин и пароль, отметьте «Запомнить пароль» и нажмите «Собрать всё и передать на сайт». После этого кнопка «Обновить расписание» заработает.', 'Сборщик', 'OK', 'Information') | Out-Null
         return
     }
-    # оценки без сохранённого пароля — покажем окно (ниже), после «Получить всё» оно закроется само
+    # оценки без сохранённого пароля — покажем окно (ниже), после «Собрать всё и передать на сайт» оно закроется само
 }
 
 # ================= ОКНО =================
@@ -843,19 +922,19 @@ $btnBrRefresh = New-Btn '↻'; $btnBrRefresh.Width = 34
 $btnOpen = New-Btn 'Открыть сайт'
 $btnOpen.BackColor = $blue; $btnOpen.ForeColor = [Drawing.Color]::White; $btnOpen.FlatStyle = 'Flat'
 $rl2 = New-Row; $rl2.Controls.AddRange(@((New-Label 'Открывать сайт в:'), $cbBrowser, $btnBrRefresh, $btnOpen))
-$lblLinkHint = New-Label 'Кнопки «Запустить программу» и «Собрать всё» работают во всех браузерах — каждый один раз спросит «Открыть приложение?».'
+$lblLinkHint = New-Label 'Кнопка «Собрать» на сайте работает во всех браузерах — каждый один раз спросит «Открыть приложение?».'
 $lblLinkHint.ForeColor = [Drawing.Color]::DimGray; $lblLinkHint.Margin = New-Object Windows.Forms.Padding(3, 2, 0, 2)
 $grpLink.Tag.Controls.AddRange(@($rl1, $rl2, $lblLinkHint))
 
 # --- 3. Получить всё ---
 $act = New-Object Windows.Forms.FlowLayoutPanel; $act.Dock = 'Top'; $act.Height = 46; $act.WrapContents = $false; $act.Padding = New-Object Windows.Forms.Padding(8, 8, 8, 0)
-$btnFetch = New-Btn 'Получить всё (оценки + расписание)'
+$btnFetch = New-Btn 'Собрать всё и передать на сайт'
 $btnFetch.BackColor = $blue; $btnFetch.ForeColor = [Drawing.Color]::White; $btnFetch.FlatStyle = 'Flat'
-$cbFiles = New-Object Windows.Forms.CheckBox; $cbFiles.Text = '+ файлы курсов'; $cbFiles.AutoSize = $true; $cbFiles.Margin = New-Object Windows.Forms.Padding(10, 7, 0, 0)
-$cbFiles.Checked = [bool]$cfg.withFiles
+$cbFiles = New-Object Windows.Forms.CheckBox; $cbFiles.Text = 'вместе с файлами'; $cbFiles.AutoSize = $true; $cbFiles.Margin = New-Object Windows.Forms.Padding(10, 7, 0, 0)
+$cbFiles.Checked = -not ($cfg.withFiles -eq $false)
 $btnFiles = New-Btn 'Только файлы курсов'
-$lblStatus = New-Label 'Введите логин и пароль и нажмите «Получить всё».'; $lblStatus.Margin = New-Object Windows.Forms.Padding(12, 7, 0, 0)
-$act.Controls.AddRange(@($btnFetch, $cbFiles, $btnFiles, $lblStatus))
+$lblStatus = New-Label 'Введите логин и пароль и нажмите «Собрать всё и передать на сайт».'; $lblStatus.Margin = New-Object Windows.Forms.Padding(12, 7, 0, 0)
+$act.Controls.AddRange(@($btnFetch, $cbFiles, $lblStatus))
 
 # --- нижняя панель ---
 $bottom = New-Object Windows.Forms.FlowLayoutPanel
@@ -865,7 +944,7 @@ $btnSave = New-Btn 'Сохранить в Excel' $false
 $btnCopy = New-Btn 'Скопировать оценки текстом' $false
 $btnShow = New-Btn 'Показать файл' $false
 $btnFilesDir = New-Btn 'Папка «Файлы курсов»' (Test-Path (Join-Path $FilesDir $FilesIndexName))
-$bottom.Controls.AddRange(@($btnSP, $btnSave, $btnCopy, $btnShow, $btnFilesDir))
+$bottom.Controls.AddRange(@($btnSave, $btnCopy, $btnShow, $btnFilesDir))
 
 # --- вкладки с таблицами ---
 $tabs = New-Object Windows.Forms.TabControl; $tabs.Dock = 'Fill'
@@ -980,17 +1059,24 @@ foreach ($g in $gridTt, $gridLinks) {
     })
 }
 
-# Запуск с сайта без сохранённого пароля: оценки кладутся в буфер обмена, вкладка Сборщик забирает их сама
-function Send-ToSite {
-    [Windows.Forms.Clipboard]::SetText('studyplay-grades:' + (Pack-B64 (StudyPlay-Json $script:Result $script:Tt)))
-    $lblStatus.Text = 'Готово! Вернитесь на сайт и нажмите Ctrl+V'
-    $script:CloseTimer = New-Object Windows.Forms.Timer; $script:CloseTimer.Interval = 1500
-    $script:CloseTimer.Add_Tick({ $script:CloseTimer.Stop(); $form.Close() }); $script:CloseTimer.Start()
+# Готово в окне: отдаём сайту. Если окно открыл не сайт, открываем сайт сами с одноразовым ключом.
+function Send-ToSite($fr, $errs) {
+    $fromSite = [bool]$script:Give
+    if (-not $fromSite) { if (-not (Give-Start (New-Key))) { $lblStatus.Text = 'Не получилось связаться с сайтом. Закройте другие окна «Сборщика» и повторите.'; return } }
+    Give-Fill $script:Result $script:Tt $fr $errs
+    if (-not $fromSite) { Open-Url ($SiteUrl + 'turbo.html#kot/' + $script:Give.key) }
+    $lblStatus.Text = 'Передаю на сайт…'
+    $script:TookTimer = New-Object Windows.Forms.Timer; $script:TookTimer.Interval = 500
+    $script:TookTimer.Add_Tick({
+        if (-not $script:Give) { $script:TookTimer.Stop(); return }
+        if ($script:Give.bye) { $script:TookTimer.Stop(); Give-Stop; $lblStatus.Text = 'Готово, сайт всё забрал. Окно можно закрыть.'; if ($Auto) { $form.Close() } }
+    })
+    $script:TookTimer.Start()
 }
 if ($Auto) {
     $form.Add_Shown({
         if ($tbLogin.Text -and $tbPass.Text) { $btnFetch.PerformClick() }
-        else { $lblStatus.Text = 'Введите логин и пароль, отметьте «Запомнить пароль» и нажмите «Получить всё».' }
+        else { $lblStatus.Text = 'Введите логин и пароль, отметьте «Запомнить пароль» и нажмите «Собрать всё и передать на сайт».' }
     })
 }
 
@@ -1015,7 +1101,7 @@ $btnFetch.Add_Click({
         if ($fr) { $parts += "файлов курсов: $($fr.Files)"; $btnFilesDir.Enabled = $true }
         $lblStatus.Text = 'Обновлено ' + (Get-Date).ToString('dd.MM.yyyy HH:mm') + $(if ($parts) { ' · ' + ($parts -join ' · ') } else { '' })
         if ($errs) { [Windows.Forms.MessageBox]::Show(($errs -join "`n`n"), 'Не всё получилось', 'OK', 'Warning') | Out-Null }
-        if ($Auto -and $script:Result) { Send-ToSite }
+        if ($script:Result -or $script:Tt -or $fr) { Send-ToSite $fr $errs }
     } finally { $btnFetch.Enabled = $true; $form.Cursor = 'Default' }
 })
 
@@ -1133,3 +1219,4 @@ if ($TestJournal) {
 }
 
 [void]$form.ShowDialog()
+Give-Stop
