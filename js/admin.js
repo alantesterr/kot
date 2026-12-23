@@ -3,7 +3,7 @@
 let AD=null,LOC=null,adW='',adE=null;
 const ADT=[['ann','Объявления'],['les','Пары'],['ex','Экзамены'],['hw','Домашка'],['files','Файлы'],['subj','Предметы'],['cal','Календарь'],['imp','Из Timetable'],['save','Сохранение']];
 const cl=x=>JSON.parse(JSON.stringify(x));
-async function adInit(){if(!AD){const[g,s]=await Promise.all([J('data/group.json'),J('data/schedule.json')]);g.news=g.news||[];g.homework=g.homework||[];['holidays','events','exams'].forEach(k=>s[k]=s[k]||[]);s.weeks=s.weeks||{};AD={g,s,o:cl({g,s}),up:{},del:[]}}if(LOC==null)LOC=await fetch('api/ping',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>!!(x&&x.kot),()=>false)}
+async function adInit(){if(!AD){const[g,s]=await Promise.all([J('data/group.json'),J('data/schedule.json')]);g.news=g.news||[];g.homework=g.homework||[];['holidays','events','exams'].forEach(k=>s[k]=s[k]||[]);s.weeks=s.weeks||{};AD={g,s,o:cl({g,s}),up:{},del:[]}}if(LOC==null)LOC=await (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?fetch:()=>Promise.reject())('api/ping',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>!!(x&&x.kot),()=>false)}
 const sid=k=>{const s=AD.g.subjects.find(x=>x.k===k),y=s&&AD.s.subjects.find(x=>x.name===s.name);return y?y.id:''},kid=i=>{const y=AD.s.subjects.find(x=>x.id===i),s=y&&AD.g.subjects.find(x=>x.name===y.name);return s?s.k:''};
 const opt=(l,v)=>l.map(x=>`<option value="${esc(x[0])}"${String(x[0])===String(v==null?'':v)?' selected':''}>${esc(x[1])}</option>`).join('');
 const kOpt=()=>AD.g.subjects.map(s=>[s.k,s.short]),tOpt=()=>AD.s.timeSlots.map(t=>[t.start,t.start]);
