@@ -124,6 +124,17 @@ const TR0=`Учебный процесс|Оқу үдерісі|Learning process
 Пятница|Жұма|Friday
 Суббота|Сенбі|Saturday
 Отмена|Бас тарту|Cancel
+Предметы и задания|Пәндер мен тапсырмалар|Subjects and tasks
+К столу|Үстелге|To the desk
+Студент|Студент|Student
+Таймер|Таймер|Timer
+Для вида: минута на вопрос, но не больше 40 минут. Когда время выйдет, тест не закроется|Көрініс үшін: әр сұраққа бір минут, бірақ 40 минуттан аспайды. Уақыт біткенде тест жабылмайды|For show: a minute per question, 40 minutes at most. The test stays open when time runs out
+Под каждым ответом будет короткий тест по этому вопросу|Әр жауаптың астында осы сұрақ бойынша қысқа тест болады|A short test on the question appears under each answer
+Устные вопросы|Ауызша сұрақтар|Oral questions
+Проверь себя|Өзіңді тексер|Check yourself
+Пройти ещё раз|Қайта өту|Try again
+До завершения осталось|Аяқталуына қалды|Time left
+До завершения осталось:|Аяқталуына қалды:|Time left:
 Не официальный сайт. Вид как в Platonus|Ресми сайт емес. Көрінісі Platonus сияқты|Unofficial site. Looks like Platonus`;
 const TRD={};TR0.split('\n').forEach(l=>{const[a,b,c]=l.split('|');TRD[a]={kz:b,en:c}});
 const trs=t=>LG!=='ru'&&TRD[t]?TRD[t][LG]:t;

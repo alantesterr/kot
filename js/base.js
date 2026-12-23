@@ -16,7 +16,7 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'sp',sch:'tt',test:'plat',inst:null,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
+const SET0={gra:'sp',sch:'tt',test:'plat',inst:null,tmr:1,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='tt'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */
