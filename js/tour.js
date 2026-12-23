@@ -5,7 +5,7 @@ let TUR=null;
 const trR=s=>{const e=$(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null};
 const TRS=[
  {at:()=>R3?R3.lap():trR('#hud .tag[data-go=tst]'),t:'Нажми на компьютер',s:'Здесь все тесты',pad:12},
- {at:()=>{const a=trR('#page .tpc'),b=a&&trR('#page .ddl');return b?[Math.min(a[0],b[0]),a[1],Math.max(a[2],b[2]),Math.max(a[3],b[3])]:a},t:'Выбери предмет и тест',s:'Потом нажми «Начать тестирование»',b:'Дальше',pad:8},
+ {at:()=>trR('#page .tch'),t:'Готовые или свои',s:'Потом выбери предмет, и там будут назначенные тесты',b:'Дальше',pad:8},
  {at:()=>trR('#wb [data-a=full]'),t:'Можно открыть на весь экран',s:'Кому как удобнее, это не обязательно',b:'Понятно',pad:4}];
 function trStep(n){if(!TUR)return;const s=TRS[n];Object.assign(TUR,{n,gone:0,f0:full});
  TUR.el.classList.toggle('lock',n===0);const c=TUR.el.querySelector('.tc');

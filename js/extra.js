@@ -1,6 +1,6 @@
 'use strict';
 /* Остальные страницы Platonus и три языка меню */
-PG.umk=()=>shell(bc('Учебно-методические комплексы дисциплин')+`<div class="card in"><div class="fl2"><label>Учебный год<select><option>2026-2027</option></select></label><label>Академический период<select><option>1</option></select></label></div><table class="tbl s"><thead><tr><th>Дисциплина</th><th>Материалов</th><th>Скачать</th></tr></thead><tbody>${ACT.map(s=>`<tr><td>${esc(s.name)}</td><td>${FILES.filter(f=>f.k===s.k).length+s.topics.length}</td><td><button class="lk" data-go="sub/${s.k}">Открыть материалы</button></td></tr>`).join('')}</tbody></table></div>`);
+PG.umk=()=>shell(bc('Учебно-методические комплексы дисциплин')+`<div class="card in umt"><div class="fl2"><label>Учебный год<select><option>2026-2027</option></select></label><label>Академический период<select><option>1</option></select></label></div><table class="tbl s"><thead><tr><th>Дисциплина</th><th>Материалов</th><th>Скачать</th></tr></thead><tbody>${ACT.map(s=>`<tr><td>${esc(s.name)}</td><td>${FILES.filter(f=>f.k===s.k).length+s.topics.length}</td><td><button class="lk" data-go="sub/${s.k}/top">Открыть материалы</button></td></tr>`).join('')}</tbody></table></div>`);
 PG.map=()=>{const s=i=>`<section><h2>${MI[i]}${MN[i][0]}</h2>${lks(i)}</section>`;return shell(bc('Карта сайта')+`<div class="card map in"><div>${s(0)}${s(5)}</div><div>${s(1)}${s(2)}</div><div>${s(3)}${s(4)}<a class="lk" href="${PLAT}" target="_blank" rel="noopener">Настоящий Platonus <i class="bx bx-link-external"></i></a></div></div>`)};
 const rngD=(a,b)=>dm(dt(a))+' – '+dm(dt(b));
 PG.cal=()=>{const n=iso(new Date()),now=x=>x.from<=n&&x.to>=n;return shell(bc('Академический календарь')+`<div class="card in"><h4 class="h4">2026-2027 учебный год</h4><table class="tbl s"><thead><tr><th>Период</th><th>Даты</th><th>Недель</th></tr></thead><tbody>${SCH.calendar.map(c=>`<tr${now(c)?' class="nw"':''}><td>${esc(c.name)}${now(c)?' <em class="mu">сейчас</em>':''}</td><td class="num">${rngD(c.from,c.to)}</td><td class="num">${wTotal(c)}</td></tr>${(SCH.events||[]).filter(e=>e.from>=c.from&&e.from<=c.to).map(e=>`<tr class="su"><td>${esc(e.name)}</td><td class="num">${rngD(e.from,e.to)}</td><td></td></tr>`).join('')}`).join('')}</tbody></table>${(SCH.holidays||[]).length?`<h4 class="h4" style="margin-top:24px">Праздничные дни</h4><table class="tbl s"><tbody>${SCH.holidays.map(h=>`<tr><td>${esc(h.name)}</td><td class="num">${dm(dt(h.date))}</td></tr>`).join('')}</tbody></table>`:''}</div>`)};
@@ -24,7 +24,75 @@ Object.assign(AC,{hwd(e){const d=store('hwd')||[],i=d.indexOf(e.i);i<0?d.push(e.
 
 /* ===== KZ / EN: меню и подписи Platonus. Лекции, тесты и имена остаются как есть ===== */
 let LG=store('lang')||'ru';
-const TR0=`Учебный процесс|Оқу үдерісі|Learning process
+const TR0=`Добро пожаловать|Қош келдіңіз|Welcome
+Добавить событие|Оқиға қосу|Add event
+Персональные|Жеке|Personal
+Рубежный контроль|Аралық бақылау|Midterm control
+Академические|Академиялық|Academic
+Месяц|Ай|Month
+Добавить быструю ссылку|Жылдам сілтеме қосу|Add a quick link
+Объявления|Хабарландырулар|Announcements
+Новых уведомлений нет|Жаңа хабарлама жоқ|No new notifications
+Объявлений нет|Хабарландыру жоқ|No announcements
+Какие тесты открыть?|Қандай тесттерді ашу керек?|Which tests to open?
+Свои|Өз тесттерім|My own
+Из файла Word или текста|Word файлынан немесе мәтіннен|From a Word file or text
+Не закончены|Аяқталмаған|Not finished
+Выберите дисциплину|Пәнді таңдаңыз|Choose a subject
+Назначенные на сегодня тестирования:|Бүгінге тағайындалған тестілеулер:|Tests assigned for today:
+Наименование|Атауы|Name
+Начало тестирования|Тестілеудің басталуы|Start
+Завершение тестирования|Тестілеудің аяқталуы|End
+Перейти к тестированию|Тестілеуге өту|Go to the test
+Продолжить тестирование|Тестілеуді жалғастыру|Continue the test
+Вид|Көрініс|Look
+Цветная таблица|Түрлі түсті кесте|Colour table
+День и неделя|Күн және апта|Day and week
+Таблица|Кесте|Table
+Размер сайта|Сайт өлшемі|Site size
+Размер расписания|Кесте өлшемі|Schedule size
+Мелкий|Ұсақ|Small
+Обычный|Қалыпты|Normal
+Больше|Үлкенірек|Larger
+Крупный|Ірі|Big
+Огромный|Өте ірі|Huge
+Мини|Мини|Mini
+Цвет кнопок|Батырма түсі|Button colour
+Язык меню|Мәзір тілі|Menu language
+Обычный сайт|Қарапайым сайт|Plain site
+Ввести оценки|Бағаларды енгізу|Enter grades
+Взять из Platonus|Platonus-тан алу|Get from Platonus
+Цель|Мақсат|Goal
+Текущие оценки|Ағымдағы бағалар|Current grades
+Итог|Қорытынды|Total
+Очистить|Тазалау|Clear
+Закрыть|Жабу|Close
+Файлы и заметки|Файлдар мен жазбалар|Files and notes
+Главная|Басты бет|Home
+На весь экран|Толық экран|Full screen
+Все разделы|Барлық бөлімдер|All sections
+Кот|Мысық|Cat
+Админ|Админ|Admin
+Консультация|Консультация|Consultation
+Ещё настройки|Қосымша баптаулар|More settings
+Вид сайта|Сайт көрінісі|Site look
+Свои тесты|Өз тесттерім|My own tests
+Готовые тесты|Дайын тесттер|Ready-made tests
+Имя|Аты|Name
+Забрать|Алу|Get
+Сбросить|Қайтару|Reset
+Стереть|Өшіру|Erase
+Стереть всё|Бәрін өшіру|Erase everything
+Сбросить настройки|Баптауларды қайтару|Reset settings
+Как считать?|Қалай есептеу?|How to count?
+ПН|ДС|MO
+ВТ|СС|TU
+СР|СР|WE
+ЧТ|БС|TH
+ПТ|ЖМ|FR
+СБ|СН|SA
+ВС|ЖС|SU
+Учебный процесс|Оқу үдерісі|Learning process
 Учебные материалы|Оқу материалдары|Learning materials
 Личные данные|Жеке деректер|Personal data
 Академический календарь|Академиялық күнтізбе|Academic calendar

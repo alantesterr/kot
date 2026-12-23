@@ -1,9 +1,10 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const LVT=window.TB?'Идёт тест. Выйти можно через меню, ответы сохранятся':'Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся';
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
-function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='gra'&&SET.gra!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);if(p)$$('#rail .r').forEach((b,i)=>b.classList.toggle('cur',!!PN[p]&&PN[p][1]===i))}
+function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();if(p){const n=PN[p]?PN[p][1]:-1,h=phM()&&n===4?5:n;$$('#rail .r').forEach((b,i)=>b.classList.toggle('cur',i===h))}}
 async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
@@ -32,16 +33,15 @@ function setKey(e){e.preventDefault();const k=KS;if(e.key==='Escape'){KS='';retu
  if(!keyN(e.code)||!/^(Key[A-Z]|Space|Backquote|Slash|Backslash|Comma|Period|Semicolon|Quote|Bracket(Left|Right)|F[2-9])$/.test(e.code))return toast('Эта клавиша занята, выбери букву');for(const x in HK)if(x!==k&&SET[x]===e.code)setv(x,'');KS='';setv(k,e.code);draw(1)}
 
 /* ===== нажатия ===== */
-document.addEventListener('click',ev=>{const t=ev.target;if(KS&&!t.closest('[data-a=kset]')){KS='';draw(1)}if(DD&&!t.closest('.ddw')){DD='';if(page==='tst')draw(1)}const f=t.closest('[data-f]');if(f){seeFile(FILES[f.dataset.f]);return}
+document.addEventListener('click',ev=>{const t=ev.target;if(KS&&!t.closest('[data-a=kset]')){KS='';draw(1)}const f=t.closest('[data-f]');if(f){seeFile(FILES[f.dataset.f]);return}
  const g=t.closest('[data-go]');if(g){if($('#dlg').open)$('#dlg').close();return void go(g.dataset.go)}const b=t.closest('[data-a]');if(b){if(!b.disabled&&AC[b.dataset.a])AC[b.dataset.a](b.dataset,ev,b);return}
  if(t.closest('#bub'))return $('#bub').classList.remove('on');
  if(t===$('#dlg'))return $('#dlg').close();if(t.id==='shade'||t.id==='fnd')return closeAll();
- if(t.id==='dim'){if($('#pan').classList.contains('on')||$('#pop').classList.contains('on'))return closeAll();return live()?toast('Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся'):void go('')}
+ if(t.id==='dim'){if($('#pan').classList.contains('on')||$('#pop').classList.contains('on'))return closeAll();return live()?toast(LVT):void go('')}
  if(!t.closest('#pan')&&t.id!=='gl')$('#pan').classList.remove('on');if(!t.closest('#pop')&&!String(getSelection()).trim())$('#pop').classList.remove('on')});
 $('#wb').addEventListener('dblclick',e=>{if(!e.target.closest('button'))AC.full()});
 document.addEventListener('submit',e=>{const f=e.target,v=Object.fromEntries(new FormData(f));e.preventDefault();
- if(f.id==='mkf'){const m=v.m.replace(/(\d),(\d)/g,'$1.$2').split(/[\s;,]+/).map(num0).filter(x=>x!=null);if(!m.length)return toast('Впиши оценку от 0 до 100');const k=f.dataset.k,G=gr(),g=G[k]=G[k]||{};g.m=(g.m||[]).concat(m);store('gr',G);dlg(marksV(k),'560px');$('#mkf input').focus();reG(k);if(R3)R3.redo()}
- else if(f.id==='hwf')hwAdd(v);else if(f.id==='ownf')ownS(f.dataset.i,v);
+ if(f.id==='hwf')hwAdd(v);else if(f.id==='ownf')ownS(f.dataset.i,v);
  else if(f.id==='fdf')newDir(v.n);else if(f.id==='sayf')say(v.q);else admForm(f)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cr'){cEx=+t.value;$('#cv').textContent=cEx;$('#ct').innerHTML=calc()}else if(t.closest('#fnd'))find(t.value);else if(t.id==='fq'){fQ=t.value;draw(1)}else if(t.dataset.key&&Z){Z.a[t.dataset.q]=t.value;saveZ();const n=$(`.pn[data-n][data-i="${t.dataset.q}"]`),a=$('#ans');if(n)n.classList.toggle('a',ansd(+t.dataset.q));if(a)a.textContent=answN();owPick(+t.dataset.q)}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.g)setG(d.k,d.g,num0(t.value));else if(d.ad)adSet(t);else if(d.key);else if(d.q&&Z)pickA(t);else if(t.id==='cs'){cSub=t.value;$('#ct').innerHTML=calc()}else if(d.fm)moveF(d.fm,t.value);else if(t.id==='wsel')AC.wk({w:t.value});else if(t.id==='goal'){setv('goal',+t.value);draw(1)}else if(t.id==='qs')AC.q({i:t.value});else if(t.id==='rsel')go(`sub/${arg[0]}/${arg[1]}/${t.value}`);else if(t.id==='snm'){setv('name',t.value.trim());rail()}else if(t.id==='adw'){adW=t.value;draw(1)}});
@@ -50,9 +50,8 @@ document.addEventListener('keydown',e=>{
  if(KS)return setKey(e);
  if($('#fnd').classList.contains('on')){if(e.key==='Escape')closeAll();else if(e.key==='Enter')AC.fgo({i:fi});else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();fi=(fi+(e.key==='ArrowDown'?1:-1)+fr.length)%(fr.length||1);list()}return}
  if($('#dlg').open)return;const tg=e.target;
- if(DD&&page==='tst'){const o=$$('.ddl button'),i=o.indexOf(document.activeElement);if(e.key==='Escape'){DD='';return draw(1)}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=o[(i+(e.key==='ArrowDown'?1:-1)+o.length)%o.length];if(n)n.focus();return}}
  if(e.key==='Enter'&&tg.id==='drop')return AC.load();
- if(e.key==='Escape'){if(tg.matches('#pan input'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast('Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся');else if(isRead())go('sub/'+arg[0]);else if(page&&page!=='home')go('');return}
+ if(e.key==='Escape'){if(tg.matches('#pan input'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&page!=='home')go(upP()||'');return}
  if(e.key==='Enter'&&tg.dataset.g){const a=$$('[data-g]:not([readonly])'),n=a[a.indexOf(tg)+1];n?n.focus():tg.blur();return}
  if(e.key==='Enter'&&tg.dataset.key&&inst())return void(tg.blur(),AC.chk({i:tg.dataset.q}));
  if(/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)&&!/^(radio|checkbox)$/.test(tg.type)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -68,7 +67,7 @@ setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},6
 addEventListener('beforeunload',saveZ);
 
 /* ===== запуск ===== */
-const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO=innerWidth<=700;addEventListener('resize',()=>{phC();if(phO!==(phO=innerWidth<=700)&&page&&page!=='run')draw(1)});
+const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO=innerWidth<=700;addEventListener('resize',()=>{phC();if(phO!==(phO=innerWidth<=700)&&page){chrome();bar();if(page!=='run')draw(1)}});
 (async()=>{
  faces();
  try{await load()}catch(e){console.error(e);$('#cover').classList.add('off');page='map';document.body.classList.add('pg');$('#page').innerHTML=emp('Данные не загрузились','Обнови страницу.');return}

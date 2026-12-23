@@ -16,8 +16,8 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'sp',sch:'tt',schm:'shk',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
-const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='tt'}
+const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
+const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='orig'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */
 const keyN=c=>c?c.replace(/^(Key|Digit)/,'').replace('Space','Пробел').replace('Backquote','Ё').replace('Slash','/').replace('Backslash','\\').replace('Comma',',').replace('Period','.').replace('Semicolon',';').replace('Quote',"'").replace('BracketLeft','[').replace('BracketRight',']'):'';
@@ -42,7 +42,7 @@ function setData(g,sc){
  const my=store('ttw')||{};for(const w in my)SCH.own[w]=my[w].map(l=>({...l,teacher:noHrs(l.teacher).trim(),r:T.findIndex(t=>t.start===l.t),k:l.k})).filter(l=>l.r>=0&&S[l.k]);
  const C=SCH.calendar;for(let d=C[0].from;d<=C[C.length-1].to;d=iso(dt(d,7)))WK.push(d);
  const xs=SCH.exams||[],mx=(store('ttx')||[]).filter(e=>S[e.k]&&!xs.some(x=>x.date===e.date&&kOf[x.subjectId]===e.k&&x.kind===e.kind));
- EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:noHrs(e.teacher).trim(),no:'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
+ EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:noHrs(e.teacher).trim(),no:e.no||'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
  /* новое = то, чего не было в прошлый раз и что ещё не открывали */
  let seen=store('seen');const ids=FILES.map(fid).concat((GI.news||[]).map(n=>'n:'+n.id));if(!seen){seen=ids;store('seen',seen)}FILES.forEach(f=>f.isNew=!seen.includes(fid(f)));(GI.news||[]).forEach(n=>n.isNew=!seen.includes('n:'+n.id));
 }
@@ -91,4 +91,6 @@ const fmt=t=>String(t).split(/\u0002(data:image\/\w+;base64,[A-Za-z0-9+\/=]+)\u0
 const merged=(ls,d)=>{const o=[];ls.filter(x=>x.d===d).sort((a,b)=>a.r-b.r).forEach(l=>{const p=o[o.length-1];if(p&&p.to===l.r-1&&p.l.k===l.k&&p.l.kind===l.kind&&p.l.room===l.room&&!l.at){p.to=l.r;if(!p.url)p.url=l.url}else o.push({l,to:l.r,url:l.url})});return o};
 const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' мин':(m/60|0)<48?(m/60|0)+' ч'+(m%60?' '+m%60+' мин':''):plural(Math.round(m/1440),'день','дня','дней')};
 /* телефон решает index.html и turbo.html ещё до загрузки; вид расписания на телефоне и компьютере свой */
-const schM=()=>SET[window.PHONE?'schm':'sch'];
+const phM=()=>!!window.PHONE||document.body.classList.contains('ph'),schK=()=>phM()?'schm':'sch',graK=()=>phM()?'gram':'gra',schM=()=>SET[schK()],graM=()=>SET[graK()];
+/* размер и цвет сайта из настроек */
+const lookS=()=>{const s=document.documentElement.style,sc=typeof page!=='undefined'&&page==='sch';s.setProperty('--z',SET.z*(sc?SET.zs:1));SET.clr?s.setProperty('--red',SET.clr):s.removeProperty('--red');if(document.body)document.body.classList.toggle('big',phM()&&SET.z*(sc?SET.zs:1)>1.13)};
