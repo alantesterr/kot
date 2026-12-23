@@ -1,7 +1,7 @@
 'use strict';
 /* Окно поверх комнаты, меню Platonus, поиск, диалоги.
    Адреса: sch | sub/предмет | sub/предмет/lec|task/тема | sub/предмет/open | tst | run | gra | fil/папка | set/раздел | adm/раздел | umk map cal plan tran hw aud */
-let R3=null,path='',page='',arg=[],week='',full=false;
+let R3=null,path='',page='',arg=[],week='',full=false,wantF=0;
 const PG={},AC={};                       /* страницы и действия: каждый файл добавляет свои */
 const SEC=[['sch','Расписание'],['sub','Предметы'],['tst','Тесты'],['gra','Оценки'],['fil','Файлы'],['set','Настройки']];
 /* название в полосе окна и какой значок меню горит */
@@ -9,7 +9,8 @@ const PN={sch:['Расписание',0],gra:['Журнал оценок',0],tra
 
 /* ===== полоса окна ===== */
 const IEX='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.400" aria-hidden="true"><path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/></svg>',ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.400" aria-hidden="true"><path d="M9.500 4v5.500H4M20 9.500h-5.500V4M14.500 20v-5.500H20M4 14.500h5.500V20"/></svg>';
-function bar(){$('#wb').innerHTML=`<button class="wbk" data-go=""><i class="bx bx-chevron-left"></i>Комната</button><b class="wbt">${trs((PN[page]||[''])[0])}</b><button class="wi" data-a="find" aria-label="Поиск" title="Поиск по сайту"><i class="bx bx-search"></i></button><button class="wi" data-a="full" aria-label="${full?'Уменьшить':'На весь экран'}" title="${full?'Уменьшить':'На весь экран'}">${full?ICO:IEX}</button><button class="wi" data-go="" aria-label="Закрыть" title="Закрыть (Esc)"><i class="bx bx-x" style="font-size:30px"></i></button>`}
+const HOMN=window.TB?'Главная':'Комната';
+function bar(){const fs=window.TB?!!document.fullscreenElement:full;$('#wb').innerHTML=`<button class="wbk" data-go=""${window.TB&&page==='home'?' style="visibility:hidden"':''}><i class="bx bx-chevron-left"></i>${HOMN}</button><b class="wbt">${trs((PN[page]||[''])[0])}</b><button class="wi" data-a="find" aria-label="Поиск" title="Поиск по сайту"><i class="bx bx-search"></i></button><button class="wi" data-a="full" aria-label="${fs?'Уменьшить':'На весь экран'}" title="${fs?'Уменьшить':'На весь экран'}">${fs?ICO:IEX}</button>${window.TB?'':'<button class="wi" data-go="" aria-label="Закрыть" title="Закрыть (Esc)"><i class="bx bx-x" style="font-size:30px"></i></button>'}`}
 function setFull(v,real){
  full=v;document.body.classList.toggle('full',v);bar();if(R3)R3.mode(page?(v?0:2):1);
  if(real){if(v&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}}

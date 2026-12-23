@@ -51,7 +51,7 @@ Object.assign(AC,{look(e){clearTimeout(lkT);if(performance.now()-lkA<700)return;
  /* квадратик: сразу на весь экран */
  ful(e){wantF=1;if(e.k==='sch')week=boardW();go(e.k)},
  owl(){if(SET.cat){if(R3)R3.hi();return AC.pan()}ask('Разбудить кота?','Он сядет на стол, будет подсказывать в тестах и напоминать про экзамены. Уложить обратно можно в настройках.','Разбудить',()=>{setv('cat',1);applySet('cat');catHop();bubble(hello()+(SET.kcat?` Позвать меня можно клавишей ${keyN(SET.kcat)}.`:''),7000)},'Пусть спит')}});
-let wantF=0;
+
 async function room(){
  const X=await import('../lib/three.module.min.js');
  const cv=$('#gl'),rn=new X.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});rn.shadowMap.type=X.PCFSoftShadowMap;rn.toneMapping=X.ACESFilmicToneMapping;rn.shadowMap.autoUpdate=false;

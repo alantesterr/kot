@@ -12,7 +12,7 @@ const okN=()=>Z.a.filter((_,i)=>right(i)).length,locked=i=>inst()&&!Z.done&&(Z.Q
 
 /* таймер только для вида: минута на вопрос, но не больше 40. Вышло время: тест идёт дальше. Считает, пока тест на экране */
 const mmss=ms=>{const s=Math.ceil(ms/1000);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},tmLeft=()=>Math.max(0,Math.min(Z.ids.length,40)*6e4-(Z.el||0));
-let tmL=Date.now(),tmN=0;setInterval(()=>{const n=Date.now(),d=Math.min(n-tmL,2000);tmL=n;if(!live()||document.hidden)return;Z.el=(Z.el||0)+d;const e=$('#tm');if(e)e.textContent=mmss(tmLeft());if(++tmN%15===0)saveZ()},1000);
+let tmL=Date.now(),tmN=0;setInterval(()=>{const n=Date.now(),d=Math.min(n-tmL,2000);tmL=n;if(typeof live==='undefined'||!live()||document.hidden)return;Z.el=(Z.el||0)+d;const e=$('#tm');if(e)e.textContent=mmss(tmLeft());if(++tmN%15===0)saveZ()},1000);
 
 /* ===== список: только полные тесты. РК1 и РК2 появятся сами, когда их добавит админ ===== */
 const SECT=[['rk1','РК1'],['rk2','РК2'],['ex','Экзамен']],qN=n=>plural(n,'вопрос','вопроса','вопросов'),bare=n=>n.replace(/\.(docx?|txt)$/i,'');
