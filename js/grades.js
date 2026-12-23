@@ -64,21 +64,21 @@ Object.assign(AC,{
 /* ===== данные из программы ===== */
 const unpack=async s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(await inflate(Uint8Array.from(b,c=>c.charCodeAt(0)))))};
 /* название из Platonus или Timetable -> наш предмет. «C ++ Builder» и «C++Builder» одно и то же, а русское и английское название сходятся по латинским словам. Второе число: насколько похоже */
-const nmW=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s*\+\s*/g,'+').replace(/\+\+(?=[a-zа-я])/g,'++ ').replace(/[^a-zа-яәіңғүұқөһ0-9+#]+/g,' ').trim(),kir=t=>/[а-я]/.test(t);
+const nmW=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s*\+\s*/g,'+').replace(/\+\+(?=[a-zа-я])/g,'++ ').replace(/[^a-zа-яәіңғүұқөһ0-9+#]+/g,' ').trim(),kir=t=>/[әіңғүұқөһ]/.test(t)?2:/[а-я]/.test(t)?1:0;/* язык названия: казахский, русский, английский */
 function kMatch(n){const a=nmW(n),w=a.split(' ').filter(x=>x.length>2);let k=null,top=0;if(a)SUBS.forEach(s=>{const b=nmW(s.name),v=b.split(' ').filter(x=>x.length>2),c=w.filter(x=>v.includes(x)),m=Math.min(w.length,v.length),
  q=a===b?4:a.length>5&&(b.startsWith(a)||a.startsWith(b))?3:m>1&&c.length/m>=.8?2:kir(a)!==kir(b)&&(c.length>1||c.some(x=>x.includes('+')))?1:0;if(q>top){top=q;k=s.k}});return[k,top]}
 const kByName=n=>kMatch(n)[0];
 async function readProg(t){t=String(t).trim();const m=t.match(/studyplay-(grades|timetable):([\w\-+\/=]+)/);return m?unpack(m[2]):JSON.parse(t)}
 /* оценки остаются только в этом браузере */
 /* то, что есть в Platonus, главнее. Своё, вписанное руками, остаётся только там, где в Platonus пусто или ещё 0. store('grp'): что взяли в прошлый раз */
-function grImp(d){const G=gr(),P=store('grp')||{},hit={},miss=[];
+function grImp(d){const G=gr(),P=store('grp')||{},DT=store('grd')||{},hit={},miss=[];
  [].concat(d.subjects||[]).forEach(s=>{const x=s.exams||{},ks=Object.keys(x),by=re=>{const y=ks.find(y=>re.test(y.trim()));return y==null?null:num0(x[y])},ek=ks.find(y=>/^экз/i.test(y.trim()))||ks.find(y=>!/^(ср|рк|рейт|итог)/i.test(y.trim())&&num0(x[y])!=null),m=[].concat(s.current||[]).map(c=>num0(c&&c.mark)).filter(v=>v!=null),p={c:by(/^ср/i),r1:by(/^рк\s*1/i),r2:by(/^рк\s*2/i),e:ek?num0(x[ek]):null};
-  if(p.e===0&&!/^экз/i.test(ek.trim()))p.e=null;if(m.length)p.m=m;if(!m.length&&Object.values(p).every(v=>v==null))return;const[k,q]=kMatch(s.subject);if(!k)return void miss.push(s.subject);if(!hit[k]||hit[k].q<q)hit[k]={q,p}});
+  if(p.e===0&&!/^экз/i.test(ek.trim()))p.e=null;if(m.length)p.m=m;if(!m.length&&Object.values(p).every(v=>v==null))return;const[k,q]=kMatch(s.subject);if(!k)return void miss.push(s.subject);if(!hit[k]||hit[k].q<q)hit[k]={q,p,l:[].concat(s.current||[]).filter(c=>c&&/^\d{4}-\d\d-\d\d/.test(c.date||'')&&String(c.mark==null?'':c.mark).trim()).map(c=>[c.date.slice(0,10),String(c.type||'').slice(0,60),String(c.mark).trim().slice(0,8)]).sort((a,b)=>a[0]<b[0]?-1:1)}});
  Object.keys(hit).forEach(k=>{const p=hit[k].p,o=G[k]||{},l=P[k]||{},g={},cs=x=>JSON.stringify([x.m||null,x.c==null?null:x.c]),me=((o.m||[]).length||o.c!=null)&&cs(o)!==l.mc;
   if(p.m)g.m=p.m;else if(p.c!=null&&(p.c||!me))g.c=p.c;else if(me){if(o.m)g.m=o.m;else g.c=o.c}
   ['r1','r2','e'].forEach(f=>{const own=o[f]!=null&&o[f]!==l[f],v=p[f]==null||p[f]===0&&own?own?o[f]:null:p[f];if(v!=null)g[f]=v});
-  G[k]=g;P[k]={r1:p.r1,r2:p.r2,e:p.e,mc:p.m||p.c!=null?cs(g):''}});
- store('gr',G);store('grp',P);return{n:Object.keys(hit).length,miss}}
+  if(hit[k].l.length)DT[k]=hit[k].l;G[k]=g;P[k]={r1:p.r1,r2:p.r2,e:p.e,mc:p.m||p.c!=null?cs(g):''}});
+ store('gr',G);store('grp',P);store('grd',DT);return{n:Object.keys(hit).length,miss}}
 async function importText(t){
  let d;try{d=await readProg(t);if(!d||!/^studyplay-/.test(d.format))throw 0}catch(e){toast('Это не данные программы «Сборщик»');return false}
  const out=[];let miss=[];if(d.format==='studyplay-grades'&&d.subjects){const r=grImp(d);miss=r.miss;if(r.n)out.push(`оценки: ${plural(r.n,'предмет','предмета','предметов')}`)}

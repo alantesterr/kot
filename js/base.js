@@ -16,7 +16,7 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
+const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:1,fstar:0,fcard:1,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6'};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='orig'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */
@@ -65,8 +65,8 @@ const thisWeek=()=>{const d=new Date(),n=(d.getDay()+6)%7;d.setDate(d.getDate()-
 const wTitle=w=>{const p=period(w),e=wEv(w);return(p.kind==='study'?`${p.name}, неделя ${wNo(w)} из ${wTotal(p)}`:p.name)+(e?'. '+e.name:'')};
 const aud=r=>r.replace(' (Главный корпус)','').replace(/ \(Корпус №(\d)\)/,', корпус $1').replace('223 (спортзал)','спортзал 223');
 const exOf=k=>EXA.find(x=>x.k===k&&x.kind==='ЭКЗ'),upcoming=()=>EXA.find(x=>x.kind==='ЭКЗ'&&x.at>Date.now()&&!S[x.k].done);
-/* порядок книг: ближайший экзамен первым, сданные в конце */
-const order=()=>ACT.map(s=>s.k).sort((a,b)=>{const f=k=>{const e=exOf(k);return!e?9e14:e.at<Date.now()?8e14:+e.at};return f(a)-f(b)});
+/* порядок книг: свой, если человек переставил (store('so')), иначе ближайший экзамен первым, сданные в конце */
+const order=()=>ACT.map(s=>s.k).sort((a,b)=>{const so=store('so');if(so){const n=k=>{const i=so.indexOf(k);return i<0?99:i};if(n(a)!==n(b))return n(a)-n(b)}const f=k=>{const e=exOf(k);return!e?9e14:e.at<Date.now()?8e14:+e.at};return f(a)-f(b)});
 
 /* ===== текст конспектов ===== */
 const inl=t=>esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1">').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*\*/g,'');
@@ -94,3 +94,7 @@ const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' мин':(m
 const phM=()=>!!window.PHONE||document.body.classList.contains('ph'),schK=()=>phM()?'schm':'sch',graK=()=>phM()?'gram':'gra',schM=()=>SET[schK()],graM=()=>SET[graK()];
 /* размер и цвет сайта из настроек */
 const lookS=()=>{const s=document.documentElement.style,sc=typeof page!=='undefined'&&page==='sch';s.setProperty('--z',SET.z*(sc?SET.zs:1));SET.clr?s.setProperty('--red',SET.clr):s.removeProperty('--red');if(document.body)document.body.classList.toggle('big',phM()&&SET.z*(sc?SET.zs:1)>1.13)};
+/* тёмная тема: css/dark.css собран tools/build_dark.py из обычных стилей и просто включается. '' на телефоне значит «как в телефоне», на компьютере светлая */
+const DKQ=matchMedia('(prefers-color-scheme:dark)'),dkOn=()=>{const v=SET.thm||(window.PHONE?'auto':'light');return v==='dark'||v==='auto'&&DKQ.matches};
+const thmS=()=>{const d=dkOn(),l=document.getElementById('dkc'),m=document.querySelector('meta[name=theme-color]');if(l)l.media=d?'all':'not all';document.documentElement.classList.toggle('dk',d);if(m)m.content=d?'#111216':'#ffffff'};
+thmS();DKQ.addEventListener('change',thmS);

@@ -1,10 +1,10 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
 const LVT=window.TB?'Идёт тест. Выйти можно через меню, ответы сохранятся':'Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся';
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
-function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();if(p){const n=PN[p]?PN[p][1]:-1,h=phM()&&n===4?5:n;$$('#rail .r').forEach((b,i)=>b.classList.toggle('cur',i===h))}}
+function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();railC()}
 async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
@@ -13,16 +13,19 @@ async function draw(keep){
  el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet,.tgm');if(s)s.scrollTop=st}
  if(q){const f=el.querySelector(q);if(f){f.focus({preventScroll:true});if(v){f.value=v[0];try{f.setSelectionRange(v[1],v[1])}catch(e){}}}}
  if(LG!=='ru')trDom(el);
- owS();
+ owS();if(SET.fpom)pmTk();
  if(isRead()&&arg[1]==='lec'){const p=store('pos')||{};p[arg[0]]=+arg[2];store('pos',p)}}
-async function show(to){
- closeAll();if($('#dlg').open)$('#dlg').close();
- let[p,...a]=to.split('/').map(decodeURIComponent);if(p&&!PG[p]){p='';a=[]}if(window.TB&&!p)p='home';if(p==='run'&&!Z){p='tst';a=[]}
- const was=page;path=p==='home'?'':[p,...a].join('/');page=p;arg=a;if(p==='sch'&&!week)week=thisWeek();if(p==='sch'&&was!=='sch')dayI=null;
- if(p){if(!was){const w=$('#win'),o=R3&&R3.where(p);if(o){w.classList.add('nt');w.style.transformOrigin='';const r=w.getBoundingClientRect();w.style.transformOrigin=`${o[0]-w.offsetLeft}px ${o[1]-w.offsetTop}px`;void r;w.classList.remove('nt')}if(SET.open==='full'||wantF)setFull(true)}wantF=0;chrome();bar();if(R3){R3.open(p);R3.mode(full?0:2)}$('#bub').classList.remove('on');return draw()}
+/* глубина страницы: глубже въезжает справа, назад слева */
+const dep=(p,a)=>!p||p==='home'?0:p==='run'?9:p==='les'||p==='own'?2:1+a.length;
+const SCRL={};/* где остановился на странице: при возврате откроется там же */
+async function show(to,bk){
+ const d0=dep(page,arg),p0=page;if(p0)SCRL[path]=$('#page').scrollTop;closeAll();rdX();if($('#dlg').open)$('#dlg').close();
+ let[p,...a]=to.split('/').map(decodeURIComponent);if(p&&!PG[p]){p='';a=[]}if(window.TB&&!p)p=STP();if(p==='run'&&!Z){p='tst';a=[]}
+ const was=page;path=[p,...a].join('/');page=p;arg=a;if(p==='sch'&&!week)week=thisWeek();if(p==='sch'&&was!=='sch'&&was!=='les')dayI=null;
+ if(p){if(!was){const w=$('#win'),o=R3&&R3.where(p);if(o){w.classList.add('nt');w.style.transformOrigin='';const r=w.getBoundingClientRect();w.style.transformOrigin=`${o[0]-w.offsetLeft}px ${o[1]-w.offsetTop}px`;void r;w.classList.remove('nt')}if(SET.open==='full'||wantF)setFull(true)}wantF=0;chrome();bar();if(R3){R3.open(p);R3.mode(full?0:2)}$('#bub').classList.remove('on');if(phM()&&p0&&!calm){const d=dep(p,a),g=$('#page');g.classList.remove('psh','bck');if(d!==d0&&d&&d0){void g.offsetWidth;g.classList.add(d>d0?'psh':'bck')}}const pt=path;await draw();if((bk||dep(p,a)<d0)&&pt===path&&SCRL[pt])$('#page').scrollTop=SCRL[pt];return}
  chrome();owS();if(full)setFull(false,byBtn);byBtn=false;if(R3){R3.close();R3.mode(1)}}
-function go(to){if(to===path){closeAll();if($('#dlg').open)$('#dlg').close();if(page)draw(1);return}try{history.pushState(null,'',to?'#'+to:location.pathname+location.search)}catch(e){}return show(to)}
-addEventListener('popstate',()=>show(location.hash.slice(1)));
+function go(to){if(window.TB&&!to)to=STP();if(to===path){closeAll();if($('#dlg').open)$('#dlg').close();if(page)draw(1);return}try{history.pushState(null,'',to?'#'+to:location.pathname+location.search)}catch(e){}return show(to)}
+addEventListener('popstate',()=>show(location.hash.slice(1),1));
 
 /* таблички в комнате */
 function mkHud(tags){$('#hud').innerHTML=`<button class="hfs" data-a="hfs" aria-label="На весь экран" title="На весь экран"></button>${R3?`<button class="sdb l" data-a="look" data-v="-1"><i class="bx bx-chevron-left"></i><span></span></button><button class="sdb r" data-a="look" data-v="1"><i class="bx bx-chevron-right"></i><span></span></button>`:''}<div class="tgs">${tags}</div>`;$('#hud').classList.toggle('flat',!R3);hudFs()}
@@ -51,7 +54,7 @@ document.addEventListener('keydown',e=>{
  if($('#fnd').classList.contains('on')){if(e.key==='Escape')closeAll();else if(e.key==='Enter')AC.fgo({i:fi});else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();fi=(fi+(e.key==='ArrowDown'?1:-1)+fr.length)%(fr.length||1);list()}return}
  if($('#dlg').open)return;const tg=e.target;
  if(e.key==='Enter'&&tg.id==='drop')return AC.load();
- if(e.key==='Escape'){if(tg.matches('#pan input'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&page!=='home')go(upP()||'');return}
+ if(e.key==='Escape'){if(tg.matches('#pan input'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&!(window.TB&&page===STP()&&!arg.length))go(upP()||'');return}
  if(e.key==='Enter'&&tg.dataset.g){const a=$$('[data-g]:not([readonly])'),n=a[a.indexOf(tg)+1];n?n.focus():tg.blur();return}
  if(e.key==='Enter'&&tg.dataset.key&&inst())return void(tg.blur(),AC.chk({i:tg.dataset.q}));
  if(/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)&&!/^(radio|checkbox)$/.test(tg.type)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -67,7 +70,7 @@ setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},6
 addEventListener('beforeunload',saveZ);
 
 /* ===== запуск ===== */
-const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO=innerWidth<=700;addEventListener('resize',()=>{phC();if(phO!==(phO=innerWidth<=700)&&page){chrome();bar();if(page!=='run')draw(1)}});
+const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO=innerWidth<=700;addEventListener('resize',()=>{phC();if(phO!==(phO=innerWidth<=700)&&page){rail();chrome();bar();if(page!=='run')draw(1)}});
 (async()=>{
  faces();
  try{await load()}catch(e){console.error(e);$('#cover').classList.add('off');page='map';document.body.classList.add('pg');$('#page').innerHTML=emp('Данные не загрузились','Обнови страницу.');return}
