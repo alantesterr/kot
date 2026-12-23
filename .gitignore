@@ -2,3 +2,6 @@ tools/
 backup/
 __pycache__/
 *.tmp
+program/config.json
+program/*.json
+program/Файлы курсов/

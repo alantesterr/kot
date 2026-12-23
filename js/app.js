@@ -74,6 +74,6 @@ const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO
  try{await load()}catch(e){console.error(e);$('#cover').classList.add('off');page='map';document.body.classList.add('pg');$('#page').innerHTML=emp('Данные не загрузились','Обнови страницу.');return}
  week=thisWeek();rail();
  if(!window.TB)try{await room()}catch(e){console.error('3D',e);R3=null;mkHud(SEC.map(s=>`<button class="tag" data-go="${s[0]}">${s[1]}</button>`).join('')+'<button class="tag" data-a="find">Поиск</button>')}
- faces();$('#cover').classList.add('off');const to=location.hash.slice(1);if(to||window.TB)await show(to);else chrome();
+ faces();$('#cover').classList.add('off');let to=location.hash.slice(1),pd='';if(to.startsWith('data/')){pd=to.slice(5);to='gra';try{history.replaceState(null,'',location.pathname+'#gra')}catch(e){}}if(to||window.TB)await show(to);else chrome();if(pd)importText('studyplay-grades:'+pd);
  const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if(!page&&!window.TB&&!store('mode'))return modeQ(()=>store('tour')?tell():trGo(tell));if(!page&&!window.TB&&!store('tour'))trGo(tell);else tell()},1500)
 })();

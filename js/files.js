@@ -1,6 +1,6 @@
 'use strict';
 /* Файлы: тумбочка у дивана. Свои файлы и файлы курсов из Platonus. Сами файлы лежат в IndexedDB (file:номер), список в localStorage.
-   Из Platonus их скачивает программа «Мои оценки»: папка «Файлы курсов» и список studyplay-files.json. */
+   Из Platonus их скачивает программа «Сборщик»: папка «Файлы курсов» и список studyplay-files.json. */
 const fls=()=>Object.assign({d:[],f:[],map:{},del:{}},store('fls')||{}),flsP=x=>store('fls',x)||toast('Память браузера заполнена');
 const DIR0=[['lab','Лабы'],['etc','Разное']];
 const dirs=()=>{const x=fls(),has=k=>x.f.some(f=>f.k===k);return ACT.map(s=>[s.k,s.short,s.color]).concat(SUBS.filter(s=>s.done&&has(s.k)).map(s=>[s.k,s.short,s.color]),DIR0,x.d)},dirN=k=>(dirs().find(d=>d[0]===k)||[0,'Разное'])[1];
@@ -36,9 +36,9 @@ const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectUR
 /* ===== из Platonus ===== */
 const HASD=typeof window.showDirectoryPicker==='function';let PLW=null;
 async function rdDir(h,p=''){const o=[];for await(const c of h.values()){if(c.kind==='directory'){if(c.name!=='.tmp')o.push(...await rdDir(c,p+c.name+'/'))}else o.push({p:(p+c.name).normalize('NFC'),f:await c.getFile()})}return o}
-async function pickD(){
- if(!HASD){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.onchange=()=>inPl([...i.files].map(f=>({f,p:(f.webkitRelativePath||f.name).normalize('NFC')})));return i.click()}
- let h;try{h=await showDirectoryPicker({id:'plfiles',mode:'read'})}catch(e){return e.name==='AbortError'?0:toast('Браузер не дал открыть папку')}await db('dir',h).catch(()=>{});toast('Читаю папку');inPl(await rdDir(h))}
+async function pickD(cb=inPl){
+ if(!HASD){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.onchange=()=>cb([...i.files].map(f=>({f,p:(f.webkitRelativePath||f.name).normalize('NFC')})));return i.click()}
+ let h;try{h=await showDirectoryPicker({id:'plfiles',mode:'read'})}catch(e){return e.name==='AbortError'?0:toast('Браузер не дал открыть папку')}await db('dir',h).catch(()=>{});toast('Читаю папку');cb(await rdDir(h))}
 async function inPl(l){
  const x=l.filter(e=>e.f.name==='studyplay-files.json').sort((a,b)=>a.p.length-b.p.length)[0];if(!x)return toast('Это не та папка. Нужна «Файлы курсов», она лежит рядом с программой');
  let j;try{j=JSON.parse((await x.f.text()).replace(/^\ufeff/,''));if(j.format!=='studyplay-files'||!Array.isArray(j.files))throw 0}catch(e){return toast('Список файлов не прочитался. Скачай файлы программой ещё раз')}
@@ -66,7 +66,7 @@ Object.assign(AC,{
  fdn(){dlg('<h2>Новая папка</h2><form id="fdf" class="ch cn"><input class="sel" name="n" maxlength="40" required aria-label="Название папки" placeholder="Например: Курсовая"><button class="btn g">Создать</button></form>','480px');$('#fdf input').focus()},
  fdd(){const x=fls();x.d=x.d.filter(d=>d[0]!==arg[0]);flsP(x);go('fil')},
  async fpl(){const h=HASD?await db('dir').catch(()=>null):null;if(h)try{if(await h.queryPermission({mode:'read'})==='granted'||await h.requestPermission({mode:'read'})==='granted'){toast('Проверяю папку');return inPl(await rdDir(h))}}catch(e){console.warn(e)}AC.fph()},
- fph(){dlg(`<h2>Файлы из Platonus</h2><ol class="stp"><li>Программа «Мои оценки» скачает файлы курсов. Пароль остаётся в ней.<br><button class="btn" data-a="prg" data-v="files">Запустить программу</button></li><li>Когда закончит, выбери папку «Файлы курсов». Она лежит рядом с программой.<br><button class="btn g" data-a="fpd">Выбрать папку</button></li></ol><p class="mu">В следующий раз хватит одной кнопки: папка запомнится, добавится только новое.</p>`,'600px')},
+ fph(){dlg(`<h2>Файлы из Platonus</h2><ol class="stp"><li>Программа «Сборщик» скачает файлы курсов. Пароль остаётся в ней.<br><button class="btn" data-a="prg" data-v="files">Запустить программу</button></li><li>Когда закончит, выбери папку «Файлы курсов». Она лежит рядом с программой.<br><button class="btn g" data-a="fpd">Выбрать папку</button></li></ol><p class="mu">В следующий раз хватит одной кнопки: папка запомнится, добавится только новое.</p>`,'600px')},
  fpd(){$('#dlg').close();pickD()},plok(){const F=fls();$$('[data-pl]').forEach(c=>{const s=PLW.ss[c.dataset.pl];if(!c.checked)return void(F.map[s]='');let k=plK(s);if(!k){const d=F.d.find(d=>d[1]===s);if(d)k=d[0];else{k='p'+(F.d.length+1)+Date.now().toString(36);F.d.push([k,s])}}F.map[s]=k});flsP(F);$('#dlg').close();plGo()}
 });
 const newDir=n=>{n=n.trim();if(!n)return;const x=fls(),k='d'+Date.now().toString(36);x.d.push([k,n]);flsP(x);$('#dlg').close();go('fil/'+k)},moveF=(i,k)=>{const x=fls(),f=x.f.find(f=>f.i===i);if(f){f.k=k;flsP(x);draw(1);toast('Переложил в «'+dirN(k)+'»')}};
