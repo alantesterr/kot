@@ -4,7 +4,7 @@
    window.TB ставит turbo.html; этот файл грузится перед app.js */
 if(window.TB){
  PN.home=['Главная',7];full=true;
- PG.home=()=>shell(`<div class="tbh">${RL.slice(0,6).concat([['fil','Файлы','<i class="bx bx-folder"></i>'],RL[6]]).map(s=>`<button class="card" data-go="${s[0]}">${s[2]}<b>${s[1]}</b></button>`).join('')}</div>`);
+ PG.home=()=>shell(`<div class="tbh">${RL.slice(0,6).concat([['fil','Файлы','<i class="bx bx-file-t"></i>'],RL[6]]).map(s=>`<button class="card" data-go="${s[0]}">${s[2]}<b>${s[1]}</b></button>`).join('')}</div>`);
  AC.full=AC.hfs;STB.splice(STB.findIndex(x=>x[0]==='room'),1);
  document.addEventListener('fullscreenchange',()=>bar());
 }
