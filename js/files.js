@@ -16,9 +16,10 @@ PG.fil=a=>{
  <div class="flr">${l.map(f=>`<div class="fr1"><i class="bx ${fIco({name:f.n})}"></i><button class="fn" data-a="fop" data-i="${f.i}"><b>${esc(f.n)}</b><small>${mb(f.s)}${k?'':', '+esc(dirN(f.k))}${(f.sec||[]).length?', '+esc(f.sec.join(', ')).toLowerCase():''}</small></button>${f.nw?'<em>новое</em>':''}<select data-fm="${f.i}" aria-label="Папка" title="Переложить в другую папку">${D1.map(d=>`<option value="${d[0]}"${d[0]===f.k?' selected':''}>${esc(d[1])}</option>`).join('')}</select><button class="fb" data-a="fdl" data-i="${f.i}" aria-label="Скачать" title="Скачать"><i class="bx bx-download"></i></button><button class="fb" data-a="fdx" data-i="${f.i}" aria-label="Удалить" title="Удалить"><i class="bx bx-trash"></i></button></div>`).join('')||`<div class="fle">${all.length?'Ничего не нашлось':'<b>Здесь пусто</b>Перетащи файлы прямо сюда или нажми «Добавить файлы»'}</div>`}</div>
  <p class="mu">${x.f.length?`Занято ${mb(x.f.reduce((s,f)=>s+f.s,0))}. `:''}Файлы лежат только в этом браузере на этом компьютере.${own&&!all.length?' <button class="lk inl" data-a="fdd">Удалить папку</button>':''}</p></div></div>`};
 /* положить файлы */
-async function addF(list,k){
- const x=fls();k=k||'etc';let n=0,bad=0;for(const b of list){if(x.f.some(f=>f.k===k&&f.n===b.name&&f.s===b.size))continue;const i=Date.now().toString(36)+(n+bad);if(list.length>3)toast(`Кладу ${n+1} из ${list.length}`);try{await db('file:'+i,b);x.f.push({i,n:b.name,s:b.size,k});n++}catch(e){console.warn(b.name,e);bad++}}
+async function addF(list,k,quiet){
+ const x=fls(),ids=[];k=k||'etc';let n=0,bad=0;for(const b of list){const o=x.f.find(f=>f.k===k&&f.n===b.name&&f.s===b.size);if(o){ids.push(o.i);continue}const i=Date.now().toString(36)+(n+bad);if(list.length>3)toast(`Кладу ${n+1} из ${list.length}`);try{await db('file:'+i,b);x.f.push({i,n:b.name,s:b.size,k});ids.push(i);n++}catch(e){console.warn(b.name,e);bad++}}
  flsP(x);IX=null;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ if(quiet){if(bad)toast('Файл не сохранился, браузеру не хватило места');return ids}
  toast(n?`Положил ${plural(n,'файл','файла','файлов')} в папку «${dirN(k)}»`:bad?'Файл не сохранился, браузеру не хватило места':'Такие файлы тут уже есть');if(page==='fil'||page==='sub')draw(1)}
 /* куда класть: открытая папка, а в «Все файлы» предмет по имени файла */
 const intoD=f=>page==='sub'?store('lastS')||'etc':page==='fil'&&arg[0]&&dirs().some(d=>d[0]===arg[0])?arg[0]:(ACT.find(s=>norm(f.name).includes(norm(s.short)))||{k:'etc'}).k;
@@ -50,12 +51,16 @@ async function plGo(){
   toast(`Кладу ${n+1} из ${todo.length}`);const i=sha.slice(0,16)+k;try{await db('file:'+i,b)}catch(q){console.warn(q);toast('Браузеру не хватило места');break}F.f.push({i,sha,n:e.name||b.name,s:b.size,k,sec,...(first?{}:{nw:1})});n++;if(n%10===0)flsP(F)}
  F.taken=j.taken||iso(new Date());flsP(F);IX=null;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  toast(n?`Готово, новых файлов: ${n}`:miss?'Файлов из списка в папке не оказалось':'Нового нет');if(page==='fil'||page==='sub')draw(1)}
+/* материалы к лабораторным: от группы и из Platonus */
+const labF=k=>FILES.filter(f=>f.k===k&&f.kind==='task').map(f=>f1(f,k)).join('')+subF(k,1);
 /* файлы предмета: из Platonus по разделам, потом свои. Новое из Platonus только добавляется, своё не трогает */
-function subF(k){const l=fls().f.filter(f=>f.k===k),pl=l.filter(f=>f.sha),me=l.filter(f=>!f.sha),R=['Силлабус','Лекции','Практические','Лабораторные','СРС'],sc=[...new Set(pl.flatMap(f=>(f.sec||[]).length?f.sec:['Другое']))].sort((a,b)=>(R.indexOf(a)+99)%99-(R.indexOf(b)+99)%99),row=f=>`<button class="f2" data-a="fop" data-i="${f.i}"><i class="bx ${fIco({name:f.n})}"></i><span>${esc(f.n.replace(/\.(pdf|docx?|txt|pptx?)$/i,''))}</span>${f.nw?'<em>новое</em>':''}</button>`,box=(t,a,o)=>a.length?`<details${o||a.some(f=>f.nw)?' open':''}><summary>${esc(t)}<b>${a.length}</b></summary>${a.sort((x,y)=>x.n.localeCompare(y.n,'ru',{numeric:true})).map(row).join('')}</details>`:'';
- return box('Мои файлы',me,1)+sc.map(x=>box(x,pl.filter(f=>(f.sec||[]).length?f.sec.includes(x):x==='Другое'),pl.length<7)).join('')+`<div class="fadd"><button class="btn o" data-a="fad"><i class="bx bx-plus"></i> Добавить</button><button class="btn o" data-a="fpl">Из Platonus</button></div>`}
+const LBS=['Лабораторные','Практические','СРС'];
+function subF(k,lab){const hu=new Set(Object.values(store('hwf')||{}).flat()),l=fls().f.filter(f=>f.k===k),pl=l.filter(f=>f.sha),me=l.filter(f=>!f.sha&&!hu.has(f.i)),R=['Силлабус','Лекции','Практические','Лабораторные','СРС'],sc=[...new Set(pl.flatMap(f=>(f.sec||[]).length?f.sec:['Другое']))].sort((a,b)=>(R.indexOf(a)+99)%99-(R.indexOf(b)+99)%99).filter(x=>LBS.includes(x)===!!lab),row=f=>`<button class="f2" data-a="fop" data-i="${f.i}"><i class="bx ${fIco({name:f.n})}"></i><span>${esc(f.n.replace(/\.(pdf|docx?|txt|pptx?)$/i,''))}</span>${f.nw?'<em>новое</em>':''}</button>`,box=(t,a,o)=>a.length?`<details${o||a.some(f=>f.nw)?' open':''}><summary>${esc(t)}<b>${a.length}</b></summary>${a.sort((x,y)=>x.n.localeCompare(y.n,'ru',{numeric:true})).map(row).join('')}</details>`:'';
+ const pr=sc.map(x=>box(x,pl.filter(f=>(f.sec||[]).length?f.sec.includes(x):x==='Другое'),pl.length<7)).join('');if(lab)return pr;
+ return box('Мои файлы',me,1)+pr+`<div class="fadd"><button class="btn o" data-a="fad"><i class="bx bx-plus"></i> Добавить</button><button class="btn o" data-a="fpl">Из Platonus</button></div>`}
 Object.assign(AC,{
  fse(e){fS=e.v;draw(1)},fop(e){openF(e.i)},async fdl(e){const f=fls().f.find(f=>f.i===e.i),b=await db('file:'+e.i);b?save(b,f.n):toast('Файл не нашёлся')},
- async ftt(e){const f=fls().f.find(f=>f.i===e.i),b=await db('file:'+e.i);$('#dlg').close();addOwn(f.n,await b.arrayBuffer())},
+ async ftt(e){const f=fls().f.find(f=>f.i===e.i),b=await db('file:'+e.i);$('#dlg').close();addOwn(f.n,await b.arrayBuffer(),null,f.k)},
  fad(){pickFile('',f=>{const k=intoD(f[0]);addF(f,k)},1)},
  fdx(e){const f=fls().f.find(f=>f.i===e.i);ask('Удалить файл?',esc(f.n),'Удалить',async()=>{const x=fls();x.f=x.f.filter(y=>y.i!==e.i);if(f.sha)x.del[f.sha]=1;flsP(x);IX=null;await db('file:'+e.i,null);draw(1)})},
  fdn(){dlg('<h2>Новая папка</h2><form id="fdf" class="ch cn"><input class="sel" name="n" maxlength="40" required aria-label="Название папки" placeholder="Например: Курсовая"><button class="btn g">Создать</button></form>','480px');$('#fdf input').focus()},

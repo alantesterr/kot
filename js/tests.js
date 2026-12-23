@@ -16,13 +16,32 @@ const mainT=()=>{const fq=store('fq')||{};return order().flatMap(k=>{const s=S[k
 const erK=e=>e.t==='file'?'f|'+e.p:e.t==='own'?'o|'+e.i:e.k,dAt=e=>Object.keys(e).map(x=>`data-${x}="${esc(e[x])}"`).join(' ');
 /* на сколько вопросов хоть раз ответил верно, и последний ответ тоже был верный */
 const knO=k=>(store('kn')||{})[k]||{},knN=k=>Object.keys(knO(k)).length;
-/* кнопка теста: сколько вопросов, докуда дошёл, сколько уже знаешь, ошибки */
-function tBtn(m){const z=savedZ()[zKey(m.e)],b=Math.min(m.n||0,knN(erK(m.e))),er=errs(erK(m.e)).length,at=dAt(m.e);return`<div class="tb"><button class="tgo" data-a="run" ${at}><b>${m.n?qN(m.n):esc(m.t)}</b><span>${z?`Продолжить, отвечено ${z.n}${z.N===m.n?'':' из '+z.N}`:b?`Знаю ${b} из ${m.n}`:'Решать'}</span>${b?`<i style="width:${b/m.n*100}%"></i>`:''}</button>${z||er?`<div class="tbx">${er?`<button data-a="run" data-t="err" data-k="${esc(erK(m.e))}">Мои ошибки: ${er}</button>`:''}${z?`<button data-a="fresh" ${at}>Начать заново</button>`:''}</div>`:''}</div>`}
+/* ===== выбор теста: предмет, потом тест из списка. Или свой файл ===== */
+const GRP=[...SECT,['','Без отметки'],['top','По темам']],oK=o=>o.k&&S[o.k]&&!S[o.k].done?o.k:'';
+const tNm=m=>{const n=m.t.replace(/\s*\(тесты?\)\s*$/i,'').replace(/\s*[—–-]\s*\d+\s+вопрос\S*$/i,'');return m.e.k&&norm(n)===norm(S[m.e.k].name)?m.sec==='ex'?'Вопросы к экзамену':'Вопросы':n};
+/* всё, что есть по предмету: готовое, своё, по темам */
+const mineT=k=>(k?mainT().filter(m=>m.e.k===k):[]).concat(ownL().filter(o=>oK(o)===k).map(o=>({e:{t:'own',i:o.id},n:o.n,sec:o.sec||'',t:o.name,own:1})));
+const testsOf=k=>{const l=mineT(k).concat(k?S[k].topics.filter(x=>x.q).map(x=>({e:{k,t:x.n},n:x.q,sec:'top',t:`Тема ${x.n}. ${x.t}`})):[]);return GRP.flatMap(g=>l.filter(m=>m.sec===g[0]))};
+let DD='';
+const pickT=()=>{const a=order().concat('').map(k=>({k,l:testsOf(k)})).filter(x=>x.l.length);if(!a.length)return null;let p=store('tp')||{};const e=p.k&&exOf(p.k);if(e&&e.at<Date.now())p={};const s=a.find(x=>x.k===p.k)||a[0];return{a,s,m:s.l.find(m=>zKey(m.e)===p.z)||s.l.find(m=>savedZ()[zKey(m.e)])||s.l[0]}};
+const exS=k=>{const e=k&&exOf(k);return e&&e.at>Date.now()?`экзамен ${e.at.getDate()} ${MON[e.at.getMonth()]}`:''},sNm=k=>k?S[k].name:'Мои тесты';
+const ddw=(v,t,sm,list)=>`<div class="ddw"><button class="ddb" data-a="dd" data-v="${v}" aria-haspopup="listbox" aria-expanded="${DD===v}"><span>${t}</span><small>${sm}</small><i class="bx bx-chevron-down"></i></button>${DD===v?`<div class="ddl" role="listbox">${list}</div>`:''}</div>`;
 function tstV(){
- const l=mainT(),own=ownL();
- return shell(bc('Тестирование')+`<div class="tsp">${SECT.map(([id,nm])=>{const a=l.filter(m=>m.sec===id),ks=[...new Set(a.map(m=>m.e.k))];return ks.length?`<h1>${nm}</h1>${ks.map((k,i)=>{const s=S[k],e=exOf(k);return`<section class="tsr in" style="--c:${s.color};--i:${i}"><div class="tsn"><b>${esc(s.name)}</b>${id==='ex'&&e&&e.at>Date.now()?`<span>${cap(whenS(e.at))} в ${T[e.r].start}, ауд. ${esc(aud(e.room))}</span>`:''}</div><div class="tbs">${a.filter(m=>m.e.k===k).map(tBtn).join('')}</div></section>`}).join('')}`:''}).join('')}
- <h1>Свои тесты</h1>${own.map((o,i)=>`<section class="tsr in" style="--c:#0770a7;--i:${i+2}"><div class="tsn"><b>${esc(o.name)}</b><button class="lk" data-a="ownx" data-i="${o.id}">Удалить</button></div><div class="tbs">${tBtn({e:{t:'own',i:o.id},n:o.n})}</div></section>`).join('')}
- <div class="drop" id="drop" data-a="load" role="button" tabindex="0"><b>Загрузить свой тест</b><span>Перетащи файл сюда или нажми. Подходят Word (.docx, .doc) и текст (.txt)</span></div><p class="tsh"><button class="lk inl" data-a="ptxt">Вставить вопросы текстом</button> <button class="lk inl" data-a="fhelp">Какие форматы подходят</button></p></div>`)}
+ const P=pickT(),own=ownL();let L='<p class="mu">Готовых тестов пока нет. Загрузи свой файл.</p>';
+ if(P){const{a,s,m}=P,z=savedZ()[zKey(m.e)],top=m.sec==='top',er=top?0:errs(erK(m.e)).length,b=top?0:Math.min(m.n||0,knN(erK(m.e))),bs=bestOf(zKey(m.e)),at=dAt(m.e),qS=m=>m.n?qN(m.n):'';
+  L=`<label>Дисциплина</label>${ddw('s',esc(sNm(s.k)),exS(s.k),a.map(x=>`<button role="option" data-a="ddk" data-k="${x.k}" aria-selected="${x===s}"><span>${esc(sNm(x.k))}</span><small>${exS(x.k)}</small></button>`).join(''))}
+  <label>Тест</label>${ddw('t',(top||m.sec===''?'':`<b>${GRP.find(g=>g[0]===m.sec)[1]}</b> `)+esc(tNm(m)),qS(m),GRP.map(([g,nm])=>{const l=s.l.filter(x=>x.sec===g);return l.length?`<h4>${nm}</h4>${l.map(x=>`<button role="option" data-a="ddt" data-z="${esc(zKey(x.e))}" aria-selected="${x===m}"><span>${esc(tNm(x))}</span><small>${qS(x)}</small></button>`).join('')}`:''}).join(''))}
+  <div class="tpi">${b?`<i><i style="width:${b/m.n*100}%"></i></i>`:''}<span>${[b?`Знаю ${b} из ${m.n}`:'',z?`Не закончен: отвечено ${z.n} из ${z.N}`:'',!b&&bs!=null?`Лучший результат ${bs}%`:''].filter(Boolean).join('. ')}</span></div>
+  <div class="ch"><button class="btn" data-a="run" ${at}>${z?'Продолжить':'Начать тестирование'}</button>${z?`<button class="btn o" data-a="fresh" ${at}>Начать заново</button>`:''}${er?`<button class="btn o" data-a="run" data-t="err" data-k="${esc(erK(m.e))}">Мои ошибки: ${er}</button>`:''}</div>`}
+ return shell(bc('Тестирование')+`<div class="tpk"><section class="card tpc"><h2>Выбрать из доступных</h2>${L}</section>
+ <section class="card tpc"><h2>Загрузить своё</h2><div class="drop" id="drop" data-a="load" role="button" tabindex="0"><i class="bx bx-upload"></i><b>Выбрать файл</b><span>или перетащи сюда. Word (.docx, .doc) или текст (.txt)</span></div>
+ <p class="tsh"><button class="lk inl" data-a="ptxt">Вставить текстом</button><button class="lk inl" data-a="fhelp">Какие форматы подходят</button></p>
+ ${own.length?`<div class="ownl">${own.map(o=>`<div><button class="lk" data-a="ownp" data-i="${o.id}"><b>${esc(o.name)}</b><small>${[oK(o)?esc(S[o.k].short):'',o.sec?SECT.find(x=>x[0]===o.sec)[1]:'',qN(o.n)].filter(Boolean).join(', ')}</small></button><button class="fb" data-a="owne" data-i="${o.id}" aria-label="Подписать" title="Подписать"><i class="bx bx-pencil"></i></button><button class="fb" data-a="ownx" data-i="${o.id}" aria-label="Удалить" title="Удалить"><i class="bx bx-trash"></i></button></div>`).join('')}</div>`:''}</section></div>`)}
+/* подписать свой тест: предмет и что это */
+function ownDlg(id,nw){const o=ownL().find(x=>x.id===id);if(!o)return;dlg(`<h2>${nw?'Тест загружен':'Подписать тест'}</h2><form id="ownf" class="adf" data-i="${id}"><label class="w2">Название<input class="sel" name="n" value="${esc(o.name)}" maxlength="90" required></label><label>Предмет<select class="sel" name="k">${opt([['','Без предмета']].concat(ACT.map(s=>[s.k,s.name])),oK(o))}</select></label><label>Что это<select class="sel" name="sec">${opt([['','Без отметки'],['rk1','Рубежный контроль 1'],['rk2','Рубежный контроль 2'],['ex','Экзамен']],o.sec||'')}</select></label><p class="w2 mu">Вопросов нашлось: ${o.n}</p><div class="ch cn w2" style="margin:0"><button class="btn g">Сохранить</button></div></form>`,'560px')}
+function ownS(id,v){const l=ownL(),o=l.find(x=>x.id===id);if(!o)return;Object.assign(o,{name:v.n.trim()||o.name,k:v.k,sec:v.sec});store('ownl',l);store('tp',{k:v.k,z:'o|'+id});$('#dlg').close();draw(1);if(R3)R3.redo()}
+/* угадать подпись по имени файла */
+const gSec=n=>/(рк|rk|рубеж\D{0,12})\s*[-№]?\s*1|1\s*-?\s*(й\s*)?(рк|рубеж)/i.test(n)?'rk1':/(рк|rk|рубеж\D{0,12})\s*[-№]?\s*2|2\s*-?\s*(й\s*)?(рк|рубеж)/i.test(n)?'rk2':/экз|exam/i.test(n)?'ex':'',gSub=n=>(ACT.find(s=>norm(n).includes(norm(s.short))||norm(n).includes(norm(s.name)))||{k:''}).k;
 /* сколько вопросов в файлах, если админ это не записал: читаем их по одному в фоне */
 let cntB=0;async function countF(){if(cntB)return;cntB=1;for(const m of mainT())if(!m.n)try{await fileQ(m.e.p);if(page==='tst')draw(1)}catch(e){console.warn(m.e.p,e)}}
 PG.tst=()=>{setTimeout(countF,300);return tstV()};
@@ -51,7 +70,7 @@ PG.run=()=>{
 /* ===== начать, продолжить, закончить ===== */
 async function srcQ(e){if(e.t==='file')return fileX(e.k,e.p);if(e.t==='own'){const q=await db('own:'+e.i);if(!q)throw new Error('own');return q.map((x,i)=>({...x,id:'o'+i}))}if(e.t==='err'&&e.k[1]==='|'){const p=e.k.slice(2);return srcQ(e.k[0]==='o'?{t:'own',i:p}:{t:'file',p,k:(FILES.find(f=>f.path===p)||{}).k})}return quizOf(e.k)}
 /* как называется тест: предмет и что за вопросы */
-function nameT(e,n){if(e.t==='own')return[(ownL().find(x=>x.id==e.i)||{name:'Свой тест'}).name,qN(n)];if(e.t==='err'&&e.k[1]==='|')return[nameT(e.k[0]==='o'?{t:'own',i:e.k.slice(2)}:{t:'file',p:e.k.slice(2)},n)[0],'Мои ошибки'];if(e.t==='file'){const f=FILES.find(f=>f.path===e.p)||{name:'Тест'};return[S[f.k]?S[f.k].name:bare(f.name),(SECT.find(x=>x[0]===(f.sec||'ex'))||SECT[2])[1]+', '+qN(n)]}return[S[e.k].name,e.t==='err'?'Мои ошибки':e.t==='all'?'Экзамен, '+qN(n):'Тема '+e.t]}
+function nameT(e,n){if(e.t==='own'){const o=ownL().find(x=>x.id==e.i)||{name:'Свой тест'},k=oK(o);return k?[S[k].name,(o.sec?SECT.find(x=>x[0]===o.sec)[1]:o.name)+', '+qN(n)]:[o.name,qN(n)]}if(e.t==='err'&&e.k[1]==='|')return[nameT(e.k[0]==='o'?{t:'own',i:e.k.slice(2)}:{t:'file',p:e.k.slice(2)},n)[0],'Мои ошибки'];if(e.t==='file'){const f=FILES.find(f=>f.path===e.p)||{name:'Тест'};return[S[f.k]?S[f.k].name:bare(f.name),(SECT.find(x=>x[0]===(f.sec||'ex'))||SECT[2])[1]+', '+qN(n)]}return[S[e.k].name,e.t==='err'?'Мои ошибки':e.t==='all'?'Экзамен, '+qN(n):'Тема '+e.t]}
 async function openZ(z){const by={};(await srcQ(z.e)).forEach(x=>by[x.id]=x);if(!z.ids.every(i=>by[i]))return false;z.Q=z.ids.map(i=>by[i]);Z=z;return true}
 async function startT(e,o={}){
  const key=zKey(e),sv=savedZ()[key];closeAll();
@@ -71,17 +90,19 @@ function finish(){
  markE(Z.ids.map((_,i)=>i));
  if(Z.e.t!=='err'&&!Z.help&&!Z.sub){const b=store('best')||{};b[Z.key]=Math.max(b[Z.key]||0,p);store('best',b)}
  saveZ();closeAll();draw();bubble(p>=90?`Отлично! ${ok} из ${N}. Мурр.`:p>=70?`Хорошо, ${ok} из ${N}. Ошибки разобраны ниже.`:`Верно ${ok} из ${answN()} отвеченных. Внизу разбор ошибок.`);if(p>=70)catHop();if(R3)R3.redo()}
-async function addOwn(name,buf,text){
+async function addOwn(name,buf,text,k){
  let q;try{q=parseQ(text!=null?text:await readDoc(name,buf))}catch(e){console.error(e);return toast('Файл не прочитался. Попробуй сохранить его как .docx или .txt')}
- if(!q.length)return toast('Не нашёл вопросов. Нажми «Какие форматы подходят»');name=name.replace(/\.(docx?|txt)$/i,'');const l=ownL().filter(x=>x.name!==name),id=Date.now().toString(36);
- try{await db('own:'+id,q);for(const x of ownL().filter(x=>x.name===name))await db('own:'+x.id,null)}catch(e){return toast('Браузер не дал сохранить файл')}l.unshift({id,name,n:q.length,d:iso(new Date())});store('ownl',l);
- if(path!=='tst')await go('tst');else draw(1);ask(name,`Вопросов в тесте: ${q.length}`,'Решать',()=>startT({t:'own',i:id}),'Позже')}
+ if(!q.length)return toast('Не нашёл вопросов. Нажми «Какие форматы подходят»');name=name.replace(/\.(docx?|txt)$/i,'');const l=ownL().filter(x=>x.name!==name),was=ownL().find(x=>x.name===name)||{},id=Date.now().toString(36);
+ try{await db('own:'+id,q);for(const x of ownL().filter(x=>x.name===name))await db('own:'+x.id,null)}catch(e){return toast('Браузер не дал сохранить файл')}const o={id,name,n:q.length,d:iso(new Date()),k:was.k||k||gSub(name),sec:was.sec||gSec(name)};if(!S[o.k])o.k='';l.unshift(o);store('ownl',l);store('tp',{k:oK(o),z:'o|'+id});DD='';
+ if(path!=='tst')await go('tst');else{closeAll();draw(1)}ownDlg(id,1)}
 const pickFile=(acc,f,many)=>{const i=document.createElement('input');i.type='file';i.accept=acc;i.multiple=!!many;i.onchange=()=>i.files.length&&f([...i.files]);i.click()};
 Object.assign(AC,{
  /* главный тест предмета одной кнопкой */
  exam(e){const m=mainT().find(m=>m.e.k===e.k);if(m)startT(m.e)},
  run(e){const o={};['k','t','p','i'].forEach(x=>{if(e[x]!=null)o[x]=e[x]});startT(o)},fresh(e){const o={};['k','t','p','i'].forEach(x=>{if(e[x]!=null)o[x]=e[x]});ask('Начать заново?','Ответы незаконченного теста сотрутся.','Начать',()=>startT(o,{fresh:1}))},
  again(e){startT(Z.e,e.e?{ids:Z.ids.filter((_,i)=>ansd(i)&&!right(i))}:{fresh:1})},quit(){Z=null;go('tst')},ownx(e){const o=ownL().find(x=>x.id===e.i);ask('Удалить тест?',esc(o.name),'Удалить',async()=>{await db('own:'+e.i,null);store('ownl',ownL().filter(x=>x.id!==e.i));const a=savedZ();delete a['o|'+e.i];store('zs',a);const r=store('err')||{};delete r['o|'+e.i];store('err',r);draw(1)})},
+ dd(e){DD=DD===e.v?'':e.v;draw(1);const l=$('.ddl'),o=l&&l.querySelector('[aria-selected=true]');if(o)l.scrollTop=o.offsetTop-70},ddk(e){const s=testsOf(e.k);store('tp',{k:e.k});DD=s.length>1?'t':'';draw(1);const f=$('.ddl [aria-selected=true]');if(f)f.focus({preventScroll:true})},ddt(e){store('tp',{k:pickT().s.k,z:e.z});DD='';draw(1)},
+ ownp(e){const o=ownL().find(x=>x.id===e.i);store('tp',{k:oK(o),z:'o|'+e.i});DD='';draw(1)},owne(e){ownDlg(e.i)},
  load(){pickFile('.txt,.docx,.doc',async f=>addOwn(f[0].name,await f[0].arrayBuffer()))},ptxt(){dlg(`<h2>Вставить вопросы</h2><textarea id="ptx" class="ptx" rows="11" aria-label="Вопросы" placeholder="1. Столица Казахстана?&#10;+ Астана&#10;- Алматы&#10;- Кокшетау"></textarea><div class="ch cn"><button class="btn g" data-a="paste">Сделать тест</button></div>`,'640px');$('#ptx').focus()},paste(){const t=$('#ptx').value;if(!t.trim())return toast('Вставь вопросы в поле');addOwn('Вставленный тест '+dm(new Date()).slice(0,5)+' '+new Date().toTimeString().slice(0,5),null,t)},
  fhelp(){dlg(`<h2>Какие форматы подходят</h2><div class="g3"><div><h3>С тегами</h3><pre>&lt;question&gt; Вопрос
 &lt;variantright&gt; верный
