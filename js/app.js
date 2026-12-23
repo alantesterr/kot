@@ -1,6 +1,6 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','tst','hw','umk','map','cal','plan','tran','aud'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
 function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='gra'&&SET.gra!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);if(p)$$('#rail .r').forEach((b,i)=>b.classList.toggle('cur',!!PN[p]&&PN[p][1]===i))}
@@ -8,8 +8,8 @@ async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
  /* перерисовка не должна сбивать поле, в котором человек печатает */
- const a=document.activeElement,q=keep&&a&&el.contains(a)?a.id?'#'+a.id:a.dataset.ad?`[data-ad="${a.dataset.ad}"]`:a.dataset.a?`[data-a="${a.dataset.a}"]${['v','k','i','n','w','t','p'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(a.dataset[x])}"]`).join('')}`:a.dataset.go!=null?`[data-go="${a.dataset.go}"]`:'':'',v=q&&/^(text|textarea|search)$/.test(a.type)?[a.value,a.selectionStart]:null,sc=$('.stc,.sheet',el),st=keep&&sc?sc.scrollTop:0,top=keep?el.scrollTop:0;
- el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet');if(s)s.scrollTop=st}
+ const a=document.activeElement,q=keep&&a&&el.contains(a)?a.id?'#'+a.id:a.dataset.ad?`[data-ad="${a.dataset.ad}"]`:a.dataset.a?`[data-a="${a.dataset.a}"]${['v','k','i','n','w','t','p'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(a.dataset[x])}"]`).join('')}`:a.dataset.go!=null?`[data-go="${a.dataset.go}"]`:'':'',v=q&&/^(text|textarea|search)$/.test(a.type)?[a.value,a.selectionStart]:null,sc=$('.stc,.sheet,.tgm',el),st=keep&&sc?sc.scrollTop:0,top=keep?el.scrollTop:0;
+ el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet,.tgm');if(s)s.scrollTop=st}
  if(q){const f=el.querySelector(q);if(f){f.focus({preventScroll:true});if(v){f.value=v[0];try{f.setSelectionRange(v[1],v[1])}catch(e){}}}}
  if(LG!=='ru')trDom(el);
  owS();
@@ -59,20 +59,21 @@ document.addEventListener('keydown',e=>{
  const hk=!e.repeat&&Object.keys(HK).find(k=>SET[k]&&SET[k]===e.code);if(hk&&!(e.code==='Space'&&/^(BUTTON|A)$/.test(tg.tagName))){e.preventDefault();return HK[hk]()}
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
  if(live()){if(Z.all)return;if(d){e.preventDefault();AC.q({i:Z.i+d})}else if(e.key==='Enter'&&!/^(BUTTON|A)$/.test(tg.tagName)){e.preventDefault();Z.i<Z.ids.length-1?AC.q({i:Z.i+1}):AC.fin()}else{const r=$$('.qa input')[e.key-1];if(r&&!r.disabled)r.click()}return}
- if(d&&page==='sch'){e.preventDefault();if(SET.sch==='shk'&&shkV==='day'){const n=dayI+d;if(n>=0&&n<6)return AC.dayi({v:n});const w=WK[WK.indexOf(week)+d];if(w){AC.wk({w});dayI=d>0?0:5;draw(1)}}else AC.wk({w:WK[WK.indexOf(week)+d]});return}});
+ if(d&&page==='sch'){e.preventDefault();if(schM()==='shk'&&shkV==='day'){const n=dayI+d;if(n>=0&&n<6)return AC.dayi({v:n});const w=WK[WK.indexOf(week)+d];if(w){AC.wk({w});dayI=d>0?0:5;draw(1)}}else AC.wk({w:WK[WK.indexOf(week)+d]});return}});
 /* файлы можно бросить куда угодно: в «Тестах» это вопросы, в остальных местах они ложатся в тумбочку */
-['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;
+['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.tgc')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;
  if($('#hwf')&&$('#dlg').open){hwP.push(...l);return hwPl()}if(page==='hw'){hwP=l;return hwDlg(arg[0])}
- if(page==='tst'){if(!/\.(txt|docx?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
+ if(page==='tst'||page==='own'){if(!/\.(txt|docx?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
 setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},60000);
 addEventListener('beforeunload',saveZ);
 
 /* ===== запуск ===== */
+const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO=innerWidth<=700;addEventListener('resize',()=>{phC();if(phO!==(phO=innerWidth<=700)&&page&&page!=='run')draw(1)});
 (async()=>{
  faces();
  try{await load()}catch(e){console.error(e);$('#cover').classList.add('off');page='map';document.body.classList.add('pg');$('#page').innerHTML=emp('Данные не загрузились','Обнови страницу.');return}
  week=thisWeek();rail();
  if(!window.TB)try{await room()}catch(e){console.error('3D',e);R3=null;mkHud(SEC.map(s=>`<button class="tag" data-go="${s[0]}">${s[1]}</button>`).join('')+'<button class="tag" data-a="find">Поиск</button>')}
  faces();$('#cover').classList.add('off');const to=location.hash.slice(1);if(to||window.TB)await show(to);else chrome();
- const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if(!page&&!window.TB&&!store('tour'))trGo(tell);else tell()},1500)
+ const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if(!page&&!window.TB&&!store('mode'))return modeQ(()=>store('tour')?tell():trGo(tell));if(!page&&!window.TB&&!store('tour'))trGo(tell);else tell()},1500)
 })();

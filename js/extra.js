@@ -131,6 +131,16 @@ const TR0=`Учебный процесс|Оқу үдерісі|Learning process
 Совёнок рад|Үкі қуанды|The owl is happy
 Совёнок грустит|Үкі мұңайды|The owl is sad
 3D-комната|3D бөлме|3D room
+С комнатой|Бөлмемен|With the room
+Без 3D|3D-сіз|Without 3D
+Загрузить свой тест|Өз тестіңді жүктеу|Upload your test
+Мои тесты|Менің тестілерім|My tests
+Доступные тесты|Қолжетімді тестілер|Available tests
+Ещё|Тағы|More
+Пары|Сабақ|Classes
+Оценки|Бағалар|Grades
+Все темы|Барлық тақырып|All topics
+Как открывать сайт?|Сайтты қалай ашу керек?|How should the site open?
 Сейчас сайт открыт без неё|Сайт қазір онсыз ашық|The site is open without it now
 Без неё сайт сразу открывает разделы и легче для ноутбука|Онсыз сайт бөлімдерді бірден ашады және ноутбукке жеңіл|Without it the site opens the sections at once and is lighter for a laptop
 Открыть с комнатой|Бөлмемен ашу|Open with the room

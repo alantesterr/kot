@@ -10,7 +10,7 @@ const kOpt=()=>AD.g.subjects.map(s=>[s.k,s.short]),tOpt=()=>AD.s.timeSlots.map(t
 const FKN=[['material','Лекция, материал'],['test','Тест'],['task','Задание'],['record','Запись'],['link','Ссылка']];
 /* таблица, которую можно править прямо в клетках */
 const COL={
- news:{a:()=>AD.g.news,n:()=>({id:Date.now().toString(36),title:'Объявление',text:'',date:iso(new Date())}),c:[['title','Заголовок','text'],['text','Текст','area']],add:'Новое объявление'},
+ news:{a:()=>AD.g.news,n:()=>({id:Date.now().toString(36),k:'',title:'Объявление',text:'',date:iso(new Date())}),c:[['k','Куда',()=>[['','Всем, в уведомления']].concat(AD.g.subjects.map(s=>[s.k,'В чат: '+s.short]))],['title','Заголовок','text'],['text','Текст','area']],add:'Новое объявление'},
  ex:{a:()=>AD.s.exams,n:()=>({date:iso(new Date()),start:AD.s.timeSlots[0].start,subjectId:sid(AD.g.subjects[0].k),name:AD.g.subjects[0].name,kind:'exam',room:'',teacher:''}),c:[['date','Дата','date'],['start','Время',tOpt],['k','Предмет',kOpt],['kind','Что',()=>[['exam','Экзамен'],['cons','Консультация']]],['room','Аудитория','text'],['teacher','Преподаватель','text']],add:'Добавить экзамен',s:(a,b)=>(a.date+a.start<b.date+b.start?-1:1)},
  hw:{a:()=>AD.g.homework,n:()=>({subject:AD.g.subjects[0].name,kind:'lab',text:'',due:''}),c:[['subject','Предмет',()=>AD.g.subjects.map(s=>[s.name,s.short])],['kind','Вид',()=>HWK],['text','Что сделать','area'],['due','Срок','date']],add:'Добавить задание'},
  hol:{a:()=>AD.s.holidays,n:()=>({date:iso(new Date()),name:''}),c:[['date','Дата','date'],['name','Праздник, пар нет','text']],add:'Добавить выходной'},

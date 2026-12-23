@@ -16,7 +16,7 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'sp',sch:'tt',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
+const SET0={gra:'sp',sch:'tt',schm:'shk',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,fz:18,model:'claude-opus-5-6'};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='tt'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */
@@ -88,3 +88,5 @@ const fmt=t=>String(t).split(/\u0002(data:image\/\w+;base64,[A-Za-z0-9+\/=]+)\u0
 /* соседние одинаковые часы одной пары склеиваем: [{l,to,ls}] */
 const merged=(ls,d)=>{const o=[];ls.filter(x=>x.d===d).sort((a,b)=>a.r-b.r).forEach(l=>{const p=o[o.length-1];if(p&&p.to===l.r-1&&p.l.k===l.k&&p.l.kind===l.kind&&p.l.room===l.room&&!l.at){p.to=l.r;if(!p.url)p.url=l.url}else o.push({l,to:l.r,url:l.url})});return o};
 const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' мин':(m/60|0)<48?(m/60|0)+' ч'+(m%60?' '+m%60+' мин':''):plural(Math.round(m/1440),'день','дня','дней')};
+/* телефон решает index.html и turbo.html ещё до загрузки; вид расписания на телефоне и компьютере свой */
+const schM=()=>SET[window.PHONE?'schm':'sch'];
