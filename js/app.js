@@ -12,13 +12,14 @@ async function draw(keep){
  el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet');if(s)s.scrollTop=st}
  if(q){const f=el.querySelector(q);if(f){f.focus({preventScroll:true});if(v){f.value=v[0];try{f.setSelectionRange(v[1],v[1])}catch(e){}}}}
  if(LG!=='ru')trDom(el);
+ owS();
  if(isRead()&&arg[1]==='lec'){const p=store('pos')||{};p[arg[0]]=+arg[2];store('pos',p)}}
 async function show(to){
  closeAll();if($('#dlg').open)$('#dlg').close();
  let[p,...a]=to.split('/').map(decodeURIComponent);if(p&&!PG[p]){p='';a=[]}if(p==='run'&&!Z){p='tst';a=[]}
  const was=page;path=[p,...a].join('/');page=p;arg=a;if(p==='sch'&&!week)week=thisWeek();if(p==='sch'&&was!=='sch')dayI=null;
  if(p){if(!was){const w=$('#win'),o=R3&&R3.where(p);if(o){w.classList.add('nt');w.style.transformOrigin='';const r=w.getBoundingClientRect();w.style.transformOrigin=`${o[0]-w.offsetLeft}px ${o[1]-w.offsetTop}px`;void r;w.classList.remove('nt')}if(SET.open==='full'||wantF)setFull(true)}wantF=0;chrome();bar();if(R3){R3.open(p);R3.mode(full?0:2)}$('#bub').classList.remove('on');return draw()}
- chrome();if(full)setFull(false,byBtn);byBtn=false;if(R3){R3.close();R3.mode(1)}}
+ chrome();owS();if(full)setFull(false,byBtn);byBtn=false;if(R3){R3.close();R3.mode(1)}}
 function go(to){if(to===path){closeAll();if($('#dlg').open)$('#dlg').close();if(page)draw(1);return}try{history.pushState(null,'',to?'#'+to:location.pathname+location.search)}catch(e){}return show(to)}
 addEventListener('popstate',()=>show(location.hash.slice(1)));
 
@@ -42,7 +43,7 @@ document.addEventListener('submit',e=>{const f=e.target,v=Object.fromEntries(new
  if(f.id==='mkf'){const m=v.m.replace(/(\d),(\d)/g,'$1.$2').split(/[\s;,]+/).map(num0).filter(x=>x!=null);if(!m.length)return toast('Впиши оценку от 0 до 100');const k=f.dataset.k,G=gr(),g=G[k]=G[k]||{};g.m=(g.m||[]).concat(m);store('gr',G);dlg(marksV(k),'560px');$('#mkf input').focus();reG(k);if(R3)R3.redo()}
  else if(f.id==='hwf')hwAdd(v);else if(f.id==='ownf')ownS(f.dataset.i,v);
  else if(f.id==='fdf')newDir(v.n);else if(f.id==='sayf')say(v.q);else admForm(f)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='cr'){cEx=+t.value;$('#cv').textContent=cEx;$('#ct').innerHTML=calc()}else if(t.closest('#fnd'))find(t.value);else if(t.id==='fq'){fQ=t.value;draw(1)}else if(t.dataset.key&&Z){Z.a[t.dataset.q]=t.value;saveZ();const n=$(`.pn[data-n][data-i="${t.dataset.q}"]`),a=$('#ans');if(n)n.classList.toggle('a',ansd(+t.dataset.q));if(a)a.textContent=answN()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cr'){cEx=+t.value;$('#cv').textContent=cEx;$('#ct').innerHTML=calc()}else if(t.closest('#fnd'))find(t.value);else if(t.id==='fq'){fQ=t.value;draw(1)}else if(t.dataset.key&&Z){Z.a[t.dataset.q]=t.value;saveZ();const n=$(`.pn[data-n][data-i="${t.dataset.q}"]`),a=$('#ans');if(n)n.classList.toggle('a',ansd(+t.dataset.q));if(a)a.textContent=answN();owPick(+t.dataset.q)}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.g)setG(d.k,d.g,num0(t.value));else if(d.ad)adSet(t);else if(d.key);else if(d.q&&Z)pickA(t);else if(t.id==='cs'){cSub=t.value;$('#ct').innerHTML=calc()}else if(d.fm)moveF(d.fm,t.value);else if(t.id==='wsel')AC.wk({w:t.value});else if(t.id==='goal'){setv('goal',+t.value);draw(1)}else if(t.id==='qs')AC.q({i:t.value});else if(t.id==='rsel')go(`sub/${arg[0]}/${arg[1]}/${t.value}`);else if(t.id==='snm'){setv('name',t.value.trim());rail()}else if(t.id==='adw'){adW=t.value;draw(1)}});
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.g&&!e.target.readOnly)e.target.select()});
 document.addEventListener('keydown',e=>{
@@ -73,5 +74,5 @@ addEventListener('beforeunload',saveZ);
  week=thisWeek();rail();
  try{await room()}catch(e){console.error('3D',e);R3=null;mkHud(SEC.map(s=>`<button class="tag" data-go="${s[0]}">${s[1]}</button>`).join('')+'<button class="tag" data-a="find">Поиск</button>')}
  faces();$('#cover').classList.add('off');const to=location.hash.slice(1);if(to)await show(to);else chrome();
- const nw=(GI.news||[]).filter(n=>n.isNew)[0];setTimeout(()=>{if(page==='run')return;if(nw){bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))}else if(!page&&R3&&!store('hi')){store('hi',1);toast('Наведи на вещь, и она станет ближе. Нажми, и она откроется')}},1600)
+ const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if(!page&&!store('tour'))trGo(tell);else tell()},1500)
 })();
