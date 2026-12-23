@@ -272,7 +272,7 @@ body.pl .qz{min-height:0}.qz .card{background:var(--cd)}
 .adg button:not(.pl1){display:block;width:100%;border:0;border-left:4px solid var(--c);border-radius:5px;background:#f0f3f6;text-align:left;padding:4px 6px;font-size:14px;line-height:1.25;margin-bottom:3px;overflow-wrap:anywhere}.adg button:not(.pl1):hover{background:#dfe5ea}.adg small{color:#566472;display:block;font-size:12.500px}
 .pl1{width:100%;height:24px;border:0;border-radius:5px;background:none;color:transparent;font-size:18px;line-height:1}.adg td:hover .pl1,.pl1:focus-visible{background:#e3f1ee;color:#0c7462}
 .adf{display:grid;grid-template-columns:1fr 1fr;gap:14px}.adf label{font-size:14px;color:#566472}.adf .sel{width:100%;margin-top:4px;color:var(--ink)}.w2{grid-column:1/-1}.ckb{display:flex;gap:8px;align-items:flex-start}.ckb input{margin-top:4px}
-.df{list-style:none;padding:0;margin:0 0 10px}.df li{padding:5px 10px;border-radius:6px;margin-bottom:3px;background:#f2f4f6}.df .p{background:#e3f5ea}.df .m{background:#fde8e8}.df b{display:inline-block;width:20px}
+.df{list-style:none;padding:0;margin:0 0 10px}.df li{padding:5px 10px;border-radius:6px;margin-bottom:3px;background:#f2f4f6}.df .p{background:#e3f5ea}.df .m{background:#fde8e8}.df .c{background:#fff4d6}.df li{overflow-wrap:anywhere}.df b{display:inline-block;width:20px}
 .adb{position:absolute;left:200px;right:0;bottom:0;background:#fff;border-top:1px solid #d5dbe1;box-shadow:0 -4px 14px rgba(40,60,80,.12);padding:12px 30px;display:flex;gap:10px;align-items:center;z-index:5}.adb span{margin-right:auto;font-weight:600}
 /* задания */
 .hwh{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.hwpb{align-self:end}

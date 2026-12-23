@@ -39,10 +39,10 @@ function setData(g,sc){
  const one=l=>({d:l.day,r:T.findIndex(t=>t.id===l.slotId),k:kOf[l.subjectId],kind:KN[l.kind]||l.kind,room:l.room,teacher:l.teacher,no:l.no||'',url:l.url||'',src:l});
  SCH.tpl=SCH.schedule.map(one);SCH.own={};for(const w in SCH.weeks||{})SCH.own[w]=SCH.weeks[w].map(one);
  /* расписание, которое студент сам взял программой: важнее общего */
- const my=store('ttw')||{};for(const w in my)SCH.own[w]=my[w].map(l=>({...l,r:T.findIndex(t=>t.start===l.t),k:l.k})).filter(l=>l.r>=0&&S[l.k]);
+ const my=store('ttw')||{};for(const w in my)SCH.own[w]=my[w].map(l=>({...l,teacher:noHrs(l.teacher).trim(),r:T.findIndex(t=>t.start===l.t),k:l.k})).filter(l=>l.r>=0&&S[l.k]);
  const C=SCH.calendar;for(let d=C[0].from;d<=C[C.length-1].to;d=iso(dt(d,7)))WK.push(d);
  const xs=SCH.exams||[],mx=(store('ttx')||[]).filter(e=>S[e.k]&&!xs.some(x=>x.date===e.date&&kOf[x.subjectId]===e.k&&x.kind===e.kind));
- EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:e.teacher,no:'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
+ EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:noHrs(e.teacher).trim(),no:'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
  /* новое = то, чего не было в прошлый раз и что ещё не открывали */
  let seen=store('seen');const ids=FILES.map(fid).concat((GI.news||[]).map(n=>'n:'+n.id));if(!seen){seen=ids;store('seen',seen)}FILES.forEach(f=>f.isNew=!seen.includes(fid(f)));(GI.news||[]).forEach(n=>n.isNew=!seen.includes('n:'+n.id));
 }
@@ -54,6 +54,8 @@ const period=w=>{const m=iso(dt(w));return SCH.calendar.find(c=>m>=c.from&&m<=c.
 const wNo=w=>Math.round((dt(w)-dt(period(w).from))/6048e5)+1;
 const wTotal=c=>Math.round((dt(c.to)-dt(c.from)+864e5)/6048e5);
 const wEv=w=>(SCH.events||[]).find(e=>e.from<=iso(dt(w,5))&&e.to>=w);
+/* часы вида «(5 / 5ч)», которые Timetable пишет рядом с преподавателем */
+const noHrs=s=>String(s||'').replace(/\(?\s*\d+\s*\/\s*\d+\s*ч(?:ас[а-я]*)?(?![а-яё])\.?\s*\)?/gi,' ');
 const hasTpl=w=>{const p=SCH.period;return w>=p.start&&w<iso(dt(p.start,p.weeks*7))};
 /* пары недели; null = расписание ещё не выложили */
 const lessons=w=>{const base=SCH.own[w]||(hasTpl(w)?SCH.tpl:null),ex=EXA.filter(e=>e.w===w);if(!base&&!ex.length)return period(w).kind==='study'?null:[];return(base||[]).concat(ex)};
