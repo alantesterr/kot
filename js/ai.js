@@ -234,7 +234,7 @@ const AQS={
  oth:['Почему не другие?','Разбери каждый неверный вариант одной фразой: что он значит на самом деле и почему не подходит.']};
 /* какой вопрос сейчас перед глазами: в списке всех это последний, на который ответили */
 const qI=()=>Z.all&&OW.l!=null?OW.l:Z.i;
-AC.aiqs=e=>{if(busyA)return toast('Сейчас ответит на прошлый вопрос');say(AQS[e.k][0],qCtx(qI()),AQS[e.k][1])};
+AC.aiqs=e=>{if(busyA)return toast('Сейчас ответит на прошлый вопрос');if(e.k==='hnt')jrHp(qI());say(AQS[e.k][0],qCtx(qI()),AQS[e.k][1])};
 /* Enter отправляет, Shift+Enter новая строка, поле растёт само */
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&t.tagName==='TEXTAREA'&&t.id==='sayt'){e.preventDefault();e.stopImmediatePropagation();t.form.requestSubmit()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sayt'){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}});

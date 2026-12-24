@@ -138,3 +138,7 @@ body.kfo{overflow:hidden;margin:0;background:#f5f5f9}body.kfo #wi{position:fixed
 .ph #spb{bottom:calc(74px + env(safe-area-inset-bottom))}
 .spm #page,.spm #page *{cursor:crosshair!important}.spm .spk{outline:3px solid var(--red,#d50032)!important;outline-offset:2px}
 .sr.col{flex-direction:column;align-items:stretch;gap:10px}.sr.col>div{flex:none!important;max-width:none}.sr.col textarea{width:100%;min-height:96px;height:auto;padding:10px 12px;line-height:1.45}.amf+.btn,.btn[data-a=fad]{margin-bottom:22px}
+/* журнал совёнка */
+.jrc{display:flex;gap:20px;align-items:center}.jrc>svg{width:70px;height:76px;flex:none}.jrc>div{flex:1;min-width:0}.jrc .o-hap,.jrc .o-sad,.jrc .o-blush,.jrc .o-tear,.jrc .o-fx,.jrc .o-q{display:none}.jrc .ch{margin-top:12px}.jrw{margin-top:26px}#owl .owj{margin-top:8px;width:100%}
+.jrq{margin-top:18px}.jrq section{border-top:1px solid var(--ln);padding:12px 0}.jrq small{color:var(--mut);font-size:14px}.jrq p{overflow-wrap:anywhere;margin:4px 0 0}.jrq .nn,.jrq .yy{padding-left:22px;position:relative}.jrq .nn:before,.jrq .yy:before{position:absolute;left:0}.jrq .nn:before{content:"✕"}.jrq .yy:before{content:"✓"}
+.ph .jrc{align-items:flex-start;gap:12px}.ph .jrc>svg{width:46px;height:50px}

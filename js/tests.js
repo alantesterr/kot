@@ -8,7 +8,7 @@ const savedZ=()=>store('zs')||{},ownL=()=>store('ownl')||[];
 const MYT={err:'Мои ошибки',rep:'Повторение',star:'Отмеченные вопросы'};
 const zKey=e=>(e.t==='file'?'f|'+e.p:e.t==='own'?'o|'+e.i:e.k+'|'+e.t)+(e.sim?'|sim':'');
 /* в Google уходит вопрос и варианты в том порядке, как на экране; верный не помечаем */
-const gooQ=i=>{const q=Z.Q[i],t=plain(q.q)+(q.key?'':'\n'+Z.o[i].map((j,n)=>(n+1)+') '+plain(q.v[j])).join('\n'));window.open('https://www.google.com/search?q='+encodeURIComponent(t.slice(0,1200)),'_blank','noopener')};
+const gooQ=i=>{jrHp(i);const q=Z.Q[i],t=plain(q.q)+(q.key?'':'\n'+Z.o[i].map((j,n)=>(n+1)+') '+plain(q.v[j])).join('\n'));window.open('https://www.google.com/search?q='+encodeURIComponent(t.slice(0,1200)),'_blank','noopener')};
 const saveZ=()=>{if(!Z)return;const a=savedZ();const{Q,...z}=Z;z.n=answN();z.N=Z.ids.length;if(Z.done||!z.n)delete a[Z.key];else a[Z.key]=z;if(!store('zs',a))toast('Память браузера заполнена, ответы не сохраняются')};
 const ansd=i=>{const a=Z.a[i];return a!=null&&a!==''&&(!Array.isArray(a)||a.length>0)},answN=()=>Z.a.filter((_,i)=>ansd(i)).length;
 const qn=q=>q.n||1,right=i=>{const q=Z.Q[i],a=Z.a[i];if(!ansd(i))return false;if(q.key)return q.key.split(/[;|]/).some(k=>norm(k)===norm(a));return Array.isArray(a)?a.length===qn(q)&&a.every(j=>j<qn(q)):a<qn(q)};
@@ -29,12 +29,14 @@ const knO=k=>(store('kn')||{})[k]||{},knN=k=>Object.keys(knO(k)).length;
 const oK=o=>o.k&&S[o.k]&&!S[o.k].done?o.k:'';
 const asg=k=>mainT().filter(m=>m.e.k===k),aNm=m=>{const n=m.t.match(/\d+\s+вопрос\S*/i);return m.e.t==='all'?'Экзамен, все вопросы':n?n[0]:m.t.replace(/\s*\(тесты?\)\s*$/i,'')};
 /* начатые и не законченные */
-const unf=k=>Object.values(savedZ()).filter(z=>z.e&&z.name&&(!k||z.e.k===k)).sort((x,y)=>(y.t0||0)-(x.t0||0));
-const unfV=l=>l.length?`<h4 class="h4 tsu">Не закончены</h4>${l.slice(0,4).map(z=>`<div class="tsr"><div><b>${esc(z.name)}</b><small>${esc(z.ttl)}. Отвечено ${z.n} из ${z.N}</small></div><button class="btn i" data-a="run" ${dAt(z.e)}>Продолжить</button></div>`).join('')}`:'';
+/* есть ли ещё сам тест: свой могли удалить или загрузить заново, файл админ мог убрать */
+const hasT=e=>{if(e.t==='own')return ownL().some(o=>o.id==e.i);if(e.t==='file')return FILES.some(f=>f.path===e.p);const k=String(e.k);if(MYT[e.t]&&k[1]==='|')return hasT(k[0]==='o'?{t:'own',i:k.slice(2)}:{t:'file',p:k.slice(2)});return!!(S[k]&&S[k].q)};
+const unf=k=>Object.values(savedZ()).filter(z=>z.e&&z.name&&(!k||z.e.k===k)&&hasT(z.e)).sort((x,y)=>(y.t0||0)-(x.t0||0));
+const unfV=l=>l.length?`<h4 class="h4 tsu">Не закончены</h4>${l.slice(0,4).map(z=>`<div class="tsr"><div><b>${esc(z.name)}</b><small>${esc(z.ttl)}. Отвечено ${z.n} из ${z.N}</small></div><button class="btn i" data-a="run" ${dAt(z.e)}>Продолжить</button><button class="fb" data-a="unfx" data-i="${esc(z.key)}" aria-label="Убрать" title="Убрать"><i class="bx bx-x"></i></button></div>`).join('')}`:'';
 const exS=k=>{const e=k&&exOf(k);return e&&e.at>Date.now()?`экзамен ${e.at.getDate()} ${MON[e.at.getMonth()]}`:''};
 function tstV(a){
  const ks=order().filter(k=>asg(k).length);
- if(a[0]!=='ready')return shell(bc('Тестирование')+fnB()+`<section class="card tsc"><h4 class="h4">Какие тесты открыть?</h4><div class="tch"><button data-go="tst/ready"><i class="bx bx-task"></i><b>Готовые</b><small>${ks.map(k=>esc(S[k].short)).join(', ')||'Пока нет'}</small></button><button data-go="own"><i class="bx bx-upload"></i><b>Свои</b><small>${ownL().length?plural(ownL().length,'тест','теста','тестов'):'Из файла Word или текста'}</small></button></div>${unfV(unf())}</section>`);
+ if(a[0]!=='ready')return shell(bc('Тестирование')+fnB()+`<section class="card tsc"><h4 class="h4">Какие тесты открыть?</h4><div class="tch"><button data-go="tst/ready"><i class="bx bx-task"></i><b>Готовые</b><small>${ks.map(k=>esc(S[k].short)).join(', ')||'Пока нет'}</small></button><button data-go="own"><i class="bx bx-upload"></i><b>Свои</b><small>${ownL().length?plural(ownL().length,'тест','теста','тестов'):'Из файла Word или текста'}</small></button></div>${unfV(unf())}${jrW()}</section>`);
  if(!ks.length)return shell(bc(['Тестирование','tst'],'Готовые')+'<section class="card"><p>На сегодня нет назначенных тестирований</p></section>');
  const k=ks.includes(a[1])?a[1]:ks.length===1?ks[0]:'';
  if(!k)return shell(bc(['Тестирование','tst'],'Готовые')+`<section class="card tsc"><h4 class="h4">Выберите дисциплину</h4><div class="tsd">${ks.map(k=>`<button data-go="tst/ready/${k}">${tgA(S[k],46)}<span><b>${esc(phM()?S[k].short:S[k].name)}</b><small>Назначено тестов: ${asg(k).length}${exS(k)?', '+exS(k):''}</small></span><i class="bx bx-chevron-right"></i></button>`).join('')}</div></section>`);
@@ -66,7 +68,7 @@ const PGN=40,chips=()=>{const N=Z.ids.length,b=Math.floor(Z.i/PGN)*PGN;return`${
 function resV(){
  const N=Z.ids.length,ok=okN(),p=Math.round(ok/N*100),g=letter(p),bad=Z.a.map((_,i)=>i).filter(i=>ansd(i)&&!right(i)),no=N-answN(),pa=N-no?Math.round(ok/(N-no)*100):0,sh=(Z.full?Z.a.map((_,i)=>i):bad),lim=Z.lim||40;
  const btn=`${bad.length?`<button class="btn" data-a="again" data-e="1">Только ошибки: ${bad.length}</button>`:''}<button class="btn${bad.length?' o':''}" data-a="again">Ещё раз</button><button class="lk" data-a="quit">К списку тестов</button>`;
- const rev=`<div class="card in" style="--i:4"><div class="ch" style="justify-content:space-between"><h4 class="h4">${Z.full?'Все вопросы':bad.length?'Разбор ошибок':'Ошибок нет'}</h4><button class="btn o" data-a="fullr">${Z.full?'Только ошибки':'Показать все вопросы'}</button></div>${sh.slice(0,lim).map(i=>`<div class="rq"><p>Вопрос № ${i+1}${ansd(i)?'':', без ответа'}</p>${qh(i,1)}</div>`).join('')}${sh.length>lim?`<button class="btn o" data-a="more" style="margin-top:18px">Показать ещё, осталось ${sh.length-lim}</button>`:''}</div>`;
+ const rev=jrV()+`<div class="card in" style="--i:4"><div class="ch" style="justify-content:space-between"><h4 class="h4">${Z.full?'Все вопросы':bad.length?'Разбор ошибок':'Ошибок нет'}</h4><button class="btn o" data-a="fullr">${Z.full?'Только ошибки':'Показать все вопросы'}</button></div>${sh.slice(0,lim).map(i=>`<div class="rq"><p>Вопрос № ${i+1}${ansd(i)?'':', без ответа'}</p>${qh(i,1)}</div>`).join('')}${sh.length>lim?`<button class="btn o" data-a="more" style="margin-top:18px">Показать ещё, осталось ${sh.length-lim}</button>`:''}</div>`;
  if(SET.test==='sp')return`<div class="qz" data-t="sp"><div class="card in spr"><svg viewBox="0 0 40 40" width="150" height="150" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" style="stroke:${p>=70?'#15803d':p>=50?'#d19a00':'#dc2626'};stroke-dasharray:${p*1.005} 101"/></svg><b class="num">${p}%</b><div><h1>${esc(Z.name)}</h1><p>Верно ${ok} из ${N}. Ошибок ${N-ok-no}${no?`, без ответа ${no}`:''}.</p><p class="mu">По шкале университета это ${g[1]}.${Z.el?` Потрачено времени: ${mmss(Z.el)}.`:''}${no&&N-no?` Из отвеченных верно ${pa}%.`:''}</p><div class="ch">${btn}</div></div></div>${rev}</div>`;
  return nav()+`<div class="qz" data-t="plat"><div class="card acc"><div class="acb" style="cursor:default"><span>Тестирование завершено</span></div><div class="acd">${PH}<ul class="ful"><li><i class="fas fa-book"></i>Дисциплина: <b>${esc(Z.name)}</b></li><li><i class="fas fa-list"></i>${Z.ttl}</li>${Z.el?`<li><i class="fas fa-clock"></i>Потрачено времени: <b class="num">${mmss(Z.el)}</b></li>`:''}</ul><div class="acr"><div class="ch cn">${btn}</div></div></div></div><div class="card in"><h4 class="h4">Итоговые оценки</h4><table class="tbl c"><thead><tr><th>Балл</th><th>Буквенная оценка</th><th>Цифровой эквивалент</th></tr></thead><tbody><tr><td>${p}</td><td>${g[1]}</td><td>${g[2]}</td></tr></tbody></table></div><div class="card in" style="--i:2"><h4 class="h4">Результаты тестирования</h4><table class="tbl c"><thead><tr><th>Всего вопросов</th><th>Из них правильно</th><th>Оценка за тестирование</th></tr></thead><tbody><tr><td>${N}</td><td>${ok}</td><td>${p}</td></tr></tbody></table>${no&&N-no?`<p class="mu" style="margin-top:12px">Без ответа ${no}. Из отвеченных верно ${pa}%.</p>`:''}</div>${rev}</div>`+foot}
 PG.run=()=>{
@@ -97,7 +99,7 @@ function markE(l){const e=store('err')||{},k=Z.er||Z.k,m=e[k]=e[k]||{};const cl=
 const nextA=(i,ms)=>SET.auto&&!Z.all&&setTimeout(()=>{if(live()&&Z.i===i&&!Z.all)AC.q({i:i+1})},ms);
 function finish(){
  Z.done=Date.now();const N=Z.ids.length,ok=okN(),p=Math.round(ok/N*100);
- markE(Z.ids.map((_,i)=>i));
+ markE(Z.ids.map((_,i)=>i));jrAdd();
  if(!MYT[Z.e.t]&&!Z.help&&!Z.sub){const b=store('best')||{};b[Z.key]=Math.max(b[Z.key]||0,p);store('best',b)}
  saveZ();closeAll();draw();bubble(p>=90?`Отлично! ${ok} из ${N}. Мурр.`:p>=70?`Хорошо, ${ok} из ${N}. Ошибки разобраны ниже.`:`Верно ${ok} из ${answN()} отвеченных. Внизу разбор ошибок.`);if(p>=70)catHop();if(R3)R3.redo()}
 async function addOwn(name,buf,text,k){
@@ -109,6 +111,7 @@ const pickFile=(acc,f,many)=>{const i=document.createElement('input');i.type='fi
 Object.assign(AC,{
  /* главный тест предмета одной кнопкой */
  exam(e){go('tst/ready/'+e.k)},
+ unfx(e){const z=savedZ()[e.i];if(z)ask('Убрать незаконченный тест?',esc(z.name)+'. Отвечено '+z.n+' из '+z.N+', эти ответы сотрутся.','Убрать',()=>{const a=savedZ();delete a[e.i];store('zs',a);if(Z&&Z.key===e.i)Z=null;draw(1)})},
  run(e){const o={};['k','t','p','i','sim'].forEach(x=>{if(e[x]!=null)o[x]=e[x]});startT(o)},fresh(e){const o={};['k','t','p','i','sim'].forEach(x=>{if(e[x]!=null)o[x]=e[x]});ask('Начать заново?','Ответы незаконченного теста сотрутся.','Начать',()=>startT(o,{fresh:1}))},
  again(e){startT(Z.e,e.e?{ids:Z.ids.filter((_,i)=>ansd(i)&&!right(i))}:{fresh:1})},quit(){const e=Z&&Z.e||{},o=e.t==='own'||String(e.k)[1]==='|'&&e.k[0]==='o';Z=null;go(o?'own':S[e.k]?'tst/ready/'+e.k:'tst')},ownx(e){const o=ownL().find(x=>x.id===e.i);ask('Удалить тест?',esc(o.name),'Удалить',async()=>{await db('own:'+e.i,null);store('ownl',ownL().filter(x=>x.id!==e.i));const a=savedZ();delete a['o|'+e.i];store('zs',a);const r=store('err')||{};delete r['o|'+e.i];store('err',r);draw(1)})},
  ownp(e){startT({t:'own',i:e.i})},owne(e){ownDlg(e.i)},ownm(e,ev,b){mnu(b,[['pencil','Подписать',`data-a="owne" data-i="${e.i}"`],['trash','Удалить',`data-a="ownx" data-i="${e.i}"`]])},
@@ -125,7 +128,7 @@ B) вариант
 Ответ: B</pre></div></div>`,'820px')},
  q(e){const i=+e.i;if(i<0||i>=Z.ids.length)return;Z.i=i;saveZ();draw(1)},all(){Z.all=!Z.all;draw()},fold(){Z.hid=!Z.hid;draw(1)},fullr(){Z.full=!Z.full;Z.lim=40;draw(1)},more(){Z.lim=(Z.lim||40)+40;draw(1)},
  chk(e){if(!ansd(+e.i))return toast('Сначала ответь');(Z.ck=Z.ck||{})[e.i]=1;markE([+e.i]);saveZ();draw(1)},
- half(){Z.help=1;const q=Z.Q[Z.i],w=shuf(Z.o[Z.i].filter(j=>j>=qn(q)));Z.cut[Z.i]=w.slice(0,Math.min(2,w.length-1));draw(1)},why(){const q=Z.Q[Z.i];if(!ansd(Z.i))return toast('Сначала выбери ответ');Z.help=1;Z.why[Z.i]=1;draw(1);if(!q.why)KEY()?AC.askq({i:Z.i}):toast('К этому вопросу объяснения нет')},tr(){Z.tr=!Z.tr;draw(1);pan()},
+ half(){Z.help=1;jrHp(Z.i);const q=Z.Q[Z.i],w=shuf(Z.o[Z.i].filter(j=>j>=qn(q)));Z.cut[Z.i]=w.slice(0,Math.min(2,w.length-1));draw(1)},why(){const q=Z.Q[Z.i];if(!ansd(Z.i))return toast('Сначала выбери ответ');Z.help=1;Z.why[Z.i]=1;draw(1);if(!q.why)KEY()?AC.askq({i:Z.i}):toast('К этому вопросу объяснения нет')},tr(){Z.tr=!Z.tr;draw(1);pan()},
  goog(){gooQ(Z.i)},voice(){const q=Z.Q[Z.i];speak(q.q+'. '+Z.o[Z.i].map((j,n)=>(n+1)+'. '+q.v[j]).join('. '),1)},
  fin(){const n=Z.ids.length-answN();if(!n)return finish();ask('Завершить тестирование?','Без ответа: '+n,'Завершить',finish,'Вернуться')}
 });
