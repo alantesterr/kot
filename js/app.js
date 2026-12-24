@@ -31,7 +31,7 @@ addEventListener('popstate',()=>show(location.hash.slice(1),1));
 function mkHud(tags){$('#hud').innerHTML=`<button class="hfs" data-a="hfs" aria-label="На весь экран" title="На весь экран"></button>${R3?`<button class="sdb l" data-a="look" data-v="-1"><i class="bx bx-chevron-left"></i><span></span></button><button class="sdb r" data-a="look" data-v="1"><i class="bx bx-chevron-right"></i><span></span></button>`:''}<div class="tgs">${tags}</div>`;$('#hud').classList.toggle('flat',!R3);hudFs()}
 const faces=()=>{$('#fnd .fo').innerHTML=cat()};
 /* свои клавиши: меняются в настройках */
-const HK={kcat:()=>{if(!panOn())return;$('#pan').classList.contains('on')?closeAll():AC.pan();if(R3)R3.hi()},kfind:()=>openFind(),kfull:()=>page?AC.full():AC.hfs()};let KS='';
+const HK={kcat:()=>{if(!panOn())return;if($('#pan').classList.contains('on')){const a=document.activeElement;if(a&&a.closest('#pan'))a.blur();closeAll()}else AC.pan();if(R3)R3.hi()},kfind:()=>openFind(),kfull:()=>page?AC.full():AC.hfs()};let KS='';
 function setKey(e){e.preventDefault();const k=KS;if(e.key==='Escape'){KS='';return draw(1)}if(/^(Backspace|Delete)$/.test(e.key)){KS='';setv(k,'');return draw(1)}if(/^(Shift|Control|Alt|Meta|Caps)/.test(e.key))return;
  if(!keyN(e.code)||!/^(Key[A-Z]|Space|Backquote|Slash|Backslash|Comma|Period|Semicolon|Quote|Bracket(Left|Right)|F[2-9])$/.test(e.code))return toast('Эта клавиша занята, выбери букву');for(const x in HK)if(x!==k&&SET[x]===e.code)setv(x,'');KS='';setv(k,e.code);draw(1)}
 
@@ -53,6 +53,7 @@ document.addEventListener('keydown',e=>{
  if(KS)return setKey(e);
  if($('#fnd').classList.contains('on')){if(e.key==='Escape')closeAll();else if(e.key==='Enter')AC.fgo({i:fi});else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();fi=(fi+(e.key==='ArrowDown'?1:-1)+fr.length)%(fr.length||1);list()}return}
  if($('#dlg').open)return;const tg=e.target;
+ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&SET.kcat&&e.code===SET.kcat&&panOn()){e.preventDefault();return HK.kcat()}
  if(e.key==='Enter'&&tg.id==='drop')return AC.load();
  if(e.key==='Escape'){if(tg.matches('#pan input,#pan textarea'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&!(window.TB&&page===STP()&&!arg.length))go(upP()||'');return}
  if(e.key==='Enter'&&tg.dataset.g){const a=$$('[data-g]:not([readonly])'),n=a[a.indexOf(tg)+1];n?n.focus():tg.blur();return}
