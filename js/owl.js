@@ -23,7 +23,7 @@ function owS(){let e=$('#owl');if(!owOn()){if(!live())owStop();if(e)e.remove();O
  if(OW.i!=null||Z.all&&OW.m)return;const i=Z.i,r=(Z.rx||{})[i];owMood(r!=null&&r===owKey(i)?right(i)?'ok':'bad':'idle')}
 function owPan(v){OW.pan=v;const p=$('#owl .ow-p');if(!p)return;p.classList.toggle('on',!!v);if(v)p.innerHTML=`<button class="btn i" data-a="owg"><i class="bx bxl-google"></i>${trs('Загуглить вопрос')}</button><b>${trs('Когда отвечать')}</b>${seg('owt',SET.owt,OWT.map(x=>[x[0],trs(x[1])]))}`}
 Object.assign(AC,{owp(){owPan(!OW.pan)},owt(e){setv('owt',+e.v);owPan(1);if(OW.i!=null)owPick(OW.i)},
- owg(){const q=Z.Q[Z.all&&OW.l!=null?OW.l:Z.i];window.open('https://www.google.com/search?q='+encodeURIComponent(plain(q.q)),'_blank','noopener');owPan(0)}});
+ owg(){gooQ(Z.all&&OW.l!=null?OW.l:Z.i);owPan(0)}});
 document.addEventListener('change',e=>{if(e.target.id!=='owc')return;setv('owl',e.target.checked?1:0);owStop();OW.m='';draw(1)});
 document.addEventListener('click',e=>{if(OW.pan&&!e.target.closest('#owl'))owPan(0)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&OW.pan){e.stopPropagation();owPan(0)}},true);

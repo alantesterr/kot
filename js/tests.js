@@ -7,6 +7,8 @@ const savedZ=()=>store('zs')||{},ownL=()=>store('ownl')||[];
 /* наборы из своих ответов: ошибки, повторение, отмеченные */
 const MYT={err:'Мои ошибки',rep:'Повторение',star:'Отмеченные вопросы'};
 const zKey=e=>(e.t==='file'?'f|'+e.p:e.t==='own'?'o|'+e.i:e.k+'|'+e.t)+(e.sim?'|sim':'');
+/* в Google уходит вопрос и варианты в том порядке, как на экране; верный не помечаем */
+const gooQ=i=>{const q=Z.Q[i],t=plain(q.q)+(q.key?'':'\n'+Z.o[i].map((j,n)=>(n+1)+') '+plain(q.v[j])).join('\n'));window.open('https://www.google.com/search?q='+encodeURIComponent(t.slice(0,1200)),'_blank','noopener')};
 const saveZ=()=>{if(!Z)return;const a=savedZ();const{Q,...z}=Z;z.n=answN();z.N=Z.ids.length;if(Z.done||!z.n)delete a[Z.key];else a[Z.key]=z;if(!store('zs',a))toast('Память браузера заполнена, ответы не сохраняются')};
 const ansd=i=>{const a=Z.a[i];return a!=null&&a!==''&&(!Array.isArray(a)||a.length>0)},answN=()=>Z.a.filter((_,i)=>ansd(i)).length;
 const qn=q=>q.n||1,right=i=>{const q=Z.Q[i],a=Z.a[i];if(!ansd(i))return false;if(q.key)return q.key.split(/[;|]/).some(k=>norm(k)===norm(a));return Array.isArray(a)?a.length===qn(q)&&a.every(j=>j<qn(q)):a<qn(q)};
@@ -124,7 +126,7 @@ B) вариант
  q(e){const i=+e.i;if(i<0||i>=Z.ids.length)return;Z.i=i;saveZ();draw(1)},all(){Z.all=!Z.all;draw()},fold(){Z.hid=!Z.hid;draw(1)},fullr(){Z.full=!Z.full;Z.lim=40;draw(1)},more(){Z.lim=(Z.lim||40)+40;draw(1)},
  chk(e){if(!ansd(+e.i))return toast('Сначала ответь');(Z.ck=Z.ck||{})[e.i]=1;markE([+e.i]);saveZ();draw(1)},
  half(){Z.help=1;const q=Z.Q[Z.i],w=shuf(Z.o[Z.i].filter(j=>j>=qn(q)));Z.cut[Z.i]=w.slice(0,Math.min(2,w.length-1));draw(1)},why(){const q=Z.Q[Z.i];if(!ansd(Z.i))return toast('Сначала выбери ответ');Z.help=1;Z.why[Z.i]=1;draw(1);if(!q.why)KEY()?AC.askq({i:Z.i}):toast('К этому вопросу объяснения нет')},tr(){Z.tr=!Z.tr;draw(1);pan()},
- goog(){window.open('https://www.google.com/search?q='+encodeURIComponent(plain(Z.Q[Z.i].q)),'_blank','noopener')},voice(){const q=Z.Q[Z.i];speak(q.q+'. '+Z.o[Z.i].map((j,n)=>(n+1)+'. '+q.v[j]).join('. '),1)},
+ goog(){gooQ(Z.i)},voice(){const q=Z.Q[Z.i];speak(q.q+'. '+Z.o[Z.i].map((j,n)=>(n+1)+'. '+q.v[j]).join('. '),1)},
  fin(){const n=Z.ids.length-answN();if(!n)return finish();ask('Завершить тестирование?','Без ответа: '+n,'Завершить',finish,'Вернуться')}
 });
 const plain=t=>String(t).replace(/\u0002[^\u0003]*\u0003/g,' ').replace(/```\w*|[`*]/g,'').trim();
