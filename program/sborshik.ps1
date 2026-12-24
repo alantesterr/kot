@@ -196,7 +196,7 @@ function Fetch-Grades($login, $password, $status) {
         catch { $marks[[string]$subj.subjectID] = @() }
     }
     $status.Invoke('Беру транскрипт и GPA...')
-    $script:Trn = $null; try { $script:Trn = Fetch-Transcript } catch {}
+    $script:Trn = $null; try { $script:Trn = Fetch-Transcript $studentID } catch {}
     Build-Result $subjects $marks $year $term
 }
 
@@ -753,11 +753,30 @@ function Pick-Transcript($d) {
     if (-not $items.Count) { return $null }
     [ordered]@{ course = [int](Num-Of $d.transcript.currentCourseNumber); gpa = Num-Of $d.transcript.gpa; courseGpa = Num-Map $d.courseGpaMap; termGpa = Num-Map $d.termGpaMap; min = Num-Map $d.minimumTransferGpaMap; items = $items }
 }
-function Fetch-Transcript {
+function Fetch-Transcript($studentID) {
     $h = @{}; foreach ($k in $script:Auth.Keys) { $h[$k] = $script:Auth[$k] }
     $h['Accept'] = 'application/json, text/plain, */*'; $h['Accept-Language'] = 'ru'
-    $r = Invoke-WebRequest -UseBasicParsing -Method Post -Headers $h -UserAgent $BrowserUa -ContentType 'application/json' -Uri "$Base/rest/transcript/load/ru/0"
-    Pick-Transcript (Parse-Json (Read-Utf8 $r))
+    # те же параметры, что отправляет страница «Транскрипт»: на пустой запрос Platonus отвечает ошибкой
+    $p = [ordered]@{ showDeletedRecords = $false; showAllRecords = $false; showRewritableDisciplines = $false; showRetakenRecords = $true
+        printVersionID = 0; languageID = 0; courseNumber = @(); term = -1; includeSubjectCodes = $true; includeSubjectUnderStudy = $true
+        includeSubjectAdditional = $false; includeSubjectAcademicDifference = $false; showRetakeSubjectsWithStar = $true
+        showFxRetakesWithMarker = $true; includeMoveOrder = $false; showAchievements = $false; showViolations = $false
+        splitByDegrees = $false; transcriptLoadDegreeID = 0 }
+    $b = [Text.Encoding]::UTF8.GetBytes(($p | ConvertTo-Json -Compress))
+    $script:TrnWhy = ''
+    foreach ($id in @('0', [string]$studentID)) {   # 0 = «мой транскрипт»; если не вышло, по номеру студента
+        if (-not $id) { continue }
+        try {
+            $r = Invoke-WebRequest -UseBasicParsing -Method Post -Headers $h -UserAgent $BrowserUa -ContentType 'application/json' -Body $b -TimeoutSec 60 -Uri "$Base/rest/transcript/load/ru/$id"
+            $t = Pick-Transcript (Parse-Json (Read-Utf8 $r))
+            if ($t) { $script:TrnWhy = ''; return $t }
+            $script:TrnWhy = 'в ответе нет предметов'
+        } catch {
+            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+            $script:TrnWhy = if ($code) { "Platonus ответил ошибкой $code" } else { 'Platonus не ответил' }
+        }
+    }
+    $null
 }
 
 # ---------- передача на сайт без буфера ----------
@@ -779,7 +798,7 @@ $GiveScript = {
             $g.seen = $true; $g.last = [DateTime]::UtcNow
             $txt = $null
             switch ($q.Url.AbsolutePath) {
-                '/st' { $txt = @{ v = 3; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
+                '/st' { $txt = @{ v = 4; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
                 '/data' { $txt = [string]$g.data }
                 '/list' { $txt = [string]$g.index }
                 '/bye' { $txt = '{}'; $g.bye = $true }
@@ -839,7 +858,7 @@ if ($Auto -and $Key -cmatch '^[a-z0-9]{16,40}$' -and (Give-Start $Key)) {
             if ($cr1.pl.login -and $cr1.pl.pw) { Wait-Cooldown $lastPath }
             if (-not ($cr1.pl.login -and $cr1.pl.pw)) { $bad += 'Platonus: в программе не сохранён пароль'; $needG = $needF = $false }
             if ($needG) { try { $res = Fetch-Grades $cr1.pl.login $cr1.pl.pw $st } catch { $bad += 'Platonus: ' + (Friendly $_.Exception.Message 'pl') } }
-            if ($res -and -not $script:Trn) { $bad += 'GPA: транскрипт не открылся, остальное собрано' }
+            if ($res -and -not $script:Trn) { $bad += "GPA: транскрипт не пришёл ($($script:TrnWhy))" }
             if ($needF -and ($res -or -not $needG)) { try { $fr = Fetch-CourseFiles $cr1.pl.login $cr1.pl.pw $st -Reuse:([bool]$res) } catch { $bad += 'Файлы: ' + (Friendly $_.Exception.Message 'pl') } }
         }
         if ($needTt) {

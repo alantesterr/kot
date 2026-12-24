@@ -44,7 +44,7 @@ async function take0(mode,key,need,quiet){
  if(st.files){const tx=await(await get('list')).text(),J0=JSON.parse(tx).files,td=J0.map((e,i)=>[e,i]).filter(([e])=>!need||need(e));out.l=[{p:'studyplay-files.json',f:new File([tx],'studyplay-files.json')}];let n=0;
   for(const[e,i]of td){if(!quiet&&id!==TK){get('bye').catch(()=>{});return null}tkS(`Забираю файлы: ${++n} из ${td.length}`);try{out.l.push({p:String(e.path).normalize('NFC'),f:new File([await(await get('f?i='+i)).blob()],e.name)})}catch(x){out.bad.push('Не передался файл: '+e.name)}}}
  get('bye').catch(()=>{});if(quiet)return out;if(id!==TK)return null;if($('#tks'))$('#dlg').close();return out}
-const badT=b=>b.length?dlg(`<h2>Не всё получилось</h2><ul>${b.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mu">Остальное собрано. Попробуй ещё раз позже: ночью Platonus часто не отвечает.</p>`,'560px'):0;
+const badT=b=>b.length?dlg(`<h2>Не всё получилось</h2><ul>${b.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mu">Остальное собрано. ${b.some(x=>/^GPA/.test(x))&&(store('pv')||0)<4?'Для GPA нужна новая программа: <a class="lk inl" href="downloads/kot-sborshik.zip" download>скачай</a> и замени файлы в её папке.':'Попробуй ещё раз позже, Platonus иногда не отвечает.'}</p>`,'560px'):0;
 async function collect(mode,key){try{const adm=mode==='all'||page==='adm';if(adm){await adInit();await colInit()}
  const o=await take(mode,key,mode==='files'&&!adm?needN():needF);if(!o)return;const bad=o.bad.join();auLog(({run:'g',schedule:'s',files:'f',all:'gsf'})[mode]||'',!bad,bad.slice(0,120));
  if(mode==='files'&&!adm){if(o.l&&o.l.length<2&&!o.bad.length)return toast('Новых файлов нет');if(o.l)await inPl(o.l);return void(o.l||badT(o.bad))}
