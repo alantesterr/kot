@@ -5,9 +5,10 @@ const rate=g=>{const c=avg(g);return!g||c==null&&g.r1==null&&g.r2==null?null:r2(
 const total=g=>{const r=rate(g);return r==null||!g||g.e==null?null:r2(.6*r+.4*g.e)};
 const full3=g=>g&&avg(g)!=null&&g.r1!=null&&g.r2!=null,need=(g,t)=>Math.ceil((t-.6*rate(g))/.4-1e-9),needT=n=>n>100?'не хватит даже 100':n<=0?'уже есть':String(n);
 const exN=k=>k==='pe'?'ДЗ':'Экзамен',cutT=t=>t.length>45?t.slice(0,40)+' ...':t,f2=x=>x==null?'':Number.isInteger(x)?String(x):x.toFixed(2);
-const gpa=()=>{const G=gr(),a=SUBS.map(s=>total(G[s.k])).filter(x=>x!=null);return a.length?{n:a.length,avg:r2(a.reduce((x,y)=>x+y,0)/a.length),gpa:r2(a.reduce((x,y)=>x+ +letter(Math.round(y))[2].replace(',','.'),0)/a.length)}:null};
+/* средний итог и GPA с учётом кредитов, как в Platonus (js/gpa.js) */
+const gpa=()=>{const G=gr(),a=SUBS.map(s=>[total(G[s.k]),trCr(s.k)]).filter(x=>x[0]!=null),c=a.reduce((x,y)=>x+y[1],0);return a.length?{n:a.length,avg:r2(a.reduce((x,y)=>x+y[0],0)/a.length),gpa:r2(a.reduce((x,y)=>x+gpL(y[0])[2]*y[1],0)/c)}:null};
 const gIn=(k,f,v,t)=>`<input inputmode="decimal" placeholder=" " data-g="${f}" data-k="${k}" value="${v==null?'':v}" aria-label="${t}"${f==='c'&&((gr()[k]||{}).m||[]).length?' readonly title="Среднее из текущих оценок"':''} autocomplete="off">`;
-const gBar=()=>`<div class="gbar"><label class="gl1">Цель <select id="goal">${[50,60,70,75,80,85,90,95].map(x=>`<option${x===SET.goal?' selected':''}>${x}</option>`).join('')}</select></label><button class="btn" data-a="imp">Взять из Platonus</button></div>`;
+const gBar=()=>`<div class="gbar"><label class="gl1">Цель <select id="goal">${[50,60,70,75,80,85,90,95].map(x=>`<option${x===SET.goal?' selected':''}>${x}</option>`).join('')}</select></label><button class="btn o" data-go="tran">GPA и перевод</button><button class="btn" data-a="imp">Взять из Platonus</button></div>`;
 const hintG=(k,g)=>{if(!g||rate(g)==null)return'';const t=total(g);if(t!=null)return t>=SET.goal?`Цель ${SET.goal} достигнута`:`До цели не хватило ${f2(r2(SET.goal-t))}`;if(!full3(g))return'Впиши РК 1 и РК 2, посчитаю экзамен';const r=rate(g);if(r<50)return'Рейтинг ниже 50, допуска нет';return`Для ${SET.goal} на экзамене нужно: ${needT(need(g,SET.goal))}`};
 const teach=k=>{const l=SCH.tpl.find(x=>x.k===k&&x.kind==='Л')||SCH.tpl.find(x=>x.k===k)||{no:'',teacher:''};return{no:l.no,t:l.teacher.replace(/^(\S+) (\S)\S* (\S)\S*$/,'$1 $2.$3')}};
 function gPlat(s,i){const g=gr()[s.k]||{},r=rate(g),f=total(g),c=f==null?'#95a5a6':f>=90?'#2ecc71':f>=50?'#3498db':'#e74c3c',t=teach(s.k),v=(x,n)=>`<span><b>${x}</b>${n}</span>`;
@@ -79,10 +80,12 @@ function grImp(d){const G=gr(),P=store('grp')||{},DT=store('grd')||{},hit={},mis
   ['r1','r2','e'].forEach(f=>{const own=o[f]!=null&&o[f]!==l[f],v=p[f]==null||p[f]===0&&own?own?o[f]:null:p[f];if(v!=null)g[f]=v});
   if(hit[k].l.length)DT[k]=hit[k].l;G[k]=g;P[k]={r1:p.r1,r2:p.r2,e:p.e,mc:p.m||p.c!=null?cs(g):''}});
  store('gr',G);store('grp',P);store('grd',DT);return{n:Object.keys(hit).length,miss}}
-async function importText(t){
- let d;try{d=await readProg(t);if(!d||!/^studyplay-/.test(d.format))throw 0}catch(e){toast('Это не данные программы «Сборщик»');return false}
- const out=[];let miss=[];if(d.format==='studyplay-grades'&&d.subjects){const r=grImp(d);miss=r.miss;if(r.n)out.push(`оценки: ${plural(r.n,'предмет','предмета','предметов')}`)}
+/* q: тихо, для автообновления. Возвращает nw: что появилось нового */
+async function importText(t,q){
+ let d;const G0=JSON.parse(JSON.stringify(gr())),W0=JSON.stringify(store('ttw')||{});try{d=await readProg(t);if(!d||!/^studyplay-/.test(d.format))throw 0}catch(e){if(!q)toast('Это не данные программы «Сборщик»');return false}
+ const out=[];let miss=[];if(d.format==='studyplay-grades'&&d.subjects){const r=grImp(d);miss=r.miss;if(r.n)out.push(`оценки: ${plural(r.n,'предмет','предмета','предметов')}`);if(trImp(d.transcript))out.push('GPA')}
  const tt=d.format==='studyplay-timetable'?d:d.timetable;if(tt&&tt.weeks){const r=readTT(tt),w=store('ttw')||{};miss=miss.concat(r.miss);Object.assign(w,r.weeks);store('ttw',w);if(r.ex.length)store('ttx',r.ex);out.push('расписание: '+plural(Object.keys(r.weeks).length,'неделя','недели','недель'));await load();IX=null}
+ if(q){const nw=grNew(G0,gr());if(tt&&W0!=='{}'&&JSON.stringify(store('ttw')||{})!==W0)nw.push('Расписание изменилось');if(R3)R3.redo();if(/^(sch|gra|tran|home|cal|plan|aud|les)$/.test(page))draw(1);return{nw}}
  miss=[...new Set(miss)];const no=miss.length?'. Нет на сайте: '+miss.join(', '):'';if(!out.length){toast('Новых данных нет'+no);return false}if($('#dlg').open)$('#dlg').close();toast('Взял '+out.join(', ')+no);if(R3)R3.redo();if(page)draw(1);return true}
 /* таблица Timetable -> пары. add(name) вызывается для незнакомых предметов */
 function parseTT(html){const doc=new DOMParser().parseFromString(html,'text/html'),dn=D.map(x=>x.toLowerCase()),o=[],day=c=>{const t=norm(c.textContent);return dn.findIndex(d=>t.startsWith(d))};

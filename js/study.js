@@ -14,7 +14,7 @@ const FN=[['Подготовка к экзамену',[
   ['fnote','Заметка к паре','Что задали, что взять с собой. Открой пару в расписании']]],
  ['Телефон',[['fswp','Листать вопросы пальцем','В тесте провёл влево, и открылся следующий вопрос']]]];
 /* готовые наборы, чтобы не выбирать по одной */
-const FNP={lite:['Просто',{fex:0,fcard:0,fstat:0,frep:0,fstar:0,fread:0,fgoal:0,fpom:0,fnote:1,fswp:0}],base:['Обычно',{fex:1,fcard:1,fstat:1,frep:0,fstar:0,fread:0,fgoal:0,fpom:0,fnote:1,fswp:0}],exam:['К экзамену',{fex:1,fcard:1,fstat:1,frep:1,fstar:1,fread:0,fgoal:1,fpom:0,fnote:1,fswp:0}],all:['Всё',{fex:1,fcard:1,fstat:1,frep:1,fstar:1,fread:1,fgoal:1,fpom:1,fnote:1,fswp:1}]};
+const FNP={lite:['Просто',{fex:0,fcard:0,fstat:0,frep:0,fstar:0,fread:0,fgoal:0,fpom:0,fnote:1,fswp:0}],base:['Обычно',{fex:1,fcard:0,fstat:0,frep:0,fstar:0,fread:0,fgoal:0,fpom:0,fnote:1,fswp:0}],exam:['К экзамену',{fex:1,fcard:1,fstat:1,frep:1,fstar:1,fread:0,fgoal:1,fpom:0,fnote:1,fswp:0}],all:['Всё',{fex:1,fcard:1,fstat:1,frep:1,fstar:1,fread:1,fgoal:1,fpom:1,fnote:1,fswp:1}]};
 const fnV=()=>{const cur=Object.keys(FNP).find(p=>Object.keys(FNP[p][1]).every(k=>!!SET[k]===!!FNP[p][1][k]));
  return`<p class="mu">Выбери набор или поставь галочки сам. Выключенное нигде не мешает. Цель, повторение и таймер появятся ${window.TB&&homOn()?'на главной':'вверху «Тестов»'}.</p>${seg('fnp',cur,Object.keys(FNP).map(p=>[p,FNP[p][0]]),'fnp')}${FN.filter(g=>g[0]!=='Телефон'||phM()).map(g=>`<h2>${g[0]}</h2>${g[1].map(f=>sr(f[1],f[2],sw(f[0],f[1]))+(SET[f[0]]&&f[3]?f[3]():'')).join('')}`).join('')}`};
 AC.fnp=e=>{const p=FNP[e.v][1];for(const k in p)setv(k,p[k]);draw(1)};

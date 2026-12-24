@@ -7,11 +7,11 @@
 const bxI=n=>`<i class="bx bx-${n}"></i>`,SX={
  home:['Главная',bxI('home'),'Главная','home'],sch:['Расписание',MSH,'Расписание','calendar'],gra:['Журнал оценок','<i class="fas fa-graduation-cap"></i>','Оценки','bar-chart-alt-2'],
  sub:['Предметы',MBK,'Предметы','folder'],tst:['Тестирование',bxI('task'),'Тесты','check-double'],hw:['Задания',bxI('note'),'Задания','note'],fil:['Файлы',bxI('file'),'Файлы','file'],
- umk:['УМКД',bxI('book-open'),'УМКД','book-open'],cal:['Академический календарь',bxI('calendar'),'Календарь','calendar'],tran:['Транскрипт',bxI('layer'),'Транскрипт','layer'],
- plan:['Индивидуальный учебный план',bxI('list-ul'),'План','list-plus'],aud:['Учебная аудитория',bxI('video'),'Аудитория','users'],own:['Свои тесты',bxI('upload'),'Свои тесты','upload'],
+ umk:['УМКД',bxI('book-open'),'УМКД','book-open'],cal:['Академический календарь',bxI('calendar'),'Календарь','calendar'],tran:['Транскрипт и GPA',bxI('layer'),'GPA','layer'],
+ plan:['Индивидуальный учебный план',bxI('list-ul'),'План','list-plus'],aud:['Учебная аудитория',bxI('video'),'Аудитория','users'],own:['Свои тесты',bxI('upload'),'Свои тесты','upload'],kons:['Консул',bxI('group'),'Консул','group'],
  map:['Карта сайта',bxI('sitemap'),'Все разделы','sitemap'],set:['Настройки',MST,'Настройки','cog']};
-const MNP={o:['home','sch','gra','sub','tst','set','|','hw','fil','umk','cal','map','tran','plan','aud','own'],off:['home','tran','plan','aud','own']},
- MNC={o:['home','sch','gra','sub','tst','set','hw','fil','umk','cal','tran','plan','aud','own','map'],off:['home','hw','fil','umk','cal','tran','plan','aud','own','map']};
+const MNP={o:['home','sch','gra','sub','tst','set','|','hw','fil','umk','cal','map','tran','plan','aud','own','kons'],off:['home','tran','plan','aud','own','kons']},
+ MNC={o:['home','sch','gra','sub','tst','set','hw','fil','umk','cal','tran','plan','aud','own','kons','map'],off:['home','hw','fil','umk','cal','tran','plan','aud','own','kons','map']};
 const mnK=()=>phM()?'mnp':'mnc',BARN=5;
 /* порядок с учётом разделов, которых в сохранённом ещё не было */
 /* в комнате (index.html) «Главной» нет: там сама комната */
@@ -26,7 +26,7 @@ function mnS(o,off){o=o.slice();off=off.slice();if(!window.TB){const h=store(mnK
   const vis=()=>o.slice(0,o.indexOf('|')).filter(x=>!off.includes(x));if(vis().length>BARN){while(vis().length>BARN){const x=vis().filter(x=>x!=='set'&&x!==off.k).pop();o=o.filter(y=>y!==x);o.splice(o.indexOf('|')+1,0,x)}toast(`Внизу помещается пять, поэтому «${SX[o[o.indexOf('|')+1]][2]}» теперь в настройках`)}}
  store(mnK(),{o,off});rail();chrome()}
 /* какой значок горит: сам раздел или тот, внутри которого он лежит */
-const PAR={own:'tst',run:'tst',les:'sch',umk:'sub',tran:'gra',cal:'sch',plan:'sch',aud:'sch',adm:'set'};
+const PAR={own:'tst',run:'tst',les:'sch',umk:'sub',tran:'gra',cal:'sch',plan:'sch',aud:'sch',adm:'set',kons:'tst'};
 const railC=()=>{const b=inBar(),q=page==='sub'&&arg[1]==='cards'&&b.includes('tst')?'tst':page&&(b.includes(page)?page:phM()&&onHome().includes(page)?HUB():b.includes(PAR[page])?PAR[page]:phM()?HUB():'');$$('#rail .r').forEach(x=>x.classList.toggle('cur',!!q&&x.dataset.s===q))};
 const rail=()=>{const l=inBar();$('#rail').style.setProperty('--n',l.length);$('#rail').innerHTML=`<button class="logo" data-go="" aria-label="${trs(window.TB?SX[STP()][0]:HOMN)}" title="${trs(window.TB?SX[STP()][0]:HOMN)}">${CATP}</button>`+l.map((s,i)=>{const x=SX[s],t=trs(x[0]);return`<button class="r" data-s="${s}" style="--i:${i}" data-go="${s}" aria-label="${t}"><em>${x[1]}</em>${bxI(x[3])}<span>${t}</span><small>${trs(x[2])}</small></button>`}).join('');railC()};
 

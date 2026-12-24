@@ -8,6 +8,8 @@ param(
     [switch]$Schedule,      # вместе с -Auto: вместо оценок взять расписание с timetable.kgu.kz
     [switch]$All,           # вместе с -Auto: оценки, расписание и файлы курсов за один вход
     [string]$Key,           # одноразовый ключ, который дал сайт
+    [string]$Want,          # тихое автообновление: g оценки и GPA, s расписание, f файлы
+    [switch]$Quiet,         # совсем без окон
     [switch]$Files          # вместе с -Auto: скачать файлы курсов из учебной аудитории Platonus
 )
 
@@ -118,6 +120,7 @@ function Login-Platonus($login, $password) {
     $script:Web = $Web
     $resp = Post-Json "$Base/rest/api/login" @{ login = $login; iin = $null; icNumber = $null; password = $password }
     if ($resp.login_status -eq 'verificationCode') {
+        if ($Quiet) { throw 'просит код из письма. Нажми на сайте «Забрать» и введи его' }
         $code = [Microsoft.VisualBasic.Interaction]::InputBox("На почту $($resp.email) отправлен код подтверждения. Введите 6 цифр:", 'Код подтверждения', '')
         if (-not $code) { throw 'Вход отменён: код не введён.' }
         $resp = Post-Json "$Base/rest/api/verifyCode" @{ challengeId = $resp.challengeId; code = $code.Trim() }
@@ -192,6 +195,8 @@ function Fetch-Grades($login, $password, $status) {
         try { $marks[[string]$subj.subjectID] = Json-Array (Get-Text "$Base/subject/$year/$term/$($subj.subjectID)/$studentID`?queryID=$($subj.queryID)") }
         catch { $marks[[string]$subj.subjectID] = @() }
     }
+    $status.Invoke('Беру транскрипт и GPA...')
+    $script:Trn = $null; try { $script:Trn = Fetch-Transcript } catch {}
     Build-Result $subjects $marks $year $term
 }
 
@@ -627,6 +632,7 @@ function StudyPlay-Json($res, $tt) {
         taken = $taken.ToString('yyyy-MM-ddTHH:mm:ss'); year = [string]$res.Year; term = [string]$res.Term
         subjects = @($subs)
     }
+    if ($res -and $script:Trn) { $o.transcript = $script:Trn }   # GPA, кредиты и минимум для перевода, без личных данных
     if ($tt) { $o.timetable = $tt }   # расписание со ссылками — сайт подхватит его вместе с оценками
     $cal = Load-Calendar; if ($cal) { $o.calendar = $cal }   # академический календарь
     $o | ConvertTo-Json -Depth 8 -Compress
@@ -720,6 +726,40 @@ function To-DataTable($rows) {
     ,$dt
 }
 
+# ---------- Platonus: транскрипт (GPA, кредиты, минимум для перевода на следующий курс) ----------
+# В ответе Platonus лежат и личные данные студента. Программа берёт только то, что перечислено здесь
+# (предмет, кредиты, оценка, GPA), остальное сразу забывает: никуда не пишет и сайту не отдаёт.
+function Keys-Of($o) { if ($null -eq $o) { return @() }; if ($o -is [Collections.IDictionary]) { return @($o.Keys) }; @($o.PSObject.Properties | ForEach-Object { $_.Name }) }
+function Num-Of($v) {
+    if ($null -eq $v -or "$v" -eq '' -or $v -is [bool]) { return $null }
+    if ($v -is [ValueType]) { return [math]::Round([double]$v, 2) }
+    $n = 0.0
+    if ([double]::TryParse(([string]$v).Replace(',', '.'), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { return [math]::Round($n, 2) }
+    $null
+}
+function Num-Map($o) { $m = [ordered]@{}; foreach ($k in (Keys-Of $o)) { $n = Num-Of $o.$k; if ($null -ne $n) { $m[[string]$k] = $n } }; $m }
+function Pick-Transcript($d) {
+    $items = @(foreach ($c in (Keys-Of $d.courseData)) {
+        foreach ($kind in 'courses', 'practices') {
+            foreach ($x in @($d.courseData.$c.$kind)) {
+                if (-not $x -or $x.ignoreMarks -eq $true -or $x.additionalSubject -eq $true) { continue }
+                $n = [string]$(if ($x.courseNameRU) { $x.courseNameRU } elseif ($x.courseNameKZ) { $x.courseNameKZ } else { $x.courseNameEN })
+                $letter = if ($x.hiddenMark -eq $true) { '' } else { [string]$x.alphaMark }
+                [ordered]@{ course = [int]$c; term = [int](Num-Of $x.term); name = ($n -replace '\s+', ' ').Trim(); credits = Num-Of $x.credits
+                    percent = $(if ($letter) { Num-Of $x.percentMark } else { $null }); letter = $letter; points = $(if ($letter) { Num-Of $x.markInPoints } else { $null }); practice = ($kind -eq 'practices') }
+            }
+        }
+    })
+    if (-not $items.Count) { return $null }
+    [ordered]@{ course = [int](Num-Of $d.transcript.currentCourseNumber); gpa = Num-Of $d.transcript.gpa; courseGpa = Num-Map $d.courseGpaMap; termGpa = Num-Map $d.termGpaMap; min = Num-Map $d.minimumTransferGpaMap; items = $items }
+}
+function Fetch-Transcript {
+    $h = @{}; foreach ($k in $script:Auth.Keys) { $h[$k] = $script:Auth[$k] }
+    $h['Accept'] = 'application/json, text/plain, */*'; $h['Accept-Language'] = 'ru'
+    $r = Invoke-WebRequest -UseBasicParsing -Method Post -Headers $h -UserAgent $BrowserUa -ContentType 'application/json' -Uri "$Base/rest/transcript/load/ru/0"
+    Pick-Transcript (Parse-Json (Read-Utf8 $r))
+}
+
 # ---------- передача на сайт без буфера ----------
 # Пока программа работает, она отвечает на http://127.0.0.1 (только этот компьютер): сайт сам забирает данные.
 # Отвечает только своему сайту и только по одноразовому ключу; раздаёт только файлы из списка «Файлы курсов».
@@ -739,7 +779,7 @@ $GiveScript = {
             $g.seen = $true; $g.last = [DateTime]::UtcNow
             $txt = $null
             switch ($q.Url.AbsolutePath) {
-                '/st' { $txt = @{ v = 2; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
+                '/st' { $txt = @{ v = 3; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
                 '/data' { $txt = [string]$g.data }
                 '/list' { $txt = [string]$g.index }
                 '/bye' { $txt = '{}'; $g.bye = $true }
@@ -785,17 +825,22 @@ function Give-Fill($res, $tt, $fr, $bad) {
 function New-Key { [Guid]::NewGuid().ToString('N') }
 
 # ===== Тихий запуск кнопкой сайта: всё собрать и отдать сайту без окон =====
+# -Want: что нужно тихому автообновлению (g оценки и GPA, s расписание, f файлы). С -Quiet программа не показывает ни одного окна.
 if ($Auto -and $Key -cmatch '^[a-z0-9]{16,40}$' -and (Give-Start $Key)) {
     $cr1 = Get-Creds (Load-Config); $g = $script:Give
-    $needPl = -not $Schedule; $needTt = $All -or $Schedule
-    if ((-not $needPl -or ($cr1.pl.login -and $cr1.pl.pw)) -and (-not $Schedule -or ($cr1.tt.login -and $cr1.tt.pw))) {
+    $needG = -not $Schedule -and -not $Files; $needF = $Files -or $All; $needTt = $All -or $Schedule
+    if ($Want) { $needG = $Want -cmatch 'g'; $needTt = $Want -cmatch 's'; $needF = $Want -cmatch 'f' }
+    $needPl = $needG -or $needF
+    if ($Quiet -or (-not $needPl -or ($cr1.pl.login -and $cr1.pl.pw)) -and (-not $Schedule -or ($cr1.tt.login -and $cr1.tt.pw))) {
         $st = [Action[string]]{ param($t) $script:Give.step = $t }
         $res = $null; $tt = $null; $fr = $null; $bad = @()
         function Wait-Cooldown($path) { while (($left = Cooldown-Left $path) -gt 0) { $script:Give.step = "Platonus и Timetable пускают раз в минуту, жду $left сек"; Start-Sleep -Milliseconds 900 } }
         if ($needPl) {
-            Wait-Cooldown $lastPath
-            if (-not $Files) { try { $res = Fetch-Grades $cr1.pl.login $cr1.pl.pw $st } catch { $bad += 'Platonus: ' + (Friendly $_.Exception.Message 'pl') } }
-            if ($Files -or ($All -and $res)) { try { $fr = Fetch-CourseFiles $cr1.pl.login $cr1.pl.pw $st -Reuse:([bool]$res) } catch { $bad += 'Файлы: ' + (Friendly $_.Exception.Message 'pl') } }
+            if ($cr1.pl.login -and $cr1.pl.pw) { Wait-Cooldown $lastPath }
+            if (-not ($cr1.pl.login -and $cr1.pl.pw)) { $bad += 'Platonus: в программе не сохранён пароль'; $needG = $needF = $false }
+            if ($needG) { try { $res = Fetch-Grades $cr1.pl.login $cr1.pl.pw $st } catch { $bad += 'Platonus: ' + (Friendly $_.Exception.Message 'pl') } }
+            if ($res -and -not $script:Trn) { $bad += 'GPA: транскрипт не открылся, остальное собрано' }
+            if ($needF -and ($res -or -not $needG)) { try { $fr = Fetch-CourseFiles $cr1.pl.login $cr1.pl.pw $st -Reuse:([bool]$res) } catch { $bad += 'Файлы: ' + (Friendly $_.Exception.Message 'pl') } }
         }
         if ($needTt) {
             if ($cr1.tt.login -and $cr1.tt.pw) { Wait-Cooldown $ttLastPath; try { $tt = Fetch-Timetable $cr1.tt.login $cr1.tt.pw $st } catch { $bad += 'Timetable: ' + (Friendly $_.Exception.Message 'tt') } }
@@ -806,7 +851,7 @@ if ($Auto -and $Key -cmatch '^[a-z0-9]{16,40}$' -and (Give-Start $Key)) {
         while (-not $g.bye -and ([DateTime]::UtcNow - $g.last).TotalSeconds -lt 120) { Start-Sleep -Milliseconds 200 }
         Start-Sleep -Milliseconds 300
         $took = $g.seen; $data = $g.data; Give-Stop
-        if (-not $took) {
+        if (-not $took -and -not $Quiet) {
             $top0 = New-Object Windows.Forms.Form; $top0.TopMost = $true
             if ($data) { [Windows.Forms.Clipboard]::SetText('studyplay-grades:' + (Pack-B64 $data)) }
             [Windows.Forms.MessageBox]::Show($top0, $(if ($data) { 'Сайт не смог связаться с программой. Вернитесь на сайт и нажмите Ctrl+V.' } else { "Не получилось собрать.`n`n" + ($bad -join "`n") }), 'Сборщик', 'OK', 'Information') | Out-Null
@@ -815,6 +860,7 @@ if ($Auto -and $Key -cmatch '^[a-z0-9]{16,40}$' -and (Give-Start $Key)) {
     }
     $g.step = 'Введи логин и пароль в окне программы и нажми «Собрать всё и передать на сайт»'
 }
+if ($Quiet) { return }
 
 # ===== Тихий запуск с сайта: пароль сохранён — окно не показываем =====
 # Кнопка «Обновить оценки» — только оценки, «Обновить расписание» (-Schedule) — только расписание.

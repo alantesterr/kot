@@ -1,7 +1,7 @@
 'use strict';
 /* Программа «Сборщик» отдаёт собранное прямо сайту: http://127.0.0.1, одноразовый ключ.
    Админ, вкладка «Собрать»: собранное лежит в браузере (COLL, db 'col'), публикует админ сам. ADF это новые файлы */
-let ADF=null,COLL,TK=0;
+let ADF=null,COLL,TK=0,takeN=0;/* takeN: сейчас идёт передача, запущенная человеком */
 const PRM=`Ты помогаешь мне как админу учебного сайта группы: https://alantesterr.github.io/kot/
 Я плохо разбираюсь в технике. Говори просто, по-русски, по одному шагу за раз.
 
@@ -26,35 +26,39 @@ const PRM=`Ты помогаешь мне как админу учебного �
 ADT.unshift(['go','Собрать']);
 /* ===== связь с программой ===== */
 const tkS=(h,x='')=>{const e=$('#tks');if(e){if(e.dataset.h!==h){e.dataset.h=h;e.textContent=h}$('#tkx').innerHTML=x}};
-async function take(mode,key,need){
- const id=++TK,run=!key,wait=ms=>new Promise(r=>setTimeout(r,ms)),t0=Date.now();key=key||[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* quiet: без окна, для автообновления (js/auto.js) */
+async function take(mode,key,need,quiet){if(quiet)return take0(mode,key,need,1);takeN++;try{return await take0(mode,key,need)}finally{takeN--}}
+async function take0(mode,key,need,quiet){
+ const id=quiet?TK:++TK,run=!key,wait=ms=>new Promise(r=>setTimeout(r,ms)),t0=Date.now();key=key||[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
  let port=0,miss=0,st;const get=async(p,o)=>{const r=await fetch(`http://127.0.0.1:${o||port}/${p}${p.includes('?')?'&':'?'}k=${key}`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r};
- dlg(`<h2>Собираю</h2><p id="tks" role="status" style="text-align:center;font-size:18px">Открываю программу</p><div id="tkx" class="mu" style="text-align:center"></div><div class="ch cn"><button class="btn o" data-a="tkx">Отмена</button></div>`,'560px');
+ if(!quiet)dlg(`<h2>Собираю</h2><p id="tks" role="status" style="text-align:center;font-size:18px">Открываю программу</p><div id="tkx" class="mu" style="text-align:center"></div><div class="ch cn"><button class="btn o" data-a="tkx">Отмена</button></div>`,'560px');
  tkS('Открываю программу','Браузер спросит два раза: открыть «Сборщик» и разрешить сайту связь с ним. Нажми «Открыть» и «Разрешить».');
  if(run){const a=document.createElement('a');a.href=`kot-data:${mode}?k=${key}`;a.click()}
- for(;;){await wait(port?700:1000);if(id!==TK)return null;
+ for(;;){await wait(port?700:1000);if(!quiet&&id!==TK)return null;
   if(!port){for(const p of[47815,47816,47817]){try{st=await(await get('st',p)).json();port=p;break}catch(e){}}
-   if(!port){const s=Date.now()-t0;if(s>300000)throw new Error('Программа не ответила');if(s>25000)tkS('Жду программу','Долго? Программы может не быть или она старая. <a class="lk inl" href="downloads/kot-sborshik.zip" download>Скачай новую</a>, замени файлы, запусти Sborshik.vbs и нажми «Подключить». Если программа сама попросит Ctrl+V, нажми его тут.');continue}}
+   if(!port){const s=Date.now()-t0;if(s>(quiet?90000:300000))throw new Error('Программа не ответила');if(s>25000)tkS('Жду программу','Долго? Программы может не быть или она старая. <a class="lk inl" href="downloads/kot-sborshik.zip" download>Скачай новую</a>, замени файлы, запусти Sborshik.vbs и нажми «Подключить». Если программа сама попросит Ctrl+V, нажми его тут.');continue}}
   else try{st=await(await get('st')).json();miss=0}catch(e){if(++miss>12)throw new Error('Программа закрылась раньше времени');continue}
-  if(st.done)break;tkS(st.step||'Собираю','Можно открыть другую вкладку, эту не закрывай.')}
+  if(st.v)store('pv',st.v);if(st.done)break;tkS(st.step||'Собираю','Можно открыть другую вкладку, эту не закрывай.')}
  const out={d:null,l:null,bad:[].concat(st.bad||[])};
  if(st.data)out.d=await(await get('data')).json();
  if(st.files){const tx=await(await get('list')).text(),J0=JSON.parse(tx).files,td=J0.map((e,i)=>[e,i]).filter(([e])=>!need||need(e));out.l=[{p:'studyplay-files.json',f:new File([tx],'studyplay-files.json')}];let n=0;
-  for(const[e,i]of td){if(id!==TK){get('bye').catch(()=>{});return null}tkS(`Забираю файлы: ${++n} из ${td.length}`);try{out.l.push({p:String(e.path).normalize('NFC'),f:new File([await(await get('f?i='+i)).blob()],e.name)})}catch(x){out.bad.push('Не передался файл: '+e.name)}}}
- get('bye').catch(()=>{});if(id!==TK)return null;if($('#tks'))$('#dlg').close();return out}
+  for(const[e,i]of td){if(!quiet&&id!==TK){get('bye').catch(()=>{});return null}tkS(`Забираю файлы: ${++n} из ${td.length}`);try{out.l.push({p:String(e.path).normalize('NFC'),f:new File([await(await get('f?i='+i)).blob()],e.name)})}catch(x){out.bad.push('Не передался файл: '+e.name)}}}
+ get('bye').catch(()=>{});if(quiet)return out;if(id!==TK)return null;if($('#tks'))$('#dlg').close();return out}
 const badT=b=>b.length?dlg(`<h2>Не всё получилось</h2><ul>${b.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mu">Остальное собрано. Попробуй ещё раз позже: ночью Platonus часто не отвечает.</p>`,'560px'):0;
 async function collect(mode,key){try{const adm=mode==='all'||page==='adm';if(adm){await adInit();await colInit()}
- const o=await take(mode,key,mode==='files'&&!adm?null:needF);if(!o)return;
- if(mode==='files'&&!adm){if(o.l)await inPl(o.l);return void(o.l||badT(o.bad))}
- if(!adm){if(o.d)await importText(JSON.stringify(o.d));return void badT(o.bad)}
+ const o=await take(mode,key,mode==='files'&&!adm?needN():needF);if(!o)return;const bad=o.bad.join();auLog(({run:'g',schedule:'s',files:'f',all:'gsf'})[mode]||'',!bad,bad.slice(0,120));
+ if(mode==='files'&&!adm){if(o.l&&o.l.length<2&&!o.bad.length)return toast('Новых файлов нет');if(o.l)await inPl(o.l);return void(o.l||badT(o.bad))}
+ if(!adm){if(o.d)await importText(JSON.stringify(o.d));return void(o.bad.length?badT(o.bad):setTimeout(auAsk,2500))}
  await colPut(o.d,o.l);if(page!=='adm'||arg[0]!=='go')await go('adm/go');else reAd();
  if(o.bad.length)badT(o.bad);else toast('Собрано. Проверь и опубликуй, когда захочешь')}catch(e){console.warn(e);if($('#tks'))$('#dlg').close();toast('Не получилось: '+e.message)}}
 /* ===== собранное ===== */
+/* какие файлы ещё не лежат у человека */
+const needN=()=>{const F=fls();return e=>{const k=F.map[e.subject],h=String(e.sha256||'').toLowerCase();return k!==''&&!F.del[h]&&!F.f.some(f=>f.sha===h&&f.k===k)}};
 const needF=e=>{const k=plK(e.subject)||'',s=AD.g.subjects.find(s=>s.k===k),h=String(e.sha256||e.sha||'').toLowerCase();return!(s&&s.done)&&(e.size||0)<=9e7&&!AD.g.files.some(f=>h&&f.sha===h||f.k===k&&f.name===e.name)&&!(store('pub')||[]).includes(h)};
 async function colInit(){if(COLL===undefined)COLL=await db('col').catch(()=>null)||null;if(!ADF&&COLL)ADF=(COLL.files||[]).filter(x=>needF({...x,subject:x.subj,size:x.f.size})).map(x=>({...x,on:x.k?1:0}))}
 /* оценки сразу в личный журнал, в собранное и в публикацию не попадают */
 async function colPut(d,l){await colInit();const c={at:Date.now(),tt:COLL&&COLL.tt,files:COLL&&COLL.files||[]};
- if(d){if(d.format==='studyplay-timetable')c.tt=d;else{if(d.subjects)grImp(d);if(d.timetable)c.tt=d.timetable}}
+ if(d){if(d.format==='studyplay-timetable')c.tt=d;else{if(d.subjects)grImp(d);trImp(d.transcript);if(d.timetable)c.tt=d.timetable}}
  if(l)c.files=await adfIn(l);COLL=c;ADF=null;await db('col',c).catch(e=>{console.warn(e);toast('В браузере мало места: после перезагрузки собери ещё раз')});await colInit()}
 async function adfIn(l){const x=l.filter(e=>e.f.name==='studyplay-files.json').sort((a,b)=>a.p.length-b.p.length)[0];if(!x)throw new Error('это не папка «Файлы курсов»');
  const j=JSON.parse((await x.f.text()).replace(/^\ufeff/,''));if(j.format!=='studyplay-files'||!Array.isArray(j.files))throw new Error('список файлов не прочитался');const by={},root=x.p.slice(0,-x.f.name.length);l.forEach(e=>by[e.p]=e.f);

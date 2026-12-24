@@ -2,7 +2,7 @@
 /* Общие функции и загрузка данных. Данные лежат в data/, формат расписания как в StudyPlay. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const store=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem('sova-'+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem('sova-'+k);else localStorage.setItem('sova-'+k,JSON.stringify(v));return true}catch(e){return v===undefined?null:false}};
+const store=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem('sova-'+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem('sova-'+k);else localStorage.setItem('sova-'+k,JSON.stringify(v));if(window.syMark&&!syQ)syMark(k);return true}catch(e){return v===undefined?null:false}};
 const p2=n=>('0'+n).slice(-2),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const dt=(i,n=0)=>{const d=new Date(i+'T12:00:00');d.setDate(d.getDate()+n);return d},dm=(d,s='.')=>p2(d.getDate())+s+p2(d.getMonth()+1)+s+d.getFullYear();
 const D=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],DS=['Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -16,7 +16,7 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:1,fstar:0,fcard:1,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6'};
+const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:0,fstar:0,fcard:0,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6',ailim:5};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='orig'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */

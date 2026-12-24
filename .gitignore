@@ -3,5 +3,6 @@ backup/
 __pycache__/
 *.tmp
 program/config.json
+konsul/Журналы/
 program/*.json
 program/Файлы курсов/

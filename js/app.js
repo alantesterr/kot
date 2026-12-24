@@ -1,10 +1,10 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les','kons'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
 const LVT=window.TB?'Идёт тест. Выйти можно через меню, ответы сохранятся':'Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся';
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
-function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();railC()}
+function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();railC();koPl()}
 async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
@@ -31,7 +31,7 @@ addEventListener('popstate',()=>show(location.hash.slice(1),1));
 function mkHud(tags){$('#hud').innerHTML=`<button class="hfs" data-a="hfs" aria-label="На весь экран" title="На весь экран"></button>${R3?`<button class="sdb l" data-a="look" data-v="-1"><i class="bx bx-chevron-left"></i><span></span></button><button class="sdb r" data-a="look" data-v="1"><i class="bx bx-chevron-right"></i><span></span></button>`:''}<div class="tgs">${tags}</div>`;$('#hud').classList.toggle('flat',!R3);hudFs()}
 const faces=()=>{$('#fnd .fo').innerHTML=cat()};
 /* свои клавиши: меняются в настройках */
-const HK={kcat:()=>{if(!SET.cat)return;$('#pan').classList.contains('on')?closeAll():AC.pan();if(R3)R3.hi()},kfind:()=>openFind(),kfull:()=>page?AC.full():AC.hfs()};let KS='';
+const HK={kcat:()=>{if(!panOn())return;$('#pan').classList.contains('on')?closeAll():AC.pan();if(R3)R3.hi()},kfind:()=>openFind(),kfull:()=>page?AC.full():AC.hfs()};let KS='';
 function setKey(e){e.preventDefault();const k=KS;if(e.key==='Escape'){KS='';return draw(1)}if(/^(Backspace|Delete)$/.test(e.key)){KS='';setv(k,'');return draw(1)}if(/^(Shift|Control|Alt|Meta|Caps)/.test(e.key))return;
  if(!keyN(e.code)||!/^(Key[A-Z]|Space|Backquote|Slash|Backslash|Comma|Period|Semicolon|Quote|Bracket(Left|Right)|F[2-9])$/.test(e.code))return toast('Эта клавиша занята, выбери букву');for(const x in HK)if(x!==k&&SET[x]===e.code)setv(x,'');KS='';setv(k,e.code);draw(1)}
 
@@ -54,7 +54,7 @@ document.addEventListener('keydown',e=>{
  if($('#fnd').classList.contains('on')){if(e.key==='Escape')closeAll();else if(e.key==='Enter')AC.fgo({i:fi});else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();fi=(fi+(e.key==='ArrowDown'?1:-1)+fr.length)%(fr.length||1);list()}return}
  if($('#dlg').open)return;const tg=e.target;
  if(e.key==='Enter'&&tg.id==='drop')return AC.load();
- if(e.key==='Escape'){if(tg.matches('#pan input'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&!(window.TB&&page===STP()&&!arg.length))go(upP()||'');return}
+ if(e.key==='Escape'){if(tg.matches('#pan input,#pan textarea'))tg.blur();if(['#pan','#side','#pop'].some(s=>$(s).classList.contains('on')))closeAll();else if(live())toast(LVT);else if(page&&!(window.TB&&page===STP()&&!arg.length))go(upP()||'');return}
  if(e.key==='Enter'&&tg.dataset.g){const a=$$('[data-g]:not([readonly])'),n=a[a.indexOf(tg)+1];n?n.focus():tg.blur();return}
  if(e.key==='Enter'&&tg.dataset.key&&inst())return void(tg.blur(),AC.chk({i:tg.dataset.q}));
  if(/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)&&!/^(radio|checkbox)$/.test(tg.type)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -76,6 +76,6 @@ const phC=()=>document.body.classList.toggle('ph',innerWidth<=700);phC();let phO
  try{await load()}catch(e){console.error(e);$('#cover').classList.add('off');page='map';document.body.classList.add('pg');$('#page').innerHTML=emp('Данные не загрузились','Обнови страницу.');return}
  week=thisWeek();rail();
  if(!window.TB)try{await room()}catch(e){console.error('3D',e);R3=null;mkHud(SEC.map(s=>`<button class="tag" data-go="${s[0]}">${s[1]}</button>`).join('')+'<button class="tag" data-a="find">Поиск</button>')}
- faces();$('#cover').classList.add('off');let to=location.hash.slice(1),pd='',kk='';if(/^kot\/[a-z0-9]{16,40}$/.test(to)){kk=to.slice(4);to='adm/go';try{history.replaceState(null,'',location.pathname+'#adm/go')}catch(e){}}if(to.startsWith('data/')){pd=to.slice(5);to='gra';try{history.replaceState(null,'',location.pathname+'#gra')}catch(e){}}if(to||window.TB)await show(to);else chrome();if(pd)importText('studyplay-grades:'+pd);if(kk)collect('all',kk);
- const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if(!page&&!window.TB&&!store('mode'))return modeQ(()=>store('tour')?tell():trGo(tell));if(!page&&!window.TB&&!store('tour'))trGo(tell);else tell()},1500)
+ faces();$('#cover').classList.add('off');let to=location.hash.slice(1),pd='',kk='',pw='';if(/^ph\/[\w-]{60,900}$/.test(to)){pw=to.slice(3);to=window.TB?'set/data':'';try{history.replaceState(null,'',location.pathname+(to?'#'+to:''))}catch(e){}}if(/^kot\/[a-z0-9]{16,40}$/.test(to)){kk=to.slice(4);to='adm/go';try{history.replaceState(null,'',location.pathname+'#adm/go')}catch(e){}}let hk='';if(/^konsh\/[a-f0-9]{32}$/.test(to)){hk=to.slice(6);to='kons';try{history.replaceState(null,'',location.pathname+'#kons')}catch(e){}}if(to.startsWith('data/')){pd=to.slice(5);to='gra';try{history.replaceState(null,'',location.pathname+'#gra')}catch(e){}}if(to||window.TB)await show(to);else chrome();if(pd)importText('studyplay-grades:'+pd);if(kk)collect('all',kk);if(pw)syAsk(pw);if(hk)koHost(hk);
+ const nw=(GI.news||[]).filter(n=>n.isNew)[0];const tell=()=>{if(page==='run'||!nw)return;bubble((nw.title&&nw.title!=='Объявление'?nw.title+'. ':'')+nw.text,14000,1);store('seen',(store('seen')||[]).concat('n:'+nw.id))};setTimeout(()=>{if($('#dlg').open)return;if(!page&&!window.TB&&!store('mode'))return modeQ(()=>store('tour')?tell():trGo(tell));if(!page&&!window.TB&&!store('tour'))trGo(tell);else tell()},1500)
 })();

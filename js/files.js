@@ -14,7 +14,7 @@ PG.fil=a=>{
  <div class="flc"><header><h1>${k?esc(dirN(k)):'Все файлы'}</h1><div class="ch"><button class="btn" data-a="fad"><i class="bx bx-plus"></i> Добавить файлы</button>${window.PHONE?'':'<button class="btn o" data-a="fpl">Взять из Platonus</button>'}</div></header>
  ${all.length>7||sec.length>1?`<div class="flf">${all.length>7?`<input class="sel" id="fq" type="search" value="${esc(fQ)}" placeholder="Найти в этой папке" aria-label="Найти в этой папке">`:''}${sec.length>1?seg('fse',fS,[['','Все']].concat(sec.map(s=>[esc(s),esc(s)]))):''}</div>`:''}
  <div class="flr">${l.map(f=>`<div class="fr1"><i class="bx ${fIco({name:f.n})}"></i><button class="fn" data-a="fop" data-i="${f.i}"><b>${esc(f.n)}</b><small>${mb(f.s)}${k?'':', '+esc(dirN(f.k))}${(f.sec||[]).length?', '+esc(f.sec.join(', ')).toLowerCase():''}</small></button>${f.nw?'<em>новое</em>':''}${dots('fmo',`data-i="${f.i}"`)}</div>`).join('')||`<div class="fle">${all.length?'Ничего не нашлось':`<b>Здесь пусто</b>${window.PHONE?'Нажми':'Перетащи файлы прямо сюда или нажми'} «Добавить файлы»`}</div>`}</div>
- <p class="mu">${x.f.length?`Занято ${mb(x.f.reduce((s,f)=>s+f.s,0))}. `:''}Файлы лежат только в этом браузере на этом ${window.PHONE?'телефоне':'компьютере'}.${own&&!all.length?' <button class="lk inl" data-a="fdd">Удалить папку</button>':''}</p></div></div>`};
+ <p class="mu">${x.f.length?`Занято ${mb(x.f.reduce((s,f)=>s+f.s,0))}. `:''}${syC()?'Файлы общие для телефона и компьютера, до 25 МБ каждый.':`Файлы лежат только в этом браузере на этом ${window.PHONE?'телефоне':'компьютере'}.`}${own&&!all.length?' <button class="lk inl" data-a="fdd">Удалить папку</button>':''}</p></div></div>`};
 /* положить файлы */
 async function addF(list,k,quiet){
  const x=fls(),ids=[];k=k||'etc';let n=0,bad=0;for(const b of list){const o=x.f.find(f=>f.k===k&&f.n===b.name&&f.s===b.size);if(o){ids.push(o.i);continue}const i=Date.now().toString(36)+(n+bad);if(list.length>3)toast(`Кладу ${n+1} из ${list.length}`);try{await db('file:'+i,b);x.f.push({i,n:b.name,s:b.size,k});ids.push(i);n++}catch(e){console.warn(b.name,e);bad++}}
@@ -26,11 +26,11 @@ const intoD=f=>page==='sub'?store('lastS')||'etc':page==='fil'&&arg[0]&&dirs().s
 /* открыть: картинки, PDF, видео в новой вкладке, Word текстом прямо тут, остальное скачать */
 async function openF(i){
  const x=fls(),f=x.f.find(f=>f.i===i);if(!f)return;const w=VIEW.test(f.n)?window.open('','_blank'):null;if(f.nw){delete f.nw;flsP(x);if(page==='fil'||page==='sub')draw(1)}
- try{const b=await db('file:'+i);if(!b)throw new Error('нет файла');const e=f.n.split('.').pop().toLowerCase();
+ try{const b=await fBlob(i);if(!b)throw new Error('нет файла');const e=f.n.split('.').pop().toLowerCase();
   if(w){w.location.href=URL.createObjectURL(e==='txt'?new Blob([await readDoc(f.n,await b.arrayBuffer())],{type:'text/plain;charset=utf-8'}):new Blob([b],{type:MIME[e]}));return}
-  if(/^docx?$/.test(e)){let t='';try{t=await readDoc(f.n,await b.arrayBuffer())}catch(q){console.warn(q)}if(t.trim())return dlg(`<h2>${esc(f.n.replace(/\.docx?$/i,''))}</h2><div class="ch cn" style="margin:0 0 18px"><button class="btn" data-a="fdl" data-i="${i}">Скачать для Word</button><button class="btn o" data-a="ftt" data-i="${i}">Сделать из него тест</button></div><div class="dcv">${fmt(t.replace(/\n{3,}/g,'\n\n'))}</div>`,'900px')}
+  if(e==='md'){const t=await b.text();return dlg(`<h2>${esc(f.n.replace(/\.md$/i,''))}</h2><div class="dcv rdr">${md(t)}</div><div class="ch cn"><button class="btn o" data-a="fdl" data-i="${i}">Скачать</button></div>`,'900px')}if(/^docx?$/.test(e)){let t='';try{t=await readDoc(f.n,await b.arrayBuffer())}catch(q){console.warn(q)}if(t.trim())return dlg(`<h2>${esc(f.n.replace(/\.docx?$/i,''))}</h2><div class="ch cn" style="margin:0 0 18px"><button class="btn" data-a="fdl" data-i="${i}">Скачать для Word</button><button class="btn o" data-a="ftt" data-i="${i}">Сделать из него тест</button></div><div class="dcv">${fmt(t.replace(/\n{3,}/g,'\n\n'))}</div>`,'900px')}
   save(b,f.n)}
- catch(e){if(w)w.close();console.warn(e);toast('Файл не открылся. Удали его и положи ещё раз')}}
+ catch(e){if(w)w.close();console.warn(e);toast(navigator.onLine===false&&syC()?'Этого файла ещё нет на устройстве, нужен интернет':'Файл не открылся. Удали его и положи ещё раз')}}
 const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 
 /* ===== из Platonus ===== */
@@ -39,18 +39,20 @@ async function rdDir(h,p=''){const o=[];for await(const c of h.values()){if(c.ki
 async function pickD(cb=inPl){
  if(!HASD){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.onchange=()=>cb([...i.files].map(f=>({f,p:(f.webkitRelativePath||f.name).normalize('NFC')})));return i.click()}
  let h;try{h=await showDirectoryPicker({id:'plfiles',mode:'read'})}catch(e){return e.name==='AbortError'?0:toast('Браузер не дал открыть папку')}await db('dir',h).catch(()=>{});toast('Читаю папку');cb(await rdDir(h))}
-async function inPl(l){
+async function inPl(l,q){
  const x=l.filter(e=>e.f.name==='studyplay-files.json').sort((a,b)=>a.p.length-b.p.length)[0];if(!x)return toast('Это не та папка. Нужна «Файлы курсов», она лежит рядом с программой');
  let j;try{j=JSON.parse((await x.f.text()).replace(/^\ufeff/,''));if(j.format!=='studyplay-files'||!Array.isArray(j.files))throw 0}catch(e){return toast('Список файлов не прочитался. Скачай файлы программой ещё раз')}
- const by={};l.forEach(e=>by[e.p]=e.f);PLW={j,by,root:x.p.slice(0,-x.f.name.length)};const F=fls(),ss=[...new Set(j.files.map(f=>f.subject))];if(ss.every(s=>s in F.map))return plGo();
+ const by={};l.forEach(e=>by[e.p]=e.f);PLW={j,by,root:x.p.slice(0,-x.f.name.length)};const F=fls(),ss=[...new Set(j.files.map(f=>f.subject))];if(q){ss.forEach(s=>{if(!(s in F.map)){const k=plK(s);F.map[s]=k&&S[k].done?'':plF(F,s)}});flsP(F)}if(q||ss.every(s=>s in F.map))return plGo(q);
  dlg(`<h2>Какие предметы положить в тумбочку?</h2><div class="plq">${ss.map((s,i)=>{const k=plK(s),on=s in F.map?F.map[s]:!(k&&S[k].done);return`<label><input type="checkbox" data-pl="${i}"${on?' checked':''}><span>${esc(s)}</span><small>${plural(j.files.filter(f=>f.subject===s).length,'файл','файла','файлов')}${k&&S[k].done?', уже сдан':''}</small></label>`}).join('')}</div><div class="ch cn"><button class="btn g" data-a="plok">Положить</button></div>`,'600px');PLW.ss=ss}
 const plK=kByName;
-async function plGo(){
+/* папка предмета, а если такого предмета на сайте нет, своя новая */
+const plF=(F,s)=>{let k=plK(s);if(!k){const d=F.d.find(d=>d[1]===s);if(d)k=d[0];else{k='p'+(F.d.length+1)+Date.now().toString(36);F.d.push([k,s])}}return k};
+async function plGo(quiet){
  const{j,by,root}=PLW,F=fls(),first=!F.taken,todo=j.files.filter(f=>F.map[f.subject]&&f.sha256&&!F.del[f.sha256]);let n=0,miss=0;PLW=null;
  for(const e of todo){const sha=String(e.sha256).toLowerCase(),k=F.map[e.subject],o=F.f.find(f=>f.sha===sha&&f.k===k),sec=[].concat(e.sections||[]);if(o){o.sec=sec;continue}const b=by[(root+e.path).normalize('NFC')];if(!b){miss++;continue}
-  toast(`Кладу ${n+1} из ${todo.length}`);const i=sha.slice(0,16)+k;try{await db('file:'+i,b)}catch(q){console.warn(q);toast('Браузеру не хватило места');break}F.f.push({i,sha,n:e.name||b.name,s:b.size,k,sec,...(first?{}:{nw:1})});n++;if(n%10===0)flsP(F)}
+  if(!quiet)toast(`Кладу ${n+1} из ${todo.length}`);const i=sha.slice(0,16)+k;try{await db('file:'+i,b)}catch(q){console.warn(q);toast('Браузеру не хватило места');break}F.f.push({i,sha,n:e.name||b.name,s:b.size,k,sec,...(first?{}:{nw:1})});n++;if(n%10===0)flsP(F)}
  F.taken=j.taken||iso(new Date());flsP(F);IX=null;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
- toast(n?`Готово, новых файлов: ${n}`:miss?'Файлов из списка в папке не оказалось':'Нового нет');if(page==='fil'||page==='sub')draw(1)}
+ if(!quiet)toast(n?`Готово, новых файлов: ${n}`:miss?'Файлов из списка в папке не оказалось':'Нового нет');if(page==='fil'||page==='sub')draw(1);return n}
 /* материалы к лабораторным: от группы и из Platonus */
 const labF=k=>FILES.filter(f=>f.k===k&&f.kind==='task').map(f=>f1(f,k)).join('')+subF(k,1);
 /* файлы предмета: из Platonus по разделам, потом свои. Новое из Platonus только добавляется, своё не трогает */
@@ -60,15 +62,15 @@ function subF(k,lab,only){const hu=new Set(Object.values(store('hwf')||{}).flat(
  return box('Мои файлы',me,1)+pr+`<div class="fadd"><button class="btn o" data-a="fad"><i class="bx bx-plus"></i> Добавить</button><button class="btn o" data-a="fpl">Из Platonus</button></div>`}
 Object.assign(AC,{
  fse(e){fS=e.v;draw(1)},
- fmo(e,ev,b){mnu(b,[['download','Скачать',`data-a="fdl" data-i="${e.i}"`],['folder','Переложить',`data-a="fmv" data-i="${e.i}"`],['trash','Удалить',`data-a="fdx" data-i="${e.i}"`]])},
- fmv(e){const f=fls().f.find(f=>f.i===e.i);if(f)dlg(`<h2>Переложить в папку</h2><div class="k-plq2">${dirs().map(d=>`<button data-a="fmt" data-i="${f.i}" data-v="${d[0]}" aria-pressed="${d[0]===f.k}"><b>${esc(d[1])}</b></button>`).join('')}</div>`,'420px')},fmt(e){$('#dlg').close();moveF(e.i,e.v)},fop(e){openF(e.i)},async fdl(e){const f=fls().f.find(f=>f.i===e.i),b=await db('file:'+e.i);b?save(b,f.n):toast('Файл не нашёлся')},
- async ftt(e){const f=fls().f.find(f=>f.i===e.i),b=await db('file:'+e.i);$('#dlg').close();addOwn(f.n,await b.arrayBuffer(),null,f.k)},
+ fmo(e,ev,b){mnu(b,[...(KEY()&&RDF.test((fls().f.find(f=>f.i===e.i)||{n:''}).n)?[['message-rounded-dots','Спросить помощника',`data-a="aifq" data-i="${e.i}"`]]:[]),['download','Скачать',`data-a="fdl" data-i="${e.i}"`],['folder','Переложить',`data-a="fmv" data-i="${e.i}"`],['trash','Удалить',`data-a="fdx" data-i="${e.i}"`]])},
+ fmv(e){const f=fls().f.find(f=>f.i===e.i);if(f)dlg(`<h2>Переложить в папку</h2><div class="k-plq2">${dirs().map(d=>`<button data-a="fmt" data-i="${f.i}" data-v="${d[0]}" aria-pressed="${d[0]===f.k}"><b>${esc(d[1])}</b></button>`).join('')}</div>`,'420px')},fmt(e){$('#dlg').close();moveF(e.i,e.v)},fop(e){openF(e.i)},async fdl(e){const f=fls().f.find(f=>f.i===e.i),b=await fBlob(e.i).catch(()=>null);b?save(b,f.n):toast('Файл не нашёлся')},
+ async ftt(e){const f=fls().f.find(f=>f.i===e.i),b=await fBlob(e.i);$('#dlg').close();addOwn(f.n,await b.arrayBuffer(),null,f.k)},
  fad(){pickFile('',f=>{const k=intoD(f[0]);addF(f,k)},1)},
  fdx(e){const f=fls().f.find(f=>f.i===e.i);ask('Удалить файл?',esc(f.n),'Удалить',async()=>{const x=fls();x.f=x.f.filter(y=>y.i!==e.i);if(f.sha)x.del[f.sha]=1;flsP(x);IX=null;await db('file:'+e.i,null);draw(1)})},
  fdn(){dlg('<h2>Новая папка</h2><form id="fdf" class="ch cn"><input class="sel" name="n" maxlength="40" required aria-label="Название папки" placeholder="Например: Курсовая"><button class="btn g">Создать</button></form>','480px');$('#fdf input').focus()},
  fdd(){const x=fls();x.d=x.d.filter(d=>d[0]!==arg[0]);flsP(x);go('fil')},
  async fpl(){const h=HASD?await db('dir').catch(()=>null):null;if(h)try{if(await h.queryPermission({mode:'read'})==='granted'||await h.requestPermission({mode:'read'})==='granted'){toast('Проверяю папку');return inPl(await rdDir(h))}}catch(e){console.warn(e)}AC.fph()},
  fph(){dlg(`<h2>Файлы из Platonus</h2><ol class="stp"><li>Программа «Сборщик» скачает файлы курсов и передаст сюда. Пароль остаётся в ней.<br><button class="btn" data-a="prg" data-v="files">Взять файлы</button></li><li>Или выбери папку «Файлы курсов» сам. Она лежит рядом с программой.<br><button class="btn g" data-a="fpd">Выбрать папку</button></li></ol><p class="mu">В следующий раз хватит одной кнопки: папка запомнится, добавится только новое.</p>`,'600px')},
- fpd(){$('#dlg').close();pickD()},plok(){const F=fls();$$('[data-pl]').forEach(c=>{const s=PLW.ss[c.dataset.pl];if(!c.checked)return void(F.map[s]='');let k=plK(s);if(!k){const d=F.d.find(d=>d[1]===s);if(d)k=d[0];else{k='p'+(F.d.length+1)+Date.now().toString(36);F.d.push([k,s])}}F.map[s]=k});flsP(F);$('#dlg').close();plGo()}
+ fpd(){$('#dlg').close();pickD()},plok(){const F=fls();$$('[data-pl]').forEach(c=>{const s=PLW.ss[c.dataset.pl];F.map[s]=c.checked?plF(F,s):''});flsP(F);$('#dlg').close();plGo()}
 });
 const newDir=n=>{n=n.trim();if(!n)return;const x=fls(),k='d'+Date.now().toString(36);x.d.push([k,n]);flsP(x);$('#dlg').close();go('fil/'+k)},moveF=(i,k)=>{const x=fls(),f=x.f.find(f=>f.i===i);if(f){f.k=k;flsP(x);draw(1);toast('Переложил в «'+dirN(k)+'»')}};

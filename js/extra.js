@@ -5,7 +5,6 @@ PG.map=()=>{const s=i=>`<section><h2>${MI[i]}${MN[i][0]}</h2>${lks(i)}</section>
 const rngD=(a,b)=>dm(dt(a))+' – '+dm(dt(b));
 PG.cal=()=>{const n=iso(new Date()),now=x=>x.from<=n&&x.to>=n;return shell(bc('Календарь')+calV()+`<div class="card in"><h4 class="h4">2026-2027 учебный год</h4><table class="tbl s"><thead><tr><th>Период</th><th>Даты</th><th>Недель</th></tr></thead><tbody>${SCH.calendar.map(c=>`<tr${now(c)?' class="nw"':''}><td>${esc(c.name)}${now(c)?' <em class="mu">сейчас</em>':''}</td><td class="num">${rngD(c.from,c.to)}</td><td class="num">${wTotal(c)}</td></tr>${(SCH.events||[]).filter(e=>e.from>=c.from&&e.from<=c.to).map(e=>`<tr class="su"><td>${esc(e.name)}</td><td class="num">${rngD(e.from,e.to)}</td><td></td></tr>`).join('')}`).join('')}</tbody></table>${(SCH.holidays||[]).length?`<h4 class="h4" style="margin-top:24px">Праздничные дни</h4><table class="tbl s"><tbody>${SCH.holidays.map(h=>`<tr><td>${esc(h.name)}</td><td class="num">${dm(dt(h.date))}</td></tr>`).join('')}</tbody></table>`:''}</div>`)};
 PG.plan=()=>shell(bc('Индивидуальный учебный план')+`<div class="card in tov"><table class="tbl s"><thead><tr><th>Дисциплина</th><th>Преподаватель</th><th>Занятия в неделю</th><th>Контроль</th></tr></thead><tbody>${SUBS.map(s=>{const l=SCH.tpl.filter(x=>x.k===s.k),c={};l.forEach(x=>c[x.kind]=(c[x.kind]||0)+1);return`<tr><td>${esc(s.name)}</td><td>${[...new Set(l.map(x=>x.teacher))].map(esc).join('<br>')}</td><td>${Object.keys(c).map(k=>`${KT[k]||k}: ${c[k]}`).join('<br>')}</td><td>${s.k==='pe'?'Дифзачёт':'Экзамен'}</td></tr>`}).join('')}</tbody></table></div>`);
-PG.tran=()=>{const G=gr(),a=gpa();return shell(bc('Транскрипт')+`<div class="card in tov"><p class="mu" style="margin-bottom:14px">Считается по баллам, которые ты вписал в «Журнал оценок».</p><table class="tbl s c"><thead><tr><th>Дисциплина</th><th>Итог, %</th><th>Буквенная</th><th>Цифровой эквивалент</th></tr></thead><tbody>${SUBS.map(s=>{const t=total(G[s.k]),g=t==null?null:letter(Math.round(t));return`<tr><td style="text-align:left">${esc(s.name)}</td><td class="num">${t==null?'':t.toFixed(2)}</td><td>${g?g[1]:''}</td><td class="num">${g?g[2]:''}</td></tr>`}).join('')}${a?`<tr><td style="text-align:left"><b>Средний балл</b></td><td class="num"><b>${a.avg.toFixed(2)}</b></td><td></td><td class="num"><b>GPA ${a.gpa.toFixed(2).replace('.',',')}</b></td></tr>`:''}</tbody></table>${a?'':'<div class="ch" style="margin-top:16px"><button class="btn" data-go="gra">Вписать оценки</button></div>'}</div>`)};
 const hwId=h=>norm((h.subject||'')+' '+h.text).slice(0,90);
 const hwS=()=>{if(page)draw(1);if(R3){R3.redo();R3.tags()}};
 /* все задания: от группы и свои, ближайшие сверху, сделанные внизу */
@@ -122,6 +121,8 @@ const TR0=`Добро пожаловать|Қош келдіңіз|Welcome
 Задания|Тапсырмалар|Assignments
 Тестирование|Тестілеу|Testing
 Транскрипт|Транскрипт|Transcript
+Транскрипт и GPA|Транскрипт және GPA|Transcript and GPA
+GPA и перевод|GPA және курстан курсқа көшу|GPA and next year
 УМКД|ПОӘК|Course materials
 Учебно-методические комплексы дисциплин|Пәндердің оқу-әдістемелік кешендері|Course materials
 Библиотека|Кітапхана|Library

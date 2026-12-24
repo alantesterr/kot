@@ -1,7 +1,7 @@
 'use strict';
 /* Админ: меняет data/group.json, data/schedule.json и файлы. Сохраняет в папку сайта (server.py) или на GitHub. */
 let AD=null,LOC=null,adW='',adE=null;
-const ADT=[['ann','Объявления'],['les','Пары'],['ex','Экзамены'],['hw','Домашка'],['files','Файлы'],['subj','Предметы'],['cal','Календарь'],['save','Сохранение']];
+const ADT=[['ann','Объявления'],['les','Пары'],['ex','Экзамены'],['hw','Домашка'],['files','Файлы'],['subj','Предметы'],['cal','Календарь'],['sync','Мой телефон'],['save','Сохранение']];
 const cl=x=>JSON.parse(JSON.stringify(x));
 async function adInit(){if(!AD){const[g,s]=await Promise.all([J('data/group.json'),J('data/schedule.json')]);g.news=g.news||[];g.homework=g.homework||[];['holidays','events','exams'].forEach(k=>s[k]=s[k]||[]);s.weeks=s.weeks||{};AD={g,s,o:cl({g,s}),up:{},del:[]}}if(LOC==null)LOC=await (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?fetch:()=>Promise.reject())('api/ping',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>!!(x&&x.kot),()=>false)}
 const sid=k=>{const s=AD.g.subjects.find(x=>x.k===k),y=s&&AD.s.subjects.find(x=>x.name===s.name);return y?y.id:''},kid=i=>{const y=AD.s.subjects.find(x=>x.id===i),s=y&&AD.g.subjects.find(x=>x.name===y.name);return s?s.k:''};
@@ -40,6 +40,7 @@ function diffA(){if(!AD)return[];const o=[],nm=i=>(AD.g.subjects.find(s=>s.k===k
 /* на GitHub Pages адрес репозитория виден из адреса сайта */
 const GHS=()=>{const m=location.hostname.match(/^([\w-]+)\.github\.io$/);return Object.assign({repo:m?m[1]+'/'+(location.pathname.split('/')[1]||m[0]):'',branch:'main',dir:''},store('adm')||{})},ghT=()=>{try{return sessionStorage.getItem('sova-gh')||localStorage.getItem('sova-gh')||''}catch(e){return''}};
 const APG={
+ sync:()=>SYV(),
  ann:()=>`<p class="mu">Объявление увидит каждый, кто зайдёт на сайт. Потом оно лежит в колокольчике.</p>${edT('news')}`,les:lesV,ex:()=>edT('ex'),hw:()=>edT('hw'),
  files:()=>`<div class="ch" style="margin-bottom:14px"><button class="btn" data-a="adu"><i class="bx bx-upload"></i> Добавить файлы</button><button class="btn o" data-a="adk"><i class="bx bx-link"></i> Добавить ссылку</button></div><p class="mu">Файл «Тема 3 …» сам встанет к третьей теме. Вопросы в .docx, .doc и .txt с видом «Тест» сразу появятся в «Тестах». Раздел РК1 или РК2 откроется, как только в нём будет хоть один тест.</p>${edT('files')}`,
  subj:()=>`<p class="mu">Название должно совпадать с Timetable, тогда пары и оценки сами найдут предмет. «Сдан» убирает предмет из «Предметов» и «Тестов», а в расписании и оценках он остаётся.</p>${edT('subj')}`,cal:()=>`<h3>Периоды</h3>${edT('per')}<h3>Рубежный контроль и события</h3>${edT('ev')}<h3>Выходные</h3>${edT('hol')}`,
