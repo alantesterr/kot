@@ -823,6 +823,8 @@ body.kfo{background:#15151b}
 .k-pjl>.drag{box-shadow:0 0 0 2px var(--red,#d50032),0 14px 34px rgba(20,30,45,.28)}
 .k-ptr{background:#1e1e1e;color:#b8c0c8;box-shadow:0 4px 16px rgba(20,30,45,.24)}
 .k-ptr.on{color:var(--red,#f76486)}
+#spb{background:#1e1e1e;color:#d7dce0;box-shadow:0 12px 40px rgba(10,30,30,.4)}
+.spm .spk{outline:3px solid var(--red,#b52043)!important}
 /* то, что автоматически не угадать */
 html{color-scheme:dark}
 html,body{background:#0f1114}
