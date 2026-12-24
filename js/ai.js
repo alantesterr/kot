@@ -213,13 +213,17 @@ async function aiAsk(C,q,cx,files,put,me){
  finally{aiS=null;if(!ok&&C.h.length>n0)C.h.length=n0;if(!ok)C.cx=x0}
  if(ok){C.at=now;if(cx)C.cx=cx}if(!txt.trim())txt='Не получилось ответить, спроси ещё раз.';C.p.push([1,q],[0,txt]);if(C.p.length>12)C.p.splice(0,C.p.length-12);return txt}
 /* рисовать не чаще кадра */
-const drawer=(el,me)=>{let w=0,t='',s='';return(a,b)=>{t=a;s=b||'';if(w)return;w=1;requestAnimationFrame(()=>{w=0;if(me.f)return;me.t=(t?md(t):'')+(s?`<p class="ais"><i class="bx bx-refresh"></i>${s}</p>`:t?'':DOTS);const[e,l]=el();if(!e)return;const b=l&&l.scrollHeight-l.scrollTop-l.clientHeight<80;e.innerHTML=me.t;if(b)l.scrollTop=l.scrollHeight})}},DOTS='<span class="dots"><i></i><i></i><i></i></span>';
+const drawer=(el,me)=>{let w=0,t='',s='';return(a,b)=>{t=a;s=b||'';if(w)return;w=1;requestAnimationFrame(()=>{w=0;if(me.f)return;me.t=(t?mdA(t):'')+(s?`<p class="ais"><i class="bx bx-refresh"></i>${s}</p>`:t?'':DOTS);const[e,l]=el();if(!e)return;const b=l&&l.scrollHeight-l.scrollTop-l.clientHeight<80;e.innerHTML=me.t;if(b)l.scrollTop=l.scrollHeight})}},DOTS='<span class="dots"><i></i><i></i><i></i></span>';
 /* общий вопрос в панели. x: что показать помощнику вместо экрана, full: полная просьба */
+/* модели иногда пишут формулы значками $2^{8}$: показываем 2⁸. Код не трогаем, деньги «$5» тоже */
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBD='₀₁₂₃₄₅₆₇₈₉',upD=(s,m)=>s.replace(/\d/g,d=>m[d]).replace(/-/g,m===SUPD?'⁻':'₋').replace(/\+/g,m===SUPD?'⁺':'₊').replace(/n/gi,m===SUPD?'ⁿ':'ₙ');
+const frm=s=>s.replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\(times|cdot|div|pm|leq?|geq?|neq?|approx|to|rightarrow|log|ln|dots|ldots|infty)(?![a-z])/g,(_,x)=>({times:'×',cdot:'·',div:'÷',pm:'±',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',to:'→',rightarrow:'→',dots:'…',ldots:'…',infty:'∞'}[x]||x)).replace(/([\^_])(?:\{([-+\dnN]+)\}|(-?[\dnN]))/g,(_,k,a,b)=>upD(a||b,k==='^'?SUPD:SUBD)).replace(/([\^_])\{([^{}]*)\}/g,'$1($2)').replace(/\\[,;! ]/g,' ').replace(/\\([%{}])/g,'$1');
+const mdA=t=>md(String(t).split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p,i)=>i%2?p:p.replace(/\$\$([\s\S]{1,300}?)\$\$|\$([^$\n]{1,120}?)\$|\\\(([^\n]{1,120}?)\\\)|\\\[([\s\S]{1,300}?)\\\]/g,(m,a,b,c,d)=>{const x=(a||b||c||d).trim();return b!=null&&!(/^[A-Za-z0-9]$/.test(x)||/[\\^_=+*\/<>]/.test(x)||/^[-\d.,]+$/.test(x)&&x===b)?m:frm(x)})).join(''));
 async function say(q,x,full){
  q=String(q||'').trim();if(busyA)return;if(!KEY()){if(!q)return;LOG.push({me:1,t:esc(q)});const t=local(q);LOG.push({t});pan();if(SET.voice)speak(t);if(R3)R3.cat.talk();return}
  const F=aiF;if(!q&&!F.length)return;aiF=[];const o=$('#sayf [name=q]');if(o)o.value='';LOG.push({me:1,t:(F.length?F.map(f=>f.img?`<img src="data:${f.mt};base64,${f.d}" alt="">`:`<i class="bx bx-file"></i> ${esc(f.n)}<br>`).join(''):'')+esc(q)});
  busyA=true;const me={t:DOTS,b:[]};LOG.push(me);pan();const el=()=>{const a=$$('#lg>.ms');return[a[a.length-1],$('#lg')]};
- try{const t=await aiAsk(A0,full||q||'Посмотри, что я приложил. Если там вопрос или задание, помоги с ним.',x||ctx(),F,drawer(el,me),me);me.t=md(t);if(SET.voice)speak(t);if(R3)R3.cat.talk(800)}
+ try{const t=await aiAsk(A0,full||q||'Посмотри, что я приложил. Если там вопрос или задание, помоги с ним.',x||ctx(),F,drawer(el,me),me);me.t=mdA(t);if(SET.voice)speak(t);if(R3)R3.cat.talk(800)}
  catch(e){console.warn(e);me.t=(me.t===DOTS||/class="ais"/.test(me.t)?'':me.t)+`<p class="aie">${esc(AI?errT(e,AI.m):String(e.message||'Библиотека ИИ не загрузилась. Проверь интернет.'))||'Остановлено'}</p>`}
  me.f=1;busyA=false;if($('#pan').classList.contains('on')){pan();if(!phM())$('#sayf [name=q]').focus({preventScroll:true})}}
 /* фото уменьшаем, из файла берём текст: так дешевле */
