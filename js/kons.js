@@ -108,7 +108,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='kof'&&f
   if(f.id==='koq'){await koStart(v);$('#dlg').close();koTx=''}else{const c=(String(v.c).trim().match(/(?:#kons\/|^https:\/\/|^)([a-z0-9-]{8,80})(?:\.trycloudflare\.com\/?)?$/)||[])[1];if(!c)throw new Error('Вставь ссылку, которую прислал ведущий');const n=v.n.trim();if(!SET.name)setv('name',n);await koJoin({url:(window.KONT||'https://%.trycloudflare.com').replace('%',c),name:n});if(arg[0]){path='kons';arg=[];try{history.replaceState(null,'','#kons')}catch(x){}}}}
  catch(x){console.warn(x);toast(x.message==='Failed to fetch'?'Ведущий не отвечает. Проверь, что у него открыт Консул, или попроси новую ссылку':x.message)}b.disabled=false;b.textContent=bt},true);
 /* ведущий: программа открывает сайт с одноразовым ключом */
-const koHost=async hk=>{for(let i=0;i<4;i++)try{return await koJoin({url:KOA,hk,name:SET.name||'Ведущий'})}catch(e){console.warn(e);await new Promise(r=>setTimeout(r,1200))}toast('Программа «Консул» не отвечает. Если браузер спросит доступ к локальной сети, разреши');go('kons')};
+let koHk='';
+const koHost=async hk=>{koHk=hk;for(let i=0;i<4;i++)try{return await koJoin({url:KOA,hk,name:SET.name||'Ведущий'})}catch(e){console.warn(e);await new Promise(r=>setTimeout(r,1200))}await go('kons');dlg(`<h2>Консул не отвечает</h2><p>Проверь, что чёрное окно программы открыто. Если браузер спросил про доступ к локальной сети, нажми «Разрешить». Случайно запретил? Нажми на значок слева от адреса сайта и включи этот доступ.</p><div class="ch cn"><button class="btn g" data-a="koag">Попробовать снова</button></div>`,'480px')};
+AC.koag=()=>{$('#dlg').close();koHost(koHk)};
 /* после перезагрузки страницы вернуться в ту же комнату */
 addEventListener('load',()=>setTimeout(()=>{if(KO)return;let k=null;try{k=JSON.parse(sessionStorage.getItem('sova-kons')||'null')}catch(e){}if(k&&k.id&&k.tok){KO={...k,s:null,set:null,bad:0};koLoop()}},900));
 addEventListener('pagehide',()=>{if(KO&&!KO.hk&&navigator.sendBeacon)navigator.sendBeacon(KO.url+'/bye',JSON.stringify({id:KO.id,tok:KO.tok}))});
