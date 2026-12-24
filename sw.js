@@ -1,6 +1,6 @@
 /* Работа без интернета. Правило простое: сначала сеть, и только если её нет или она думает дольше четырёх секунд, то сохранённое.
    Поэтому обновления сайта приходят сразу, а старое показывается только без связи. Личных данных здесь нет: они лежат в localStorage. */
-const V='kot-v39',KEEP=/\.(html|js|css|json|woff2?|ttf|png|webp|jpe?g|svg|webmanifest)$/i;
+const V='kot-v40',KEEP=/\.(html|js|css|json|woff2?|ttf|png|webp|jpe?g|svg|webmanifest)$/i;
 const put=(c,r,q)=>q.ok&&q.type==='basic'?c.put(r,q.clone()).catch(()=>{}):0;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(V),t=await fetch('turbo.html',{cache:'no-cache'}),h=await t.clone().text();await put(c,new Request('turbo.html'),t);
