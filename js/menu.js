@@ -26,7 +26,7 @@ function mnS(o,off){o=o.slice();off=off.slice();if(!window.TB){const h=store(mnK
   const vis=()=>o.slice(0,o.indexOf('|')).filter(x=>!off.includes(x));if(vis().length>BARN){while(vis().length>BARN){const x=vis().filter(x=>x!=='set'&&x!==off.k).pop();o=o.filter(y=>y!==x);o.splice(o.indexOf('|')+1,0,x)}toast(`Внизу помещается пять, поэтому «${SX[o[o.indexOf('|')+1]][2]}» теперь в настройках`)}}
  store(mnK(),{o,off});rail();chrome()}
 /* какой значок горит: сам раздел или тот, внутри которого он лежит */
-const PAR={own:'tst',run:'tst',les:'sch',umk:'sub',tran:'gra',cal:'sch',plan:'sch',aud:'sch',adm:'set',kons:'tst'};
+const PAR={own:'tst',run:'tst',les:'sch',umk:'sub',tran:'gra',cal:'sch',plan:'sch',aud:'sch',adm:'set',kons:'set'};
 const railC=()=>{const b=inBar(),q=page==='sub'&&arg[1]==='cards'&&b.includes('tst')?'tst':page&&(b.includes(page)?page:phM()&&onHome().includes(page)?HUB():b.includes(PAR[page])?PAR[page]:phM()?HUB():'');$$('#rail .r').forEach(x=>x.classList.toggle('cur',!!q&&x.dataset.s===q))};
 const rail=()=>{const l=inBar();$('#rail').style.setProperty('--n',l.length);$('#rail').innerHTML=`<button class="logo" data-go="" aria-label="${trs(window.TB?SX[STP()][0]:HOMN)}" title="${trs(window.TB?SX[STP()][0]:HOMN)}">${CATP}</button>`+l.map((s,i)=>{const x=SX[s],t=trs(x[0]);return`<button class="r" data-s="${s}" style="--i:${i}" data-go="${s}" aria-label="${t}"><em>${x[1]}</em>${bxI(x[3])}<span>${t}</span><small>${trs(x[2])}</small></button>`}).join('');railC()};
 
