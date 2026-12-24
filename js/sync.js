@@ -4,7 +4,7 @@
    2) Через свой ЗАКРЫТЫЙ репозиторий GitHub, сам, в обе стороны: Админ → «Мой телефон».
       progress.json это всё из localStorage, t/<номер>.json свои тесты, f/<номер> файлы из тумбочки.
    Токен и ключ ИИ никуда не уходят. store('gs') {repo,tok,br}: подключение. db('sybase') {sha,ls}: что было при прошлой сверке */
-const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull'],SYAT={zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0};
+const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull'],SYAT={gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0};
 const FMX=25*1048576;
 let syB=0,syD=0,syTm,syP='',syFl=0;
 /* зовёт store() при каждой записи */
@@ -16,6 +16,8 @@ const sEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b),isO=x=>x&&typeof x
 function mrg(b,l,r,nl,d,n){
  if(sEq(l,r))return l;if(b!==undefined){if(sEq(l,b))return r;if(sEq(r,b))return l}if(l===undefined)return r;if(r===undefined)return l;if(d===0)return nl?l:r;
  if(isO(l)&&isO(r)){const o={},B=isO(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=mrg(B[k],l[k],r[k],nl,d==null?d:d-1,n);if(v!==undefined)o[k]=v}return o}
+ /* списки чисел с повторами (баллы) по одному не складываем: иначе 90, 90, 80 станет 90, 80. Склеиваем только прочитанные темы */
+ if(Array.isArray(l)&&Array.isArray(r)&&n!=='read'&&[l,r].some(a=>typeof a[0]==='number'||new Set(a.map(sId)).size<a.length))return nl?l:r;
  if(Array.isArray(l)&&Array.isArray(r)){const M=a=>new Map((Array.isArray(a)?a:[]).map(x=>[sId(x),x])),A=M(l),C=M(r),B=M(b),o=[];for(const k of new Set([...(nl?A:C).keys(),...(nl?C:A).keys()])){const v=mrg(B.get(k),A.get(k),C.get(k),nl,undefined,n);if(v!==undefined)o.push(v)}return o}
  if(typeof l==='number'&&typeof r==='number'){if(n==='best')return Math.max(l,r);if(n==='dy')return b===undefined?Math.max(l,r):l+r-b}
  return nl?l:r}

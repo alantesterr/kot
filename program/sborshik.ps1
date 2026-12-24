@@ -763,19 +763,25 @@ function Fetch-Transcript($studentID) {
         showFxRetakesWithMarker = $true; includeMoveOrder = $false; showAchievements = $false; showViolations = $false
         splitByDegrees = $false; transcriptLoadDegreeID = 0 }
     $b = [Text.Encoding]::UTF8.GetBytes(($p | ConvertTo-Json -Compress))
-    $script:TrnWhy = ''
-    foreach ($id in @('0', [string]$studentID)) {   # 0 = «мой транскрипт»; если не вышло, по номеру студента
-        if (-not $id) { continue }
+    # POST Platonus принимает только «со своей страницы»: с cookie входа и с Origin/Referer, иначе 403
+    $h['Origin'] = $Base; $h['Referer'] = "$Base/v7/"
+    $csrf = ''; try { $csrf = [string]$script:Web.Cookies.GetCookies([Uri]"$Base/")['X-CSRF-TOKEN'].Value } catch {}
+    $script:TrnWhy = ''; $script:TrnWay = 0; $codes = @(); $n = 0
+    foreach ($w in @(@(1, 0, '0'), @(1, 1, '0'), @(1, 0, [string]$studentID), @(0, 0, '0'))) {   # cookie, CSRF, чей (0 = мой)
+        $n++; if (-not $w[2] -or ($w[1] -and -not $csrf)) { continue }
+        $x = @{ UseBasicParsing = $true; Method = 'Post'; Headers = $h.Clone(); UserAgent = $BrowserUa; ContentType = 'application/json'; Body = $b; TimeoutSec = 60; Uri = "$Base/rest/transcript/load/ru/$($w[2])" }
+        if ($w[0]) { $x.WebSession = $script:Web }
+        if ($w[1]) { $x.Headers['X-CSRF-TOKEN'] = $csrf }
         try {
-            $r = Invoke-WebRequest -UseBasicParsing -Method Post -Headers $h -UserAgent $BrowserUa -ContentType 'application/json' -Body $b -TimeoutSec 60 -Uri "$Base/rest/transcript/load/ru/$id"
-            $t = Pick-Transcript (Parse-Json (Read-Utf8 $r))
-            if ($t) { $script:TrnWhy = ''; return $t }
-            $script:TrnWhy = 'в ответе нет предметов'
+            $t = Pick-Transcript (Parse-Json (Read-Utf8 (Invoke-WebRequest @x)))
+            if ($t) { $script:TrnWhy = ''; $script:TrnWay = $n; return $t }
+            $codes += 'пусто'
         } catch {
-            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
-            $script:TrnWhy = if ($code) { "Platonus ответил ошибкой $code" } else { 'Platonus не ответил' }
+            $c = 0; try { $c = [int]$_.Exception.Response.StatusCode } catch {}
+            $codes += $(if ($c) { "$c" } else { 'нет ответа' })
         }
     }
+    $script:TrnWhy = 'Platonus ответил: ' + ($codes -join ', ')
     $null
 }
 

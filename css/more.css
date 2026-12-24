@@ -55,7 +55,7 @@
 /* ===== телефон: журнал предмета ===== */
 .k-pj header{cursor:pointer;margin:0 -8px 0 0}.k-pj header>.bx{font-size:20px;color:#a5b0bd}.k-pj{min-height:0}
 .jsh{margin:0 40px 14px 0}.jsh h2{text-align:left!important;margin:0!important}.jsh small{color:#5d6b7a}.gmt{overflow-x:auto;margin:0 -16px;padding:0 16px 4px}.gmt table{border-collapse:collapse;font-size:15px}.gmt th{position:sticky;left:-16px;background:#fff;text-align:left;font-weight:400;color:#6d7885;padding:7px 16px 7px 16px;margin-left:-16px}.gmt td{text-align:center;padding:7px 11px;white-space:nowrap}.gmt .m{color:#1f4fd1;font-weight:500;border-left:1px solid #e3e7ec}.gmt .f{border-left:1px solid #e3e7ec}.gmt .d{color:#6d7885}.gmt .v{font-weight:600}
-.jnd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.jnd div{border:1px solid #dfe3e9;border-radius:10px;padding:9px 4px;text-align:center}.jnd small{display:block;font-size:12px;color:#5d6b7a}.jnd b{font-size:20px;font-weight:600}.jnd .on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.jtl{margin-top:16px;font-size:16px}#dlg .k-pm .gmk{cursor:default}#dlg>.mu{margin-top:12px}
+.jtl{margin-top:16px;font-size:16px}#dlg .k-pm .gmk{cursor:default}#dlg>.mu{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.ph #dlg[open]:not(.gef),.ph #page.psh>*,.ph #page.bck>*{animation:none!important}}
 /* мелочи телефона */
 .ph #dlg .dx:focus-visible{outline:none}.ph .stb .seg{max-width:100%}.ph .stb .seg button{padding:0 9px;font-size:13.5px}
@@ -107,3 +107,17 @@
 body.kfo{overflow:hidden;margin:0;background:#f5f5f9}body.kfo #wi{position:fixed;inset:0;container:w/size;overflow:hidden}body.kfo #page{left:0!important;bottom:0!important;animation:none}body.kfo #page *{pointer-events:none}body.kfo .toc,body.kfo .stc{pointer-events:auto}.kpv{padding:80px 20px;text-align:center;font-size:19px;color:#51606f}
 .kpn{position:fixed;right:14px;bottom:14px;width:min(430px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:#fff;color:#1b2632;border-radius:16px;box-shadow:0 10px 40px rgba(20,35,50,.35);padding:14px 16px}.kpn .lg{max-height:none!important;overflow:visible!important}
 #kdt{display:none;position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(217,0,43,.35);border:3px solid #d9002b;z-index:99;transition:left .3s,top .3s;pointer-events:none}
+/* телефон: одно мягкое скругление везде, как в Shokan. Карточки 20, плитки 16, кнопки и поля 12 */
+.ph .card:not(.stn),.ph .k-pj,.ph .stv>section,.ph .mor button,.ph .dgl li,.ph .hml{border-radius:20px}
+.ph .hml{overflow:hidden}
+.ph .k-pgb{padding:16px 17px 24px}
+.ph .k-pj{padding:16px 21px 20px;margin-bottom:12px}
+.ph .k-pg .k-gpa{border-radius:18px;min-height:50px;padding:0 18px;margin-bottom:12px}
+.ph .tch button,.ph .pvs button,.ph .aas button,.ph .gpt>div,.ph .gpm,.ph .fle,.ph .tgb{border-radius:16px}
+.ph .pvs svg{border-radius:10px}
+.ph .btn,.ph .sel,.ph .lk.go,.ph .cnb,.ph .fo1,.ph .st.ad nav button{border-radius:12px}
+.ph .seg{border-radius:12px}.ph .seg button{border-radius:10px}
+.ph .stb>.sr:first-child,.ph .stb>:not(.sr)+.sr{border-radius:20px 20px 0 0}
+.ph .stb>.sr:has(+:not(.sr)),.ph .stb>.sr:last-child{border-radius:0 0 20px 20px}
+.ph .stb>:not(.sr)+.sr:has(+:not(.sr)),.ph .stb>:not(.sr)+.sr:last-child,.ph .stb>.sr:first-child:last-child{border-radius:20px}
+.ph #dlg:not(.gef){border-radius:24px 24px 0 0}

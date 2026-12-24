@@ -760,9 +760,6 @@ button.k-pt0{color:var(--a)!important}
 .gmt .m{color:#7192ea;border-left:1px solid #3a434d}
 .gmt .f{border-left:1px solid #3a434d}
 .gmt .d{color:#b4bac1}
-.jnd div{border:1px solid #3b434e}
-.jnd small{color:#b8c0c8}
-.jnd .on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .ph #dlg .dx:focus-visible{outline:none}
 .ph .rh>.btn.o:first-child{border:0;background:none}
 .gpt div{border:1px solid var(--ln)}
@@ -839,3 +836,4 @@ input,select,textarea{color:#e6e9ee}
 .sw{background:#4a525e}.sw[aria-checked=true],.sw.on{background:#0f8873}
 .k-exm.on{background:#2f5fd6}.crd b{color:#ff6b81}
 .sw i{background:#fff}.tl.k-exm{background:#87480a}
+.ph #page,.ph #win,.ph .k-pg,.ph .k-ps{background:#0c0c0e}.ph #rail{background:rgba(28,28,31,.97)}.ph #dlg:not(.gef){background:#1a1a1d}
