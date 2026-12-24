@@ -121,3 +121,15 @@ body.kfo{overflow:hidden;margin:0;background:#f5f5f9}body.kfo #wi{position:fixed
 .ph .stb>.sr:has(+:not(.sr)),.ph .stb>.sr:last-child{border-radius:0 0 20px 20px}
 .ph .stb>:not(.sr)+.sr:has(+:not(.sr)),.ph .stb>:not(.sr)+.sr:last-child,.ph .stb>.sr:first-child:last-child{border-radius:20px}
 .ph #dlg:not(.gef){border-radius:24px 24px 0 0}
+/* телефон: обновить и переставить карточки */
+.k-pgh .k-pib+.k-pib{margin-left:0}
+.k-pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.k-pj input{-webkit-user-select:text;user-select:text}
+.k-pjl{position:relative}.k-pjl.mv .k-pj:not(.drag){opacity:.72}
+.k-pjl>.drag{position:relative;z-index:4;box-shadow:0 0 0 2px var(--red,#d50032),0 14px 34px rgba(20,30,45,.28)}
+.k-ptr{position:fixed;left:50%;top:-46px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#fff;color:#5d6b7a;box-shadow:0 4px 16px rgba(20,30,45,.24);display:grid;place-items:center;font-size:21px;z-index:45;pointer-events:none}
+.k-ptr.on{color:var(--red,#d50032)}.k-ptr.go{transition:transform .2s}
+@keyframes krf{to{rotate:360deg}}
+.k-rf .k-ptr i,.k-rf [data-a=phr] .bx{animation:krf .8s linear infinite}
+@media(prefers-reduced-motion:reduce){.k-rf .k-ptr i,.k-rf [data-a=phr] .bx{animation-duration:2.4s}}
+.ph #page{overscroll-behavior-y:contain}
+.ph #toast{width:max-content;max-width:calc(100vw - 32px);bottom:calc(72px + env(safe-area-inset-bottom));transform:translate(-50%,170px);border-radius:12px;text-align:center}.ph #toast.on{transform:translate(-50%,0)}

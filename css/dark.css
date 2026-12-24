@@ -820,6 +820,9 @@ body.kfo{background:#15151b}
 .kpv{color:#bec5cc}
 .kpn{background:#1e1e1e;color:#d9dde1;box-shadow:0 10px 40px rgba(20,35,50,.35)}
 #kdt{background:rgba(201,16,53,0.35);border:3px solid #b8213f}
+.k-pjl>.drag{box-shadow:0 0 0 2px var(--red,#d50032),0 14px 34px rgba(20,30,45,.28)}
+.k-ptr{background:#1e1e1e;color:#b8c0c8;box-shadow:0 4px 16px rgba(20,30,45,.24)}
+.k-ptr.on{color:var(--red,#f76486)}
 /* то, что автоматически не угадать */
 html{color-scheme:dark}
 html,body{background:#0f1114}

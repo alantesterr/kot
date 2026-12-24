@@ -4,9 +4,9 @@
    2) Через свой ЗАКРЫТЫЙ репозиторий GitHub, сам, в обе стороны: Админ → «Мой телефон».
       progress.json это всё из localStorage, t/<номер>.json свои тесты, f/<номер> файлы из тумбочки.
    Токен и ключ ИИ никуда не уходят. store('gs') {repo,tok,br}: подключение. db('sybase') {sha,ls}: что было при прошлой сверке */
-const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull'],SYAT={gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0};
+const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull'],SYAT={gor:0,gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0};
 const FMX=25*1048576;
-let syB=0,syD=0,syTm,syP='',syFl=0;
+let syN=0,syB=0,syD=0,syTm,syP='',syFl=0;
 /* зовёт store() при каждой записи */
 function syMark(k){if(SYX.test(k))return;const t=store('syt')||{};t[k]=Date.now();store('syt',t);if(syC()&&!syB){syD=1;clearTimeout(syTm);syTm=setTimeout(syRun,25000)}else if(syB)syD=1}
 const syC=()=>store('gs');
@@ -14,7 +14,10 @@ const syLs=()=>{const o={};for(let i=0;i<localStorage.length;i++){const f=localS
 /* ===== слияние: b что было, l тут, r там, nl: тут новее, d: на какой глубине уже не делим */
 const sEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b),isO=x=>x&&typeof x==='object'&&!Array.isArray(x),sId=x=>isO(x)?x.i||x.id||JSON.stringify(x):Array.isArray(x)&&typeof x[0]==='string'?x[0]:typeof x+x;
 function mrg(b,l,r,nl,d,n){
- if(sEq(l,r))return l;if(b!==undefined){if(sEq(l,b))return r;if(sEq(r,b))return l}if(l===undefined)return r;if(r===undefined)return l;if(d===0)return nl?l:r;
+ if(sEq(l,r))return l;if(b!==undefined){if(sEq(l,b))return r;if(sEq(r,b))return l}if(l===undefined)return r;if(r===undefined)return l;
+ /* один и тот же тест отвечали и там, и тут: берём ответы с обоих */
+ if(d===0&&n==='zs'&&isO(l)&&isO(r)&&sEq(l.ids,r.ids)&&sEq(l.o,r.o)){const[x,y]=nl?[l,r]:[r,l],a=x.a.map((v,i)=>v==null?y.a[i]:v);return{...x,a,ck:{...y.ck,...x.ck},n:a.filter(v=>v!=null&&v!==''&&(!Array.isArray(v)||v.length)).length}}
+ if(d===0)return nl?l:r;
  if(isO(l)&&isO(r)){const o={},B=isO(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=mrg(B[k],l[k],r[k],nl,d==null?d:d-1,n);if(v!==undefined)o[k]=v}return o}
  /* списки чисел с повторами (баллы) по одному не складываем: иначе 90, 90, 80 станет 90, 80. Склеиваем только прочитанные темы */
  if(Array.isArray(l)&&Array.isArray(r)&&n!=='read'&&[l,r].some(a=>typeof a[0]==='number'||new Set(a.map(sId)).size<a.length))return nl?l:r;
@@ -28,7 +31,9 @@ async function syPut(M,L,t){
  try{for(const k of ch){let v=M[k]===undefined?null:M[k];if(k==='set'){const s=store('set')||{};v={...(v||{})};SYD.forEach(x=>{if(x in s)v[x]=s[x]})}if(!store(k,v)){toast('Память браузера заполнена');break}}store('syt',t)}finally{syQ=0}
  const f=new Set(fls().f.map(f=>f.i)),o=new Set(ownL().map(x=>x.id));for(const i of F0)if(!f.has(i))await db('file:'+i,null).catch(()=>{});for(const i of O0)if(!o.has(i))await db('own:'+i,null).catch(()=>{});
  const s=store('set')||{};for(const k in SET0)SET[k]=k in s?s[k]:SET0[k];if(ch.includes('set')){thmS();lookS()}IX=null;if(ch.some(k=>/^tt[wx]$/.test(k)))await load().catch(()=>{});rail();
- if(page&&!live()&&!$('#dlg').open&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))draw(1);return ch.length}
+ /* тест открыт тут, а продолжили его на другом устройстве: показываем новые ответы */
+ let zr=ch.includes('zs')&&live()&&(M.zs||{})[Z.key];if(zr&&sEq(zr.ids,Z.ids)&&sEq(zr.o,Z.o))zr={...zr,a:zr.a.map((v,i)=>v==null?Z.a[i]:v)};if(zr&&!sEq(zr.a,Z.a)&&await openZ(JSON.parse(JSON.stringify(zr))).catch(()=>0)){draw(1);toast('Подхватил ответы с другого устройства')}
+ if(page&&!live()&&!GD&&!$('#dlg').open&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))draw(1);return ch.length}
 let syQ=0;
 /* ===== GitHub ===== */
 const b64u=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
@@ -51,7 +56,7 @@ async function syRun(man){
    if(p&&sEq(syKey(M.ls),syKey(R.ls)))break;
    try{const j=await syApi('PUT','/contents/progress.json',{message:'progress',content:b64u(new TextEncoder().encode(JSON.stringify({format:'kot-sync',at:new Date().toISOString(),...M}))),...(p?{sha:p}:{})});await db('sybase',{sha:j.content.sha,...M});break}
    catch(e){if((e.s===409||e.s===422)&&i<4)continue;throw e}}
-  syS(1);if(n&&man)toast('Готово, данные общие');await syFs(T);syP='';syS(1)}
+  syN=n;syS(1);if(n&&man)toast('Готово, данные общие');await syFs(T);syP='';syS(1)}
  catch(e){console.warn(e);syP='';syS(0,e.message);if(man)toast(e.message)}finally{syP='';syB=0;syShow();if(syD&&syC()){clearTimeout(syTm);syTm=setTimeout(syRun,25000)}}};
  try{navigator.locks?await navigator.locks.request('kot-sync',{ifAvailable:true},job):await job(1)}catch(e){console.warn(e)}}
 const syKey=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
@@ -67,7 +72,7 @@ async function syFs(T){
 /* файл из тумбочки: лежит тут или приедет из репозитория */
 async function fBlob(i){let b=await db('file:'+i);if(b||!syC())return b;const f=fls().f.find(f=>f.i===i);toast('Скачиваю файл');b=await(await syApi('GET','/contents/f/'+i,0,1)).blob();if(f&&b.size!==f.s)throw new Error('файл пришёл не целиком');await db('file:'+i,b).catch(()=>{});return b}
 async function oQ(i){const q=await db('own:'+i);if(q||!syC())return q;const j=await(await syApi('GET',`/contents/t/${i}.json`,0,1)).json();await db('own:'+i,j).catch(()=>{});return j}
-addEventListener('load',()=>setTimeout(syRun,1500));document.addEventListener('visibilitychange',()=>{const s=store('sys');if(document.visibilityState==='hidden'?syD:!s||Date.now()-s.at>3e5)syRun()});setInterval(()=>{const s=store('sys');if(document.visibilityState==='visible'&&(!s||Date.now()-s.at>6e5))syRun()},60000);
+addEventListener('load',()=>setTimeout(syRun,1500));document.addEventListener('visibilitychange',()=>{const s=store('sys');if(document.visibilityState==='hidden'?syD:!s||Date.now()-s.at>2e4)syRun()});setInterval(()=>{const s=store('sys');if(document.visibilityState==='visible'&&(!s||Date.now()-s.at>12e4))syRun()},60000);
 
 /* ===== подключение ===== */
 const SYV=()=>{const g=syC();return g?`<h3>Телефон и компьютер вместе</h3>${sr('Общие данные','<span id="syst">'+syTx()+'</span>','<div class="ch"><button class="btn o" data-a="synow">Сверить сейчас</button>'+(window.PHONE?'':'<button class="btn" data-a="syph">Подключить телефон</button>')+'</div>')}<p class="mu">Оценки, прогресс, свои тесты и файлы лежат в твоём закрытом репозитории <b>${esc(g.repo)}</b> и сами появляются на обоих устройствах. Ключ ИИ туда не попадает. <button class="lk inl" data-a="syoff">Отключить это устройство</button></p>`
