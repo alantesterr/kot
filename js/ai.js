@@ -76,7 +76,7 @@ function local(q){
 
 /* ===== что помощник знает заранее. Этот текст и список умений не меняются внутри разговора, поэтому берутся из кэша */
 /* пожелания из настроек и память: идут с каждым разговором */
-const aiSt=()=>{const l=[];if(SET.ailen===1)l.push('- Студент просит короткие ответы: до трёх предложений. Подробно только по прямой просьбе.');if(SET.ailen===2)l.push('- Студент любит подробно: разбирай по шагам, с примером и тем, на чём обычно ошибаются. Но первая фраза всё равно короткий прямой ответ.');if(SET.aimnm)l.push('- Когда объясняешь тему или вопрос теста, в конце одной фразой дай способ запомнить.');if(SET.aichk)l.push('- Когда объяснил тему, в конце задай один короткий вопрос для проверки. Ответ не называй, жди.');const b=aiB();if(b.length)l.push('\nО студенте (учитывай, но не пересказывай ему)\n'+b.map(x=>'- '+x).join('\n'));return l.join('\n')};
+const aiSt=()=>{const l=[];if(SET.ailen===1)l.push('- Студент просит короткие ответы: до трёх предложений. Подробно только по прямой просьбе.');if(SET.ailen===2)l.push('- Студент любит подробно: разбирай по шагам, с примером и тем, на чём обычно ошибаются. Но первая фраза всё равно короткий прямой ответ.');if(SET.aimnm)l.push('- Когда объясняешь тему или вопрос теста, в конце одной фразой дай способ запомнить, если есть по-настоящему удачный: понятная связь со смыслом или с самим словом. Для простых фактов и коротких ответов не давай, натянутый не придумывай.');if(SET.aichk)l.push('- Когда объяснил тему, в конце задай один короткий вопрос для проверки. Ответ не называй, жди.');const b=aiB();if(b.length)l.push('\nО студенте (учитывай, но не пересказывай ему)\n'+b.map(x=>'- '+x).join('\n'));return l.join('\n')};
 const SYS=()=>`Ты «Кот учёный», помощник на учебном сайте студентов-айтишников 2 курса. Сейчас они учат: ${ACT.map(s=>`${s.name} (код ${s.k})`).join('; ')}.
 
 Как отвечать
@@ -171,20 +171,23 @@ const gmF=(p,o)=>fetch('https://generativelanguage.googleapis.com/v1beta/models/
 const gmB={};
 async function gmGo(ac,body){const a=[aiMd(),...GMM.map(m=>m[0]).filter(m=>m!==aiMd())],L=a.filter(m=>!(gmB[m]>Date.now()));if(!L.length)L.push(...a);let er;
  for(const m of L){const c=new AbortController(),st=()=>c.abort();if(ac.signal.aborted)c.abort();ac.signal.addEventListener('abort',st);let late=0;const tm=setTimeout(()=>{late=1;c.abort()},m===L[L.length-1]?40000:12000);
-  try{const r=await gmF(m+':streamGenerateContent?alt=sse',{method:'POST',signal:c.signal,body});if(r.ok)return r;er=gE(gmX(r.status,await r.json().catch(()=>null)));if(!(r.status>=500||r.status===429||r.status===404))throw er}
+  try{const r=await gmF(m+':streamGenerateContent?alt=sse',{method:'POST',signal:c.signal,body});if(r.ok){r.gm=m;return r}er=gE(gmX(r.status,await r.json().catch(()=>null)));if(!(r.status>=500||r.status===429||r.status===404))throw er}
   catch(e){if(!late)throw e;er=gE(gmX(503))}finally{clearTimeout(tm)}
   gmB[m]=Date.now()+3e5}
  throw er}
-function gmS(sys,h){const ac=new AbortController(),cb=[],run=async()=>{
+function gmS(sys,h){const ac=new AbortController(),cb=[],rs=[];let rn=0;
+ /* оборвалось на середине: стираем начатое и просим другую модель, до двух раз */
+ const run=()=>one().catch(e=>{if(!e.cut||ac.signal.aborted||rn++>1)throw e;gmB[e.cut]=Date.now()+3e5;rs.forEach(f=>f());return run()});
+ const one=async()=>{
   const r=await gmGo(ac,JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:gmH(h),tools:[{functionDeclarations:aiT().map(t=>({name:t.name,description:t.description,parameters:t.input_schema}))}],generationConfig:{maxOutputTokens:16000,thinkingConfig:{thinkingLevel:SET.ailen===2?'medium':'low'}}}));
   const P=[],rd=r.body.getReader(),td=new TextDecoder();let buf='',fin='',u={};
-  const line=l=>{if(!l.startsWith('data:'))return;const j=JSON.parse(l.slice(5));if(j.error)throw gE(gmX(j.error.code,j));if(j.usageMetadata)u=j.usageMetadata;if(j.promptFeedback&&j.promptFeedback.blockReason)fin='SAFETY';const c=j.candidates&&j.candidates[0];if(!c)return;if(c.finishReason)fin=c.finishReason;
+  const line=l=>{if(!l.startsWith('data:'))return;const j=JSON.parse(l.slice(5));if(j.error){const e=gE(gmX(j.error.code,j));if(j.error.code>=500||j.error.code===429)e.cut=r.gm;throw e}if(j.usageMetadata)u=j.usageMetadata;if(j.promptFeedback&&j.promptFeedback.blockReason)fin='SAFETY';const c=j.candidates&&j.candidates[0];if(!c)return;if(c.finishReason)fin=c.finishReason;
    for(const p of c.content&&c.content.parts||[]){if(p.thought)continue;const z=P[P.length-1];if(p.text!=null&&!p.thoughtSignature&&z&&z.text!=null&&!z.thoughtSignature)z.text+=p.text;else P.push({...p});if(p.text)cb.forEach(f=>f(p.text))}};
-  for(;;){const{done,value}=await rd.read();buf+=done?td.decode()+'\n':td.decode(value,{stream:true});const a=buf.split(/\r?\n/);buf=a.pop();a.forEach(line);if(done)break}
+  for(;;){const{done,value}=await rd.read().catch(e=>{if(ac.signal.aborted||e.name==='AbortError')throw e;throw Object.assign(gE('Связь с Gemini прервалась. Попробуй ещё раз.'),{cut:r.gm})});buf+=done?td.decode()+'\n':td.decode(value,{stream:true});const a=buf.split(/\r?\n/);buf=a.pop();a.forEach(line);if(done)break}
   const c=P.map((p,i)=>p.functionCall?{type:'tool_use',id:p.functionCall.id||'g'+h.length+'_'+i,nid:!p.functionCall.id,name:p.functionCall.name,input:p.functionCall.args||{}}:{type:'text',text:p.text||''});c.g=P;
   const bad=/SAFETY|PROHIBITED|BLOCKLIST|RECITATION|SPII/.test(fin);if(!P.length&&!bad)throw gE('Gemini прислал пустой ответ. Спроси ещё раз.');
   return{content:c,stop_reason:bad?'refusal':c.some(b=>b.type==='tool_use')?'tool_use':fin==='MAX_TOKENS'?'max_tokens':'end_turn',usage:{input_tokens:u.promptTokenCount||0,output_tokens:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)}}};
- return{on(n,f){cb.push(f)},abort(){ac.abort()},finalMessage:run}}
+ return{on(n,f){(n==='reset'?rs:cb).push(f)},abort(){ac.abort()},finalMessage:run}}
 
 /* ===== Claude ===== */
 const cli=async k=>{if(isG(k))return{k,m:null,c:null};const m=await import('../lib/anthropic/sdk.js');return{k,m,c:new m.Anthropic({apiKey:k,dangerouslyAllowBrowser:true,...(window.AIBASE?{baseURL:window.AIBASE}:{})})}};
@@ -202,7 +205,7 @@ async function aiAsk(C,q,cx,files,put,me){
  b.push({type:'text',text:pre+(c.length?`<context>\n${c.join('\n')}\n</context>\n\n`:'')+q});C.h.push({role:'user',content:b});let txt='',ok=false;
  try{for(let i=0;i<8;i++){
    const m=SET.model,hk=/haiku/.test(m),st=aiS=isG()?gmS(SYS(),C.h):AI.c.beta.messages.stream({model:m,max_tokens:16000,output_config:{effort:'low'},system:[{type:'text',text:SYS(),cache_control:{type:'ephemeral'}}],tools:aiT(),messages:C.h,cache_control:{type:'ephemeral'},...(hk?{}:{betas:['server-side-fallback-2026-07-01'],fallbacks:'default'})});
-   if(txt&&!/\n\n$/.test(txt))txt+='\n\n';st.on('text',t=>{txt+=t;put(txt)});const f=await st.finalMessage(),u=f.usage||{};aiPay(u,f.stop_reason!=='tool_use');C.tk=(u.input_tokens||0)+(u.cache_read_input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.output_tokens||0);
+   if(txt&&!/\n\n$/.test(txt))txt+='\n\n';const tx0=txt;if(isG())st.on('reset',()=>{txt=tx0;put(txt,'Начинаю заново')});st.on('text',t=>{txt+=t;put(txt)});const f=await st.finalMessage(),u=f.usage||{};aiPay(u,f.stop_reason!=='tool_use');C.tk=(u.input_tokens||0)+(u.cache_read_input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.output_tokens||0);
    if(f.stop_reason==='refusal'){if(!txt.trim())txt='На это я ответить не могу. Спроси по-другому.';C.h.length=n0;break}
    C.h.push({role:'assistant',content:f.content});const T0=f.content.filter(x=>x.type==='tool_use');if(f.stop_reason!=='tool_use'||!T0.length){ok=true;if(f.stop_reason==='max_tokens')txt+='\n\nОтвет оборвался. Напиши «продолжай».';break}
    const r=[];for(const t of T0){put(txt,AIS[t.name]||'Думаю');try{if(!AIX[t.name])throw new Error('Нет такого умения');r.push({type:'tool_result',tool_use_id:t.id,content:String(await AIX[t.name](t.input||{},me))})}catch(e){console.warn(t.name,e);r.push({type:'tool_result',tool_use_id:t.id,is_error:true,content:'Не вышло: '+String(e.message||e).slice(0,200)})}}
