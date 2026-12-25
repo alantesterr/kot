@@ -813,9 +813,14 @@ button.k-pt0{color:var(--a)!important}
 .krs small{color:var(--mut)}
 .kfc header{border-bottom:1px solid #3a444d}
 #kfr iframe{border:0;background:#15151b}
-#kpl{border:0;background:#202a29;color:#fff;box-shadow:0 6px 22px rgba(20,35,50,.3)}
+#kpl{background:#202a29;color:#fff;box-shadow:0 6px 22px rgba(20,35,50,.3)}
+#kpl .kp1{border:0;background:none;color:inherit}
 #kpl i{background:#31ba90}
 #kpl.on i{background:#d91222}
+#kpl .seg{background:rgba(30,30,30,0.14)}
+#kpl .seg button{color:#fff}
+#kpl .seg button:not([aria-pressed=true]):hover{background:rgba(30,30,30,0.18);color:#fff}
+#kpl .seg button[aria-pressed=true]{background:#1e1e1e;color:#dae2e0}
 body.kfo{background:#15151b}
 .kpv{color:#bec5cc}
 .kpn{background:#1e1e1e;color:#d9dde1;box-shadow:0 10px 40px rgba(20,35,50,.35)}

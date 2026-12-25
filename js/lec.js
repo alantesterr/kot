@@ -41,7 +41,9 @@ function lcV(){const{k,r,all}=LC,s=S[k],nm=(s.topics.find(x=>x.n===r.t)||{t:''})
  const ha=new Set(r.u.map(b=>norm(b.h))),cut=m=>m.split('\n').filter(x=>{const y=x.match(/^! Вопрос УМКД: \*\*(.+?)\*\*/);return!y||!ha.has(norm(y[1]))}).join('\n');
  lcD(top,r.u.map(b=>lcH({...b,j:null})).join('')+(r.s?lcH({...r.s,j:null},r.s.h===LCS?'Коротко о теме':0):'')+(r.l?lcH({...r.l,j:null,m:cut(r.l.m)},0,r.u.length||r.s?'Подробнее':''):''),`<button class="btn o" data-a="lca">Вся лекция</button>${bk}`);
  $$('#dlg .lcp[data-y=s],#dlg .lcp[data-y=l]').forEach(e=>lcM(e,r.w))}
-Object.assign(AC,{async lec(e){const i=+e.i,q=Z&&Z.Q[i],k=lcOn(),n=++lcI;if(!q||!k)return;jrHp(i);lcD('<h2>Лекция</h2>','<p class="mu">Открываю…</p>');
-  try{const r=await lcQ(k,q,(String(Z.e.p||'').match(/Тема (\d+)/)||[])[1]);if(n!==lcI||!$('#dlg').classList.contains('lec'))return;if(!r)return lcD('<h2>Лекция</h2>','<p>В лекциях про это не нашлось.</p>','<button class="btn" data-a="cls">К вопросу</button>');LC={k,r,d:await learn(k),all:0};if(n===lcI)lcV()}
-  catch(x){console.error(x);if(n===lcI)lcD('<h2>Лекция</h2>','<p>Не открылась. Проверь интернет и попробуй ещё раз.</p>','<button class="btn" data-a="cls">К вопросу</button>')}},
+/* найти место по вопросу и открыть окно. Этим же пользуется Консул */
+async function lcGo(k,q,ht){const n=++lcI,bk='<button class="btn" data-a="cls">К вопросу</button>';lcD('<h2>Лекция</h2>','<p class="mu">Открываю…</p>');
+  try{const r=await lcQ(k,q,ht);if(n!==lcI||!$('#dlg').classList.contains('lec'))return;if(!r)return lcD('<h2>Лекция</h2>','<p>В лекциях про это не нашлось.</p>',bk);LC={k,r,d:await learn(k),all:0};if(n===lcI)lcV()}
+  catch(x){console.error(x);if(n===lcI)lcD('<h2>Лекция</h2>','<p>Не открылась. Проверь интернет и попробуй ещё раз.</p>',bk)}}
+Object.assign(AC,{lec(e){const i=+e.i,q=Z&&Z.Q[i],k=lcOn();if(!q||!k)return;jrHp(i);return lcGo(k,q,(String(Z.e.p||'').match(/Тема (\d+)/)||[])[1])},
  lca(){if(!LC)return;LC.all=!LC.all;lcV()}});
