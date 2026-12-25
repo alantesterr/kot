@@ -827,6 +827,12 @@ body.kfo{background:#15151b}
 .spm .spk{outline:3px solid var(--red,#b52043)!important}
 .jrq section{border-top:1px solid var(--ln)}
 .jrq small{color:var(--mut)}
+.lch{border-bottom:1px solid var(--ln)}
+.lch small,.lcp>small{color:var(--mut)}
+.lcs{outline:none}
+.lcp+.lcp{border-top:1px solid var(--ln)}
+.lcm{background:#39331d}
+.lcf{border-top:1px solid var(--ln)}
 .xls i{color:#b1b9c2}
 .xls small{color:#b8c0c8}
 .xgr>*{background:#1e1e1e;border:1px solid #3a444d;color:inherit}

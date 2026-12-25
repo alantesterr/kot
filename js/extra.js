@@ -213,6 +213,11 @@ GPA и перевод|GPA және курстан курсқа көшу|GPA and 
 Активировать совёнка|Үкіні қосу|Turn on the owl
 Совёнок|Үкі|Owl
 Загуглить вопрос|Сұрақты Google-ден іздеу|Google this question
+Почитать в лекции|Дәрістен оқу|Read the lecture
+Вся лекция|Толық дәріс|Full lecture
+Только нужное место|Тек керекті жері|Only this part
+К вопросу|Сұраққа қайту|Back to question
+Подробнее|Толығырақ|More details
 Когда отвечать|Қашан жауап беру|When to answer
 Совёнок рад|Үкі қуанды|The owl is happy
 Совёнок грустит|Үкі мұңайды|The owl is sad
