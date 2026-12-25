@@ -6,7 +6,7 @@
 const KEY=()=>store('key')||'';let LOG=[],AI=null,busyA=false,bT;
 /* чей ключ, видно по его началу: sk- это Claude, остальное Gemini */
 const isG=(k=KEY())=>!!k&&!k.startsWith('sk-'),aiMd=()=>isG()?SET.gmod:SET.model;
-const panOn=()=>SET.cat||!!KEY();
+const panOn=()=>(SET.cat||!!KEY())&&!(typeof live==='function'&&live()&&Z.t1);
 const hello=()=>`${new Date().getHours()<6?'Поздно уже':new Date().getHours()<12?'Доброе утро':new Date().getHours()<18?'Привет':'Добрый вечер'}${SET.name?', '+SET.name:''}!`;
 const catHop=()=>{if(R3&&SET.cat)R3.hi()};
 /* реплика рядом с котом. Кот выключен: важное покажем обычным сообщением */
@@ -59,8 +59,8 @@ Object.assign(AC,{pan(){if(!panOn())return;const m=$('#pan').classList.contains(
 
 /* ===== ответы без ИИ ===== */
 const subIn=q=>SUBS.find(s=>(s.k==='cpp'&&/c\+\+|с\+\+|ооп|билдер|builder|программир/i.test(q))||(s.k==='ict'&&/икт|ict/i.test(q))||norm(s.name+' '+s.short).split(' ').some(w=>w.length>5&&norm(q).includes(w.slice(0,6))));
-const exT=e=>`<b>${esc(S[e.k].name)}</b>: ${whenS(e.at)} в ${T[e.r].start}, ауд. ${esc(aud(e.room))}, осталось ${dur(e.at-Date.now())}`;
-function dayT(d){const mo=new Date(d);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const w=iso(mo),i=(d.getDay()+6)%7,h=i<6&&holiday(w,i),l=i>5||h?[]:merged(lessons(w)||[],i);return`<b>${cap(whenS(d))}</b>: `+(l.length?l.map(m=>`<br>${T[m.l.r].start} ${esc(S[m.l.k].short)}, ${KT[m.l.kind]||''}, ауд. ${esc(aud(m.l.room))}`).join(''):h?esc(h.name)+', пар нет':'пар нет')}
+const exT=e=>`<b>${esc(S[e.k].name)}</b>: ${whenS(e.at)} в ${tS(e).start}, ауд. ${esc(aud(e.room))}, осталось ${dur(e.at-Date.now())}`;
+function dayT(d){const mo=new Date(d);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const w=iso(mo),i=(d.getDay()+6)%7,h=i<6&&holiday(w,i),l=i>5||h?[]:merged(lessons(w)||[],i);return`<b>${cap(whenS(d))}</b>: `+(l.length?l.map(m=>`<br>${tS(m.l).start} ${esc(S[m.l.k].short)}, ${KT[m.l.kind]||''}, ауд. ${esc(aud(m.l.room))}`).join(''):h?esc(h.name)+', пар нет':'пар нет')}
 function local(q){
  const n=norm(q),s=subIn(q),has=r=>r.test(n);
  if(has(/^(привет|здравств|салем|сәлем|hi|hello)/))return hello()+' Спрашивай.';if(has(/спасибо|рахмет/))return'Мурр. Обращайся.';if(has(/кто ты|как тебя/))return'Я кот учёный. Хожу по цепи кругом и знаю расписание, экзамены и лекции группы.';
@@ -135,7 +135,7 @@ const AIX={
  async save_note(a,me){const n=str(a.title,'title').slice(0,90).replace(/[\\/:*?"<>|]/g,' ').trim()+'.md',i=await addF([new File([str(a.text,'text')],n,{type:'text/markdown'})],sK(a.subject)||'etc',1);if(!i||!i.length)throw new Error('Файл не сохранился');MB=null;me.b.push(['Открыть конспект',`data-a="fop" data-i="${i[0]}"`]);return'Сохранено в «Файлы».'},
  remember(a){const f=str(a.fact,'fact').slice(0,200),l=aiB();if(!l.includes(f))store('aib',l.concat(f).slice(-30));return'Запомнил.'}};
 async function aiErr(k){const E=store('err')||{},o=[];for(const x in E){const f=x.startsWith('f|')&&FILES.find(f=>f.path===x.slice(2)),w=x.startsWith('o|')&&ownL().find(y=>y.id===x.slice(2)),s=S[x]?x:f?f.k:w?w.k:'';if(k?s!==k:!S[x]&&!f&&!w)continue;
- try{const q=S[x]?await quizOf(x):f?await fileX(f.k,f.path):(await oQ(w.id)||[]).map((y,i)=>({...y,id:'o'+i}));q.filter(y=>E[x][y.id]).slice(0,12).forEach(y=>o.push(`${s&&S[s]?S[s].short:'Свой тест'}: ${plain(y.q).slice(0,200)} Верно: ${plain(y.key||y.v[0]).slice(0,120)}`))}catch(e){console.warn(e)}}return[...new Set(o)].slice(0,25).join('\n')||'Ошибок нет.'}
+ try{const q=S[x]?await quizOf(x):f?await fileX(f.k,f.path):(await oQ(w.id)||[]).map((y,i)=>({...y,id:y.id||'o'+i}));q.filter(y=>E[x][y.id]).slice(0,12).forEach(y=>o.push(`${s&&S[s]?S[s].short:'Свой тест'}: ${plain(y.q).slice(0,200)} Верно: ${plain(y.key||y.v[0]).slice(0,120)}`))}catch(e){console.warn(e)}}return[...new Set(o)].slice(0,25).join('\n')||'Ошибок нет.'}
 
 /* ===== показать экран: видимый текст страницы целиком или одна часть, на которую нажали ===== */
 const scrNo=()=>/^(gra|tran)$/.test(page)&&!aiGr(),scrOff='Оценки помощнику не показываются. Разрешить можно в настройках помощника';
@@ -245,7 +245,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='sayt'){t.style
 document.addEventListener('paste',async e=>{if(!KEY()||e.target.id!=='sayt')return;const f=[...e.clipboardData.files];if(!f.length)return;e.preventDefault();for(const x of f.slice(0,4))try{aiF.push(await aiFile(x))}catch(y){toast(y.message)}pan();$('#sayt').focus()});
 
 /* выделил кусок лекции: спросить, вслух, найти */
-document.addEventListener('mouseup',e=>{if(!e.target.closest||!e.target.closest('#art'))return;setTimeout(()=>{const s=getSelection(),t=String(s).trim();if(t.length<4||t.length>1500||!s.rangeCount)return;const r=s.getRangeAt(0).getBoundingClientRect(),p=$('#pop');p.style.width='auto';p.innerHTML=`<div class="ch sm">${KEY()?'<button class="btn" data-a="selq">Объяснить</button>':''}<button class="btn o" data-a="selv">Вслух</button><button class="btn o" data-a="selg">Google</button></div>`;selT=t;p.style.left=Math.max(8,Math.min(innerWidth-330,r.left))+'px';p.style.top=Math.max(8,r.top-74)+'px';p.classList.add('on')},10)});
+document.addEventListener('mouseup',e=>{if(!e.target.closest||!e.target.closest('#art')||xo('xsel'))return;setTimeout(()=>{const s=getSelection(),t=String(s).trim();if(t.length<4||t.length>1500||!s.rangeCount)return;const r=s.getRangeAt(0).getBoundingClientRect(),p=$('#pop');p.style.width='auto';p.innerHTML=`<div class="ch sm">${KEY()?'<button class="btn" data-a="selq">Объяснить</button>':''}<button class="btn o" data-a="selv">Вслух</button><button class="btn o" data-a="selg">Google</button></div>`;selT=t;p.style.left=Math.max(8,Math.min(innerWidth-330,r.left))+'px';p.style.top=Math.max(8,r.top-74)+'px';p.classList.add('on')},10)});
 let selT='';Object.assign(AC,{selq(){$('#pop').classList.remove('on');say('Объясни: '+selT)},selv(){$('#pop').classList.remove('on');speak(selT,1)},selg(){$('#pop').classList.remove('on');window.open('https://www.google.com/search?q='+encodeURIComponent(selT),'_blank','noopener')}});
 
 /* ===== настройки помощника ===== */

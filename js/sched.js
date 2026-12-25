@@ -8,13 +8,13 @@ const range=w=>{const a=dt(w),b=dt(w,5);return`${a.getDate()}${a.getMonth()!==b.
 const sN=(k,n=26)=>S[k].name.length>n?S[k].short:S[k].name;
 /* сейчас идёт или ближайшая пара */
 function nowL(){const w=thisWeek(),ls=lessons(w)||[],t=Date.now();for(let d=0;d<6;d++){if(holiday(w,d))continue;for(const m of merged(ls,d))if(at(w,m.l)<=t&&at(w,{...m.l,r:m.to},1)>t)return{...m,end:at(w,{...m.l,r:m.to},1)}}return null}
-const nowH=()=>{const n=nowL();if(n)return`<b>Сейчас: ${esc(sN(n.l.k))}</b>, ауд. ${esc(aud(n.l.room))}. До конца ${dur(n.end-Date.now())}`;const x=nextL();return x?`Дальше: <b>${esc(sN(x[1].k))}</b>, ${KT[x[1].kind]||''}, ${whenS(x[0])} в ${T[x[1].r].start}, ауд. ${esc(aud(x[1].room))}`:''};
+const nowH=()=>{const n=nowL();if(n)return`<b>Сейчас: ${esc(sN(n.l.k))}</b>, ауд. ${esc(aud(n.l.room))}. До конца ${dur(n.end-Date.now())}`;const x=nextL();return x?`Дальше: <b>${esc(sN(x[1].k))}</b>, ${KT[x[1].kind]||''}, ${whenS(x[0])} в ${tS(x[1]).start}, ауд. ${esc(aud(x[1].room))}`:''};
 
 const emp=(t,s='')=>`<div class="emp2 in"><b>${t}</b>${s?`<p>${s}</p>`:''}</div>`;
 const KC={'Л':'lec','ЛЗ':'lab','СПЗ':'sem','ЭКЗ':'exm','Конс':'con'},KL={'Л':'Лекция','ЛЗ':'Лабораторная','СПЗ':'Семинар','ЭКЗ':'Экзамен','Конс':'Консультация'};
 const wkSel=x=>{const i=WK.indexOf(week);return`<button class="rb1" data-a="wk" data-w="${WK[i-1]||''}"${i?'':' disabled'} aria-label="Неделя назад" title="Неделя назад"><i class="bx bx-chevron-left"></i></button><select id="wsel" aria-label="Неделя">${WK.map(x=>`<option value="${x}"${x===week?' selected':''}>${dm(dt(x),'-')}</option>`).join('')}</select><button class="rb1" data-a="wk" data-w="${WK[i+1]||''}"${WK[i+1]?'':' disabled'} aria-label="Неделя вперёд" title="Неделя вперёд"><i class="bx bx-chevron-right"></i></button>${!x&&week!==thisWeek()?`<button class="btn o" data-a="wk" data-w="${thisWeek()}">Сегодня</button>`:''}`};
 /* экзамены впереди: нажал, и открылась их неделя */
-const exL=()=>EXA.filter(x=>x.kind==='ЭКЗ'&&x.at>Date.now()&&!S[x.k].done),exB=()=>{const l=exL();return l.length?`<div class="exb"><span>Экзамены:</span>${l.map(x=>`<button data-a="wk" data-w="${x.w}"${x.w===week?' aria-current="true"':''}><b>${esc(S[x.k].short)}</b> ${x.at.getDate()} ${MON[x.at.getMonth()]}, ${T[x.r].start}</button>`).join('')}</div>`:''};
+const exL=()=>EXA.filter(x=>x.kind==='ЭКЗ'&&x.at>Date.now()&&!S[x.k].done),exB=()=>{const l=exL();return l.length?`<div class="exb"><span>Экзамены:</span>${l.map(x=>`<button data-a="wk" data-w="${x.w}"${x.w===week?' aria-current="true"':''}><b>${esc(S[x.k].short)}</b> ${x.at.getDate()} ${MON[x.at.getMonth()]}, ${tS(x).start}</button>`).join('')}</div>`:''};
 
 /* ===== таблица: сама подстраивается под ширину окна, без полос прокрутки в клетках ===== */
 function ttV(cp){
@@ -37,4 +37,4 @@ Object.assign(AC,{
  /* карточка пары */
  les(e,ev,b){const l=lessons(week)[e.i],to=+e.to||l.r,url=(lessons(week).find(x=>x.d===l.d&&x.r>=l.r&&x.r<=to&&x.url)||l).url;if(phM())return AC.lesg({w:week,d:l.d,r:l.r,k:l.k});popAt(b,lesH(l,to,url))}
 });
-const lesH=(l,to,url,w=week)=>`<h2>${esc(S[l.k].name)}</h2><p>${cap(KT[l.kind]||l.kind)}, ${D[l.d].toLowerCase()}, ${T[l.r].start}–${T[to].end}</p><div class="rm">ауд. ${esc(aud(l.room))}</div><p>${esc(l.teacher)}</p>${lnV(w,l)}<div class="ch">${url?`<a class="btn i" href="${esc(url)}" target="_blank" rel="noopener">Войти на пару</a>`:''}${S[l.k].done?'':`<button class="btn" data-go="sub/${l.k}">Открыть предмет</button>`}${l.kind==='ЭКЗ'&&mainT().some(m=>m.e.k===l.k)&&l.at>Date.now()?`<button class="btn o" data-go="tst/ready/${l.k}">Тесты</button>`:''}</div>`;
+const lesH=(l,to,url,w=week)=>`<h2>${esc(S[l.k].name)}</h2><p>${cap(KT[l.kind]||l.kind)}, ${D[l.d].toLowerCase()}, ${tS(l).start}–${tS({...l,r:to}).end}</p><div class="rm">ауд. ${esc(aud(l.room))}</div><p>${esc(l.teacher)}</p>${lnV(w,l)}<div class="ch">${url?`<a class="btn i" href="${esc(url)}" target="_blank" rel="noopener">Войти на пару</a>`:''}${S[l.k].done?'':`<button class="btn" data-go="sub/${l.k}">Открыть предмет</button>`}${l.kind==='ЭКЗ'&&mainT().some(m=>m.e.k===l.k)&&l.at>Date.now()?`<button class="btn o" data-go="tst/ready/${l.k}">Тесты</button>`:''}</div>`;

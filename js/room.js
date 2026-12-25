@@ -16,7 +16,7 @@ const schTex=(g,w,h)=>{
  g.strokeStyle='#d5dbe4';g.lineWidth=4;g.beginPath();for(let i=0;i<=6;i++){g.moveTo(X0+i*cw,0);g.lineTo(X0+i*cw,Y0+rh*rs.length)}for(let i=0;i<=rs.length;i++){g.moveTo(0,Y0+i*rh);g.lineTo(w,Y0+i*rh)}g.stroke();
  g.textAlign='left';if(!rs.length){g.fillStyle='#4a5464';g.font='400 80px '+CF;g.textAlign='center';g.fillText(lessons(wk)?'Пар нет':'Расписание ещё не выложили',w/2,h/2);g.textAlign='left'}
  /* место осталось: экзамены следующих недель */
- let y=Y0+rh*rs.length+84;EXA.filter(e=>e.kind==='ЭКЗ'&&e.w>wk&&e.at>now).forEach(e=>{if(y>h-20)return;g.fillStyle='#c86a00';g.font='700 62px '+CF;const t=e.at.getDate()+' '+MON[e.at.getMonth()];g.fillText(t,34,y);const q=g.measureText(t).width;g.fillStyle='#161b24';g.font='400 62px '+CF;g.fillText('экзамен '+S[e.k].short+', '+T[e.r].start+', ауд. '+aud(e.room),64+q,y,w-q-90);y+=84})};
+ let y=Y0+rh*rs.length+84;EXA.filter(e=>e.kind==='ЭКЗ'&&e.w>wk&&e.at>now).forEach(e=>{if(y>h-20)return;g.fillStyle='#c86a00';g.font='700 62px '+CF;const t=e.at.getDate()+' '+MON[e.at.getMonth()];g.fillText(t,34,y);const q=g.measureText(t).width;g.fillStyle='#161b24';g.font='400 62px '+CF;g.fillText('экзамен '+S[e.k].short+', '+tS(e).start+', ауд. '+aud(e.room),64+q,y,w-q-90);y+=84})};
 /* доска оценок: все баллы, как в журнале */
 const graTex=(g,w,h)=>{
  const G=gr(),N=520,cw=(w-N-14)/6,Y0=130,l=SUBS.slice(0,8),rh=(h-Y0-10)/l.length,c=v=>v>=90?'#15803d':v>=70?'#1d5fa8':v>=50?'#8a6400':'#c81e1e';
@@ -43,7 +43,7 @@ const scrTex=(g,w,h)=>{
  g.restore()};
 /* вторая строка на табличке предмета */
 const tagInfo=k=>{
- if(k==='sch'){if(bWk){const a=dt(bWk),b=dt(bWk,5);return a.getDate()+(a.getMonth()===b.getMonth()?'':' '+MON[a.getMonth()])+' – '+b.getDate()+' '+MON[b.getMonth()]}const n=nowL();if(n)return'сейчас '+S[n.l.k].short;const x=nextL();return x?whenS(x[0])+' '+T[x[1].r].start+', '+S[x[1].k].short:''}
+ if(k==='sch'){if(bWk){const a=dt(bWk),b=dt(bWk,5);return a.getDate()+(a.getMonth()===b.getMonth()?'':' '+MON[a.getMonth()])+' – '+b.getDate()+' '+MON[b.getMonth()]}const n=nowL();if(n)return'сейчас '+S[n.l.k].short;const x=nextL();return x?whenS(x[0])+' '+tS(x[1]).start+', '+S[x[1].k].short:''}
  if(k==='gra'){const a=gpa();return a?'средний '+f2(a.avg):''}if(k==='sub'){const u=upcoming();return u?S[u.k].short+' '+whenS(u.at):''}
  if(k==='tst'){const z=Object.values(savedZ())[0];return z?'отвечено '+z.n+' из '+z.N:''}if(k==='hw'){const n=hwN();return n?'не сдано: '+n:''}if(k==='fil'){const n=fls().f.length;return n?plural(n,'файл','файла','файлов'):''}return''};
 let lkT=0,lkA=0;/* кнопка у края экрана: подержал курсор, и камера повернулась */

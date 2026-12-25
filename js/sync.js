@@ -4,7 +4,7 @@
    2) Через свой ЗАКРЫТЫЙ репозиторий GitHub, сам, в обе стороны: Админ → «Мой телефон».
       progress.json это всё из localStorage, t/<номер>.json свои тесты, f/<номер> файлы из тумбочки.
    Токен и ключ ИИ никуда не уходят. store('gs') {repo,tok,br}: подключение. db('sybase') {sha,ls}: что было при прошлой сверке */
-const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull'],SYAT={gor:0,gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0};
+const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons|ownr|xsd|xc)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull','xlk'],SYAT={gor:0,gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0,msch:0,msub:0,nts:1};
 const FMX=25*1048576;
 let syN=0,syB=0,syD=0,syTm,syP='',syFl=0;
 /* зовёт store() при каждой записи */
@@ -22,7 +22,7 @@ function mrg(b,l,r,nl,d,n){
  /* списки чисел с повторами (баллы) по одному не складываем: иначе 90, 90, 80 станет 90, 80. Склеиваем только прочитанные темы */
  if(Array.isArray(l)&&Array.isArray(r)&&n!=='read'&&[l,r].some(a=>typeof a[0]==='number'||new Set(a.map(sId)).size<a.length))return nl?l:r;
  if(Array.isArray(l)&&Array.isArray(r)){const M=a=>new Map((Array.isArray(a)?a:[]).map(x=>[sId(x),x])),A=M(l),C=M(r),B=M(b),o=[];for(const k of new Set([...(nl?A:C).keys(),...(nl?C:A).keys()])){const v=mrg(B.get(k),A.get(k),C.get(k),nl,undefined,n);if(v!==undefined)o.push(v)}return o}
- if(typeof l==='number'&&typeof r==='number'){if(n==='best')return Math.max(l,r);if(n==='dy')return b===undefined?Math.max(l,r):l+r-b}
+ if(typeof l==='number'&&typeof r==='number'){if(n==='best')return Math.max(l,r);if(n==='dy'||n==='xp')return b===undefined?Math.max(l,r):l+r-b}
  return nl?l:r}
 function mrgA(B,L,R,tl,tr){const o={},t={};for(const k of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(B)])){const a=tl[k]||0,c=tr[k]||0,v=mrg(B[k],L[k],R[k],a>=c,SYAT[k],k);t[k]=Math.max(a,c);if(v!==undefined)o[k]=v}return{ls:o,t}}
 /* записать сюда то, что получилось, и показать */
@@ -30,7 +30,7 @@ async function syPut(M,L,t){
  const ch=[...new Set([...Object.keys(M),...Object.keys(L)])].filter(k=>!sEq(M[k],L[k]));if(!ch.length)return 0;const F0=fls().f.map(f=>f.i),O0=ownL().map(x=>x.id);syQ=1;
  try{for(const k of ch){let v=M[k]===undefined?null:M[k];if(k==='set'){const s=store('set')||{};v={...(v||{})};SYD.forEach(x=>{if(x in s)v[x]=s[x]})}if(!store(k,v)){toast('Память браузера заполнена');break}}store('syt',t)}finally{syQ=0}
  const f=new Set(fls().f.map(f=>f.i)),o=new Set(ownL().map(x=>x.id));for(const i of F0)if(!f.has(i))await db('file:'+i,null).catch(()=>{});for(const i of O0)if(!o.has(i))await db('own:'+i,null).catch(()=>{});
- const s=store('set')||{};for(const k in SET0)SET[k]=k in s?s[k]:SET0[k];if(ch.includes('set')){thmS();lookS()}IX=null;if(ch.some(k=>/^tt[wx]$/.test(k)))await load().catch(()=>{});rail();
+ const s=store('set')||{};for(const k in SET0)SET[k]=k in s?s[k]:SET0[k];if(ch.includes('set')){thmS();lookS()}IX=null;if(ch.some(k=>/^tt[wx]$/.test(k)))await load().catch(()=>{});else if(ch.some(k=>/^(msch|msub|set)$/.test(k))&&typeof xSync==='function'){xSync();xLook()}rail();
  /* тест открыт тут, а продолжили его на другом устройстве: показываем новые ответы */
  let zr=ch.includes('zs')&&live()&&(M.zs||{})[Z.key];if(zr&&sEq(zr.ids,Z.ids)&&sEq(zr.o,Z.o))zr={...zr,a:zr.a.map((v,i)=>v==null?Z.a[i]:v)};if(zr&&!sEq(zr.a,Z.a)&&await openZ(JSON.parse(JSON.stringify(zr))).catch(()=>0)){draw(1);toast('Подхватил ответы с другого устройства')}
  if(page&&!live()&&!GD&&!$('#dlg').open&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))draw(1);return ch.length}
@@ -63,7 +63,7 @@ const syKey=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
 /* свои тесты и файлы: чего нет там, отправить; тесты, которых нет тут, забрать. Файлы сюда едут, когда их открывают */
 async function syFs(T){
  const own=ownL(),F=fls().f,up=[],keep=new Set();let k=0;
- for(const x of own){const p='t/'+x.id+'.json';keep.add(p);const q=await db('own:'+x.id).catch(()=>null);if(!T[p]){if(q)up.push([p,()=>new Blob([JSON.stringify(q)])])}else if(!q){await db('own:'+x.id,await(await syApi('GET','/git/blobs/'+T[p],0,1)).json());k=1}}
+ for(const x of own){const p=syT(x);keep.add(p);const q=await db('own:'+x.id).catch(()=>null);if(q&&syO(x)){if(T[p]){await db('own:'+x.id,await(await syApi('GET','/git/blobs/'+T[p],0,1)).json());syR(x);k=1}}else if(!T[p]){if(q)up.push([p,()=>new Blob([JSON.stringify(q)])])}else if(!q){await db('own:'+x.id,await(await syApi('GET','/git/blobs/'+T[p],0,1)).json());syR(x);k=1}}
  for(const f of F){const p='f/'+f.i;keep.add(p);if(!T[p]&&f.s<=FMX&&f.s>0)up.push([p,()=>db('file:'+f.i)])}
  const del=Object.keys(T).filter(p=>/^[tf]\//.test(p)&&!keep.has(p));let tr=del.map(path=>({path,mode:'100644',type:'blob',sha:null})),z=0,n=0;
  const push=async()=>{if(!tr.length)return;for(let i=0;;i++){const br=syC().br||'main',h=(await syApi('GET','/git/ref/heads/'+br)).object.sha,c=await syApi('GET','/git/commits/'+h),t=await syApi('POST','/git/trees',{base_tree:c.tree.sha,tree:tr}),m=await syApi('POST','/git/commits',{message:'files',tree:t.sha,parents:[h]});try{await syApi('PATCH','/git/refs/heads/'+br,{sha:m.sha});break}catch(e){if(e.s===422&&i<3)continue;throw e}}tr=[];z=0};
@@ -71,7 +71,9 @@ async function syFs(T){
  await push();if(k&&page&&!live())draw(1)}
 /* файл из тумбочки: лежит тут или приедет из репозитория */
 async function fBlob(i){let b=await db('file:'+i);if(b||!syC())return b;const f=fls().f.find(f=>f.i===i);toast('Скачиваю файл');b=await(await syApi('GET','/contents/f/'+i,0,1)).blob();if(f&&b.size!==f.s)throw new Error('файл пришёл не целиком');await db('file:'+i,b).catch(()=>{});return b}
-async function oQ(i){const q=await db('own:'+i);if(q||!syC())return q;const j=await(await syApi('GET',`/contents/t/${i}.json`,0,1)).json();await db('own:'+i,j).catch(()=>{});return j}
+async function oQ(i){const q=await db('own:'+i),x=ownL().find(o=>o.id===i)||{id:i};if(!syC()||q&&!syO(x))return q;try{const j=await(await syApi('GET','/contents/'+syT(x),0,1)).json();await db('own:'+i,j).catch(()=>{});syR(x);return j}catch(e){if(q)return q;throw e}}
+/* тест правили в редакторе: у него своя версия o.r, store('ownr') помнит, какая лежит здесь */
+const syT=x=>'t/'+x.id+(x.r&&x.r!==x.id?'-'+x.r:'')+'.json',syO=x=>!!x.r&&(store('ownr')||{})[x.id]!==x.r,syR=x=>{if(!x.r)return;const r=store('ownr')||{};r[x.id]=x.r;store('ownr',r)};
 addEventListener('load',()=>setTimeout(syRun,1500));document.addEventListener('visibilitychange',()=>{const s=store('sys');if(document.visibilityState==='hidden'?syD:!s||Date.now()-s.at>2e4)syRun()});setInterval(()=>{const s=store('sys');if(document.visibilityState==='visible'&&(!s||Date.now()-s.at>12e4))syRun()},60000);
 
 /* ===== подключение ===== */
@@ -106,7 +108,7 @@ Object.assign(AC,{
  impd(){pickFile('',async f=>{try{IMF=await impR(f[0])}catch(e){return toast('Это не файл с данными сайта')}dlg(`<h2>Данные от ${dm(dt(IMF.o.date)).slice(0,5)}</h2><p>${Object.keys(IMF.o.own||{}).length?'Свои тесты: '+Object.keys(IMF.o.own).length+'. ':''}${IMF.b.length?'Файлы: '+IMF.b.length+'. ':''}Что сделать с тем, что уже есть на этом устройстве?</p><div class="ch cn"><button class="btn g" data-a="impm" data-v="1">Объединить</button><button class="btn o" data-a="impm" data-v="">Заменить</button></div><p class="mu">Объединить: останется и то, и то. Если отличается одно и то же, возьмётся новее.</p>`,'480px')})},
  async impm(e){const{o,b}=IMF,R={},L=syLs();for(const k in o.ls){const n=k.replace(/^sova-/,'');if(!k.startsWith('sova-')||SYX.test(n))continue;try{R[n]=JSON.parse(o.ls[k])}catch(x){}}toast('Раскладываю');
   for(const i in o.own||{})if(/^[\w-]+$/.test(i))await db('own:'+i,o.own[i]);let bad=0;for(const[i,x,s]of b)if(/^[\w-]+$/.test(i))try{await db('file:'+i,new Blob([await x.arrayBuffer()]))}catch(q){bad++}
-  if(!e.v&&L.fls&&!b.length)R.fls=L.fls;const M=e.v?mrgA({},L,R,store('syt')||{},o.t||{}):{ls:R,t:o.t||{}};await syPut(M.ls,L,M.t);if(syC()){syD=1;syRun()}IMF=null;$('#dlg').close();toast(bad?'Готово, но на часть файлов не хватило места':'Готово, данные на месте');draw(1)}
+  if(!e.v&&L.fls&&!b.length)R.fls=L.fls;const M=e.v?mrgA({},L,R,store('syt')||{},o.t||{}):{ls:R,t:o.t||{}};await syPut(M.ls,L,M.t);ownL().forEach(x=>{if((o.own||{})[x.id])syR(x)});if(syC()){syD=1;syRun()}IMF=null;$('#dlg').close();toast(bad?'Готово, но на часть файлов не хватило места':'Готово, данные на месте');draw(1)}
 });
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='syf'&&f.id!=='syp')return;e.preventDefault();e.stopImmediatePropagation();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('button');let g;
  if(f.id==='syf'){g={repo:v.repo.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),tok:v.tok.trim()};if(!/^[\w.-]+\/[\w.-]+$/.test(g.repo))return toast('Впиши репозиторий как имя/kot-data');if(!g.tok)return toast('Вставь токен')}

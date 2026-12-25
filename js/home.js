@@ -6,10 +6,10 @@ const tmn=t=>{const[h,m]=t.split(':');return h*60+ +m},monO=i=>{const d=dt(i);re
 function dayL(){const n=Date.now(),i=WK.indexOf(thisWeek());for(const w of WK.slice(i,i+5)){const ls=lessons(w)||[];for(let d=0;d<6;d++){const m=merged(ls.filter(l=>l.at||!holiday(w,d)),d);if(m.length&&Math.max(...m.map(x=>+at(w,{...x.l,r:x.to},1)))>n)return{w,d,m}}}return null}
 function todV(){
  const x=dayL();if(!x)return'<section class="card tod"><div class="tdn"><small>Расписание</small><b>Ближайших пар нет</b></div></section>';
- const n=inDays(dt(x.w,x.d)),S0=m=>tmn(T[m.l.r].start),E0=m=>tmn(T[m.to].end),a=Math.min(...x.m.map(S0)),b=Math.max(...x.m.map(E0)),q=new Date(),t=q.getHours()*60+q.getMinutes();
- const cur=n===0&&x.m.find(m=>S0(m)<=t&&t<E0(m)),nx=cur||x.m.find(m=>n>0||S0(m)>t)||x.m[0],l=nx.l,w=cur?`Идёт сейчас, до конца ${dur((E0(nx)-t)*6e4)}`:n===0?`Сегодня в ${T[l.r].start}, через ${dur((S0(nx)-t)*6e4)}`:`${cap(whenS(dt(x.w,x.d)))} в ${T[l.r].start}`;
+ const n=inDays(dt(x.w,x.d)),S0=m=>tmn(tS(m.l).start),E0=m=>tmn(tS({...m.l,r:m.to}).end),a=Math.min(...x.m.map(S0)),b=Math.max(...x.m.map(E0)),q=new Date(),t=q.getHours()*60+q.getMinutes();
+ const cur=n===0&&x.m.find(m=>S0(m)<=t&&t<E0(m)),nx=cur||x.m.find(m=>n>0||S0(m)>t)||x.m[0],l=nx.l,w=cur?`Идёт сейчас, до конца ${dur((E0(nx)-t)*6e4)}`:n===0?`Сегодня в ${tS(l).start}, через ${dur((S0(nx)-t)*6e4)}`:`${cap(whenS(dt(x.w,x.d)))} в ${tS(l).start}`;
  return`<section class="card tod k-${KC[l.kind]||'lec'}"><button class="tdn" data-a="tdl" data-i="${x.m.indexOf(nx)}"><small${cur?' class="lv"':''}>${w}</small><b>${esc(S[l.k].name)}</b><span>${KL[l.kind]||esc(l.kind)}${l.teacher?', '+esc(l.teacher):''}</span></button><div class="tdr"><small>Аудитория</small><b>${esc(aud(l.room))||'—'}</b></div>${nx.url?`<a class="btn i" href="${esc(nx.url)}" target="_blank" rel="noopener">Войти на пару</a>`:''}
- ${x.m.length>1?`<div class="tdt" aria-label="${n===0?'Сегодня':cap(whenS(dt(x.w,x.d)))}">${x.m.map((m,i)=>`<button class="k-${KC[m.l.kind]||'lec'}${n===0&&E0(m)<=t?' gone':''}${m===nx?' on':''}" style="left:min(${(S0(m)-a)/(b-a)*100}%,100% - 58px);width:${(E0(m)-S0(m))/(b-a)*100}%" data-a="tdl" data-i="${i}"><b>${T[m.l.r].start}</b><span> ${esc(S[m.l.k].short)}</span></button>`).join('')}${n===0&&t>a&&t<b?`<i style="left:${(t-a)/(b-a)*100}%"></i>`:''}</div>`:''}</section>`}
+ ${x.m.length>1?`<div class="tdt" aria-label="${n===0?'Сегодня':cap(whenS(dt(x.w,x.d)))}">${x.m.map((m,i)=>`<button class="k-${KC[m.l.kind]||'lec'}${n===0&&E0(m)<=t?' gone':''}${m===nx?' on':''}" style="left:min(${(S0(m)-a)/(b-a)*100}%,100% - 58px);width:${(E0(m)-S0(m))/(b-a)*100}%" data-a="tdl" data-i="${i}"><b>${tS(m.l).start}</b><span> ${esc(S[m.l.k].short)}</span></button>`).join('')}${n===0&&t>a&&t<b?`<i style="left:${(t-a)/(b-a)*100}%"></i>`:''}</div>`:''}</section>`}
 /* ===== быстрые ссылки: три места, как в Platonus ===== */
 const qls=()=>{const a=store('ql')||[['Предметы','sub'],['Тестирование','tst'],null];return[0,1,2].map(i=>a[i]||null)};
 const qlV=()=>`<div class="qls">${qls().map((q,i,l)=>q?`<span class="ql">${/^https?:/i.test(q[1])?`<a href="${esc(q[1])}" target="_blank" rel="noopener">${esc(q[0])}</a>`:`<button data-go="${esc(q[1])}">${esc(q[0])}</button>`}<button class="qlx" data-a="qlx" data-i="${i}" aria-label="Убрать ссылку ${esc(q[0])}" title="Убрать">×</button></span>`:l.findIndex(x=>!x)===i?`<button class="ql ad" data-a="qla" data-i="${i}">Добавить быструю ссылку</button>`:'').join('')}</div>`;
@@ -19,7 +19,7 @@ const CT=[['me','Персональные','#7a4fd0'],['rk','Рубежный к
 let cV='month',cD='';
 function evD(i){
  const o=[];
- EXA.forEach(x=>{if(iso(x.at)===i)o.push({c:'ex',h:T[x.r].start,t:(x.kind==='ЭКЗ'?'Экзамен: ':'Консультация: ')+S[x.k].short,s:x.room?'ауд. '+aud(x.room):''})});
+ EXA.forEach(x=>{if(iso(x.at)===i)o.push({c:'ex',h:tS(x).start,t:(x.kind==='ЭКЗ'?'Экзамен: ':'Консультация: ')+S[x.k].short,s:x.room?'ауд. '+aud(x.room):''})});
  (SCH.events||[]).forEach(e=>{if(e.from<=i&&e.to>=i)o.push({c:/рубеж|^рк/i.test(e.name)?'rk':'ac',t:e.name,f:e.from<i})});
  SCH.calendar.forEach(c=>{if(c.kind!=='study'&&c.from<=i&&c.to>=i)o.push({c:'ac',t:c.name,f:c.from<i})});
  (SCH.holidays||[]).forEach(h=>{if(h.date===i)o.push({c:'ac',t:h.name})});
@@ -29,7 +29,7 @@ function evD(i){
 const CC=c=>CT.find(x=>x[0]===c)[2];
 /* один день строкой: пары и события */
 function dayR(i){const w=monO(i),d=Math.round((dt(i)-dt(w))/864e5),ls=d<6&&WK.includes(w)?merged((lessons(w)||[]).filter(l=>!l.at&&!holiday(w,d)),d):[],ev=evD(i),q=dt(i);
- return`<div class="cr${i===iso(new Date())?' td':''}"><div class="crd"><b>${q.getDate()}</b><span>${WDN[q.getDay()]}</span></div><div class="crl">${ev.map(e=>`<p style="--c:${CC(e.c)}">${e.h?`<b>${e.h}</b>`:''}<span>${esc(e.t)}${e.s?`<small>${esc(e.s)}</small>`:''}</span>${e.i?`<button data-a="evx" data-i="${e.i}" aria-label="Удалить событие" title="Удалить">×</button>`:''}</p>`).join('')}${ls.map(m=>`<p class="ls"><b>${T[m.l.r].start}</b><span>${esc(S[m.l.k].name)}<small>${KT[m.l.kind]||esc(m.l.kind)}, ауд. ${esc(aud(m.l.room))}</small></span></p>`).join('')}${ev.length||ls.length?'':'<p class="no">Ничего нет</p>'}</div></div>`}
+ return`<div class="cr${i===iso(new Date())?' td':''}"><div class="crd"><b>${q.getDate()}</b><span>${WDN[q.getDay()]}</span></div><div class="crl">${ev.map(e=>`<p style="--c:${CC(e.c)}">${e.h?`<b>${e.h}</b>`:''}<span>${esc(e.t)}${e.s?`<small>${esc(e.s)}</small>`:''}</span>${e.i?`<button data-a="evx" data-i="${e.i}" aria-label="Удалить событие" title="Удалить">×</button>`:''}</p>`).join('')}${ls.map(m=>`<p class="ls"><b>${tS(m.l).start}</b><span>${esc(S[m.l.k].name)}<small>${KT[m.l.kind]||esc(m.l.kind)}, ауд. ${esc(aud(m.l.room))}</small></span></p>`).join('')}${ev.length||ls.length?'':'<p class="no">Ничего нет</p>'}</div></div>`}
 function calV(){
  const td=iso(new Date()),ph=phM();cD=cD||td;const q=dt(cD),y=q.getFullYear(),m=q.getMonth(),mo=monO(cD),ttl=cV==='month'?cap(q.toLocaleDateString('ru',{month:'long'}))+' '+y:cV==='week'?range(mo):`${q.getDate()} ${MON[m]}, ${WDN[q.getDay()]}`;let b='';
  if(cV==='month'){const s=monO(iso(new Date(y,m,1,12))),n=Math.ceil((dt(iso(new Date(y,m+1,0,12)))-dt(s)+864e5)/6048e5-.02);

@@ -1,6 +1,6 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les','kons'],live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les','kons'].concat(typeof XPL==='undefined'?[]:XPL),live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
 const LVT=window.TB?'Идёт тест. Выйти можно через меню, ответы сохранятся':'Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся';
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
@@ -13,17 +13,17 @@ async function draw(keep){
  el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet,.tgm');if(s)s.scrollTop=st}
  if(q){const f=el.querySelector(q);if(f){f.focus({preventScroll:true});if(v){f.value=v[0];try{f.setSelectionRange(v[1],v[1])}catch(e){}}}}
  if(LG!=='ru')trDom(el);
- owS();if(SET.fpom)pmTk();
+ owS();if(typeof xS==='function')xS();if(SET.fpom)pmTk();
  if(isRead()&&arg[1]==='lec'){const p=store('pos')||{};p[arg[0]]=+arg[2];store('pos',p)}}
 /* глубина страницы: глубже въезжает справа, назад слева */
-const dep=(p,a)=>!p||p==='home'?0:p==='run'?9:p==='les'||p==='own'?2:1+a.length;
+const dep=(p,a)=>!p||p==='home'?0:p==='run'?9:p==='les'||p==='own'?2:typeof XPG!=='undefined'&&XPG[p]&&p!=='ext'?2+a.length:1+a.length;
 const SCRL={};/* где остановился на странице: при возврате откроется там же */
 async function show(to,bk){
  const d0=dep(page,arg),p0=page;if(p0)SCRL[path]=$('#page').scrollTop;closeAll();rdX();if($('#dlg').open)$('#dlg').close();
  let[p,...a]=to.split('/').map(decodeURIComponent);if(p&&!PG[p]){p='';a=[]}if(window.TB&&!p)p=STP();if(p==='run'&&!Z){p='tst';a=[]}
  const was=page;path=[p,...a].join('/');page=p;arg=a;if(p==='sch'&&!week)week=thisWeek();if(p==='sch'&&was!=='sch'&&was!=='les')dayI=null;
  if(p){if(!was){const w=$('#win'),o=R3&&R3.where(p);if(o){w.classList.add('nt');w.style.transformOrigin='';const r=w.getBoundingClientRect();w.style.transformOrigin=`${o[0]-w.offsetLeft}px ${o[1]-w.offsetTop}px`;void r;w.classList.remove('nt')}if(SET.open==='full'||wantF)setFull(true)}wantF=0;chrome();bar();if(R3){R3.open(p);R3.mode(full?0:2)}$('#bub').classList.remove('on');if(phM()&&p0&&!calm){const d=dep(p,a),g=$('#page');g.classList.remove('psh','bck');if(d!==d0&&d&&d0){void g.offsetWidth;g.classList.add(d>d0?'psh':'bck')}}const pt=path;await draw();if((bk||dep(p,a)<d0)&&pt===path&&SCRL[pt])$('#page').scrollTop=SCRL[pt];return}
- chrome();owS();if(full)setFull(false,byBtn);byBtn=false;if(R3){R3.close();R3.mode(1)}}
+ chrome();owS();if(typeof xS==='function')xS();if(full)setFull(false,byBtn);byBtn=false;if(R3){R3.close();R3.mode(1)}}
 function go(to){if(window.TB&&!to)to=STP();if(to===path){closeAll();if($('#dlg').open)$('#dlg').close();if(page)draw(1);return}try{history.pushState(null,'',to?'#'+to:location.pathname+location.search)}catch(e){}return show(to)}
 addEventListener('popstate',()=>show(location.hash.slice(1),1));
 
@@ -64,9 +64,9 @@ document.addEventListener('keydown',e=>{
  if(live()){if(Z.all)return;if(d){e.preventDefault();AC.q({i:Z.i+d})}else if(e.key==='Enter'&&!/^(BUTTON|A)$/.test(tg.tagName)){e.preventDefault();Z.i<Z.ids.length-1?AC.q({i:Z.i+1}):AC.fin()}else{const r=$$('.qa input')[e.key-1];if(r&&!r.disabled)r.click()}return}
  if(d&&page==='sch'){e.preventDefault();if(schM()==='shk'&&shkV==='day'){const n=dayI+d;if(n>=0&&n<6)return AC.dayi({v:n});const w=WK[WK.indexOf(week)+d];if(w){AC.wk({w});dayI=d>0?0:5;draw(1)}}else AC.wk({w:WK[WK.indexOf(week)+d]});return}});
 /* файлы можно бросить куда угодно: в «Тестах» это вопросы, в остальных местах они ложатся в тумбочку */
-['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.tgc')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;
+['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.tgc')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;if(page==='ed'&&xo('xed'))return QE&&/^image\//.test(l[0].type)?qePi(l[0]):edIm(l[0],!!(arg[0]&&ED));
  if($('#hwf')&&$('#dlg').open){hwP.push(...l);return hwPl()}if(page==='hw'){hwP=l;return hwDlg(arg[0])}
- if(page==='tst'||page==='own'){if(!/\.(txt|docx?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
+ if(page==='tst'||page==='own'){if(!/\.(txt|docx?|mhtml?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
 setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},60000);
 addEventListener('beforeunload',saveZ);
 

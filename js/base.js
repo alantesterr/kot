@@ -16,7 +16,9 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:0,fstar:0,fcard:0,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6',gmod:'gemini-3.8-flash',ggr:0,ailen:0,aimnm:1,aichk:0,aiscr:1,aimem:1,ailim:5};
+const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:0,fstar:0,fcard:0,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6',gmod:'gemini-3.8-flash',ggr:0,ailen:0,aimnm:1,aichk:0,aiscr:1,aimem:1,ailim:5,
+ /* Сверхрасширение (js/ext.js). Всё включается только вместе с xon */
+ xon:0,xed:1,xrep:1,xmap:1,xfeed:1,xgame:1,xduel:1,xnum:1,xpl:0,xsch:1,xpic:1,xsub:1,xnote:1,xvid:1,xlook:1,xsnd:1,xsfx:0,xsel:0,xpet:1,xlk:null};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='orig'}
 const setv=(k,v)=>{SET[k]=v;const o={};for(const x in SET)if(SET[x]!==SET0[x])o[x]=SET[x];store('set',o)};
 /* клавиши: по месту на клавиатуре, поэтому русская раскладка не мешает */
@@ -34,15 +36,17 @@ const J=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r
 const KN={'Лекция':'Л','Лабораторная':'ЛЗ','Практика, семинар':'СПЗ'},KT={'Л':'лекция','ЛЗ':'лабораторная','СПЗ':'практика','Конс':'консультация','ЭКЗ':'экзамен'};
 async function load(){const[g,s]=await Promise.all([J('data/group.json'),J('data/schedule.json')]);setData(g,s)}
 function setData(g,sc){
- GI=g;SCH=sc;S={};WK=[];T=SCH.timeSlots;SUBS=GI.subjects;const byName={};SUBS.forEach(s=>{S[s.k]=s;byName[s.name]=s.k});ACT=SUBS.filter(s=>!s.done);FILES=GI.files.filter(f=>S[f.k]&&!S[f.k].done);
+ const T0=sc.timeSlots,X=typeof xSubs==='function';GI=g;SCH=sc;S={};WK=[];T=X?xSlots(T0):T0;SUBS=X?xSubs(GI.subjects):GI.subjects;const byName={};SUBS.forEach(s=>S[s.k]=s);GI.subjects.forEach(s=>byName[s.name]=s.k);ACT=SUBS.filter(s=>!s.done);FILES=GI.files.filter(f=>S[f.k]&&!S[f.k].done);
  const kOf={};SCH.subjects.forEach(s=>kOf[s.id]=byName[s.name]);SCH.kOf=kOf;
  const one=l=>({d:l.day,r:T.findIndex(t=>t.id===l.slotId),k:kOf[l.subjectId],kind:KN[l.kind]||l.kind,room:l.room,teacher:l.teacher,no:l.no||'',url:l.url||'',src:l});
  SCH.tpl=SCH.schedule.map(one);SCH.own={};for(const w in SCH.weeks||{})SCH.own[w]=SCH.weeks[w].map(one);
  /* расписание, которое студент сам взял программой: важнее общего */
- const my=store('ttw')||{};for(const w in my)SCH.own[w]=my[w].map(l=>({...l,teacher:noHrs(l.teacher).trim(),r:T.findIndex(t=>t.start===l.t),k:l.k})).filter(l=>l.r>=0&&S[l.k]);
+ const my=store('ttw')||{};for(const w in my)SCH.own[w]=my[w].map(l=>({...l,teacher:noHrs(l.teacher).trim(),r:T0.findIndex(t=>t.start===l.t),k:l.k})).filter(l=>l.r>=0&&S[l.k]);
+ /* своё расписание из Сверхрасширения: js/my.js */
+ SCH.mine=X?xSched():null;
  const C=SCH.calendar;for(let d=C[0].from;d<=C[C.length-1].to;d=iso(dt(d,7)))WK.push(d);
  const xs=SCH.exams||[],mx=(store('ttx')||[]).filter(e=>S[e.k]&&!xs.some(x=>x.date===e.date&&kOf[x.subjectId]===e.k&&x.kind===e.kind));
- EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:noHrs(e.teacher).trim(),no:e.no||'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
+ EXA=xs.concat(mx).map(e=>{const a=dt(e.date),r=T0.findIndex(t=>t.start===e.start),[h,m]=e.start.split(':');a.setHours(+h,+m,0,0);const mo=new Date(a);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);return{at:a,w:iso(mo),d:(a.getDay()+6)%7,r,k:e.k||kOf[e.subjectId],kind:e.kind==='exam'?'ЭКЗ':'Конс',room:e.room,teacher:noHrs(e.teacher).trim(),no:e.no||'',url:'',src:e}}).filter(e=>e.r>=0&&e.k).sort((a,b)=>a.at-b.at);
  /* новое = то, чего не было в прошлый раз и что ещё не открывали */
  let seen=store('seen');const ids=FILES.map(fid).concat((GI.news||[]).map(n=>'n:'+n.id));if(!seen){seen=ids;store('seen',seen)}FILES.forEach(f=>f.isNew=!seen.includes(fid(f)));(GI.news||[]).forEach(n=>n.isNew=!seen.includes('n:'+n.id));
 }
@@ -58,9 +62,11 @@ const wEv=w=>(SCH.events||[]).find(e=>e.from<=iso(dt(w,5))&&e.to>=w);
 const noHrs=s=>String(s||'').replace(/\(?\s*\d+\s*\/\s*\d+\s*ч(?:ас[а-я]*)?(?![а-яё])\.?\s*\)?/gi,' ');
 const hasTpl=w=>{const p=SCH.period;return w>=p.start&&w<iso(dt(p.start,p.weeks*7))};
 /* пары недели; null = расписание ещё не выложили */
-const lessons=w=>{const base=SCH.own[w]||(hasTpl(w)?SCH.tpl:null),ex=EXA.filter(e=>e.w===w);if(!base&&!ex.length)return period(w).kind==='study'?null:[];return(base||[]).concat(ex)};
-const holiday=(w,d)=>(SCH.holidays||[]).find(h=>h.date===iso(dt(w,d)));
-const at=(w,l,end)=>{const d=dt(w,l.d),[h,m]=(end?T[l.r].end:T[l.r].start).split(':');d.setHours(+h,+m,0,0);return d};
+const lessons=w=>{const base=SCH.mine&&xWeek(w)||SCH.own[w]||(hasTpl(w)?SCH.tpl:null),ex=EXA.filter(e=>e.w===w);if(!base&&!ex.length)return period(w).kind==='study'?null:[];return(base||[]).concat(ex)};
+const holiday=(w,d)=>{const i=iso(dt(w,d)),m=SCH.mine&&SCH.mine.h;return m&&i in m?m[i]?{date:i,name:m[i]}:undefined:(SCH.holidays||[]).find(h=>h.date===i)};
+/* время пары; у экзамена и консультации всегда настоящее, даже если время пар поменяли */
+const tS=l=>(l.at?SCH.timeSlots:T)[l.r];
+const at=(w,l,end)=>{const d=dt(w,l.d),[h,m]=(end?tS(l).end:tS(l).start).split(':');d.setHours(+h,+m,0,0);return d};
 const thisWeek=()=>{const d=new Date(),n=(d.getDay()+6)%7;d.setDate(d.getDate()-n+(n===6?7:0));const w=iso(d);return WK.includes(w)?w:w<WK[0]?WK[0]:WK[WK.length-1]};
 const wTitle=w=>{const p=period(w),e=wEv(w);return(p.kind==='study'?`${p.name}, неделя ${wNo(w)} из ${wTotal(p)}`:p.name)+(e?'. '+e.name:'')};
 const aud=r=>r.replace(' (Главный корпус)','').replace(/ \(Корпус №(\d)\)/,', корпус $1').replace('223 (спортзал)','спортзал 223');
@@ -93,7 +99,7 @@ const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' мин':(m
 /* телефон решает index.html и turbo.html ещё до загрузки; вид расписания на телефоне и компьютере свой */
 const phM=()=>!!window.PHONE||document.body.classList.contains('ph'),schK=()=>phM()?'schm':'sch',graK=()=>phM()?'gram':'gra',schM=()=>SET[schK()],graM=()=>SET[graK()];
 /* размер и цвет сайта из настроек */
-const lookS=()=>{const s=document.documentElement.style,sc=typeof page!=='undefined'&&page==='sch';s.setProperty('--z',SET.z*(sc?SET.zs:1));SET.clr?s.setProperty('--red',SET.clr):s.removeProperty('--red');if(document.body)document.body.classList.toggle('big',phM()&&SET.z*(sc?SET.zs:1)>1.13)};
+const lookS=()=>{const s=document.documentElement.style,sc=typeof page!=='undefined'&&page==='sch';s.setProperty('--z',SET.z*(sc?SET.zs:1));const cl=typeof xLook==='function'&&xo('xlook')&&(SET.xlk||{}).c||SET.clr;cl?s.setProperty('--red',cl):s.removeProperty('--red');if(document.body)document.body.classList.toggle('big',phM()&&SET.z*(sc?SET.zs:1)>1.13)};
 /* тёмная тема: css/dark.css собран tools/build_dark.py из обычных стилей и просто включается. '' на телефоне значит «как в телефоне», на компьютере светлая */
 const DKQ=matchMedia('(prefers-color-scheme:dark)'),dkOn=()=>{const v=SET.thm||(window.PHONE?'auto':'light');return v==='dark'||v==='auto'&&DKQ.matches};
 const thmS=()=>{const d=dkOn(),l=document.getElementById('dkc'),m=document.querySelector('meta[name=theme-color]');if(l)l.media=d?'all':'not all';document.documentElement.classList.toggle('dk',d);if(m)m.content=d?'#111216':'#ffffff'};

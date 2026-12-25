@@ -15,7 +15,7 @@ const MNP={o:['home','sch','gra','sub','tst','set','|','hw','fil','umk','cal','m
 const mnK=()=>phM()?'mnp':'mnc',BARN=5;
 /* порядок с учётом разделов, которых в сохранённом ещё не было */
 /* в комнате (index.html) «Главной» нет: там сама комната */
-function mnG(){const ph=phM(),d0=ph?MNP:MNC,d={o:d0.o.filter(x=>x!=='home'||window.TB),off:d0.off.filter(x=>x!=='home'||window.TB)},s=store(mnK())||d0,o=[...new Set((s.o||[]).filter(x=>x==='|'?ph:d.o.includes(x)))],nw=d.o.filter(x=>!o.includes(x)),off=(s.off||[]).filter(x=>d.o.includes(x)&&x!=='set').concat(s===d0?[]:nw.filter(x=>d.off.includes(x)));
+function mnG(){const ph=phM(),d0=ph?MNP:MNC,d={o:d0.o.filter(x=>x!=='home'||window.TB).concat(SET.xon&&SX.ext?['ext']:[]),off:d0.off.filter(x=>x!=='home'||window.TB)},s=store(mnK())||d0,o=[...new Set((s.o||[]).filter(x=>x==='|'?ph:d.o.includes(x)))],nw=d.o.filter(x=>!o.includes(x)),off=(s.off||[]).filter(x=>d.o.includes(x)&&x!=='set').concat(s===d0?[]:nw.filter(x=>d.off.includes(x)));
  return{o:o.concat(nw),off:[...new Set(off)]}}
 const inBar=()=>{const m=mnG(),i=m.o.indexOf('|');return(i<0?m.o:m.o.slice(0,i)).filter(x=>!m.off.includes(x)).slice(0,phM()?BARN:14)},onHome=()=>{const m=mnG(),b=inBar();return m.o.filter(x=>x!=='|'&&!m.off.includes(x)&&!b.includes(x))};
 /* где на телефоне лежит то, что не поместилось вниз, и что открывается первым */

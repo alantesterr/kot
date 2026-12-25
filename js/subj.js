@@ -11,7 +11,7 @@ const tgNew=k=>FILES.filter(f=>f.k===k&&f.isNew).length+fls().f.filter(f=>f.k===
 function tgLast(k){const n=chN(k),a=(GI.news||[]).filter(x=>x.k===k)[0];return n.length?'Вы: '+n[n.length-1].t:a?a.text:S[k].open?'Устные вопросы':'Файлы и заметки'}
 const tgList=k=>`<nav class="tgl" aria-label="Предметы"><h2>Предметы</h2>${order().map(x=>{const n=tgNew(x);return`<button data-go="sub/${x}"${x===k?' aria-current="page"':''}>${tgA(S[x],50)}<span><b>${esc(S[x].name)}</b><small>${esc(tgLast(x))}</small></span>${n?`<em>${n}</em>`:''}</button>`}).join('')}</nav>`;
 const tgB=(h,me,x='')=>`<div class="tgb${me?' me':''}">${h}${x?`<small class="tgt">${x}</small>`:''}</div>`;
-const tgEx=k=>{const e=exOf(k);return!e?'Экзамена нет':e.at<Date.now()?`Экзамен был ${e.at.getDate()} ${MON[e.at.getMonth()]}`:`Экзамен ${whenS(e.at)} в ${T[e.r].start}, ауд. ${aud(e.room)}`};
+const tgEx=k=>{const e=exOf(k);return!e?'Экзамена нет':e.at<Date.now()?`Экзамен был ${e.at.getDate()} ${MON[e.at.getMonth()]}`:`Экзамен ${whenS(e.at)} в ${tS(e).start}, ауд. ${aud(e.room)}`};
 function subV(k,list){
  if(list)return nav()+`<div class="tg ls">${tgList('')}</div>`;
  const s=S[k],fs=FILES.filter(f=>f.k===k&&f.kind!=='task'&&!TOPF.test(f.name)&&!isTest(f)&&!f.umk),hw=hwL(k),hu=new Set(Object.values(store('hwf')||{}).flat()),me=fls().f.filter(f=>f.k===k&&!f.sha&&!hu.has(f.i)),pl=subF(k,0,1),lb=labF(k);
@@ -34,7 +34,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='tgw')return;e.preventDe
 Object.assign(AC,{
  tgx(e){const c=store('cht')||{};c[e.k]=(c[e.k]||[]).filter(n=>n.i!=e.i);store('cht',c);draw(1)},
  tgp(e,ev,b){mnu(b,[['file','Файл','data-a="fad"'],['list-plus','Задание',`data-a="hwn" data-k="${e.k}"`]])},
- tgi(e){const k=e.k,ls=[0,1,2,3,4,5].flatMap(d=>merged(SCH.tpl.filter(l=>l.k===k),d));dlg(`<h2>${esc(S[k].name)}</h2><p style="text-align:center">${tgEx(k)}</p><h3>Пары</h3>${ls.map(m=>`<p class="pr1"><b>${DS[m.l.d]} ${T[m.l.r].start}</b><span>${KT[m.l.kind]||m.l.kind}, ${esc(aud(m.l.room))}${m.l.teacher?', '+esc(m.l.teacher):''}</span></p>`).join('')||'<p class="mu">В расписании нет.</p>'}`,'560px')}
+ tgi(e){const k=e.k,ls=[0,1,2,3,4,5].flatMap(d=>merged(SCH.tpl.filter(l=>l.k===k),d));dlg(`<h2>${esc(S[k].name)}</h2><p style="text-align:center">${tgEx(k)}</p><h3>Пары</h3>${ls.map(m=>`<p class="pr1"><b>${DS[m.l.d]} ${tS(m.l).start}</b><span>${KT[m.l.kind]||m.l.kind}, ${esc(aud(m.l.room))}${m.l.teacher?', '+esc(m.l.teacher):''}</span></p>`).join('')||'<p class="mu">В расписании нет.</p>'}`,'560px')}
 });
 /* короткий тест под устным вопросом: вопросы базы предмета, в том числе из 150 экзаменационных, и несколько своих. Пройденное: store('oq') {предмет:{номер:'верно/всего'}} */
 let OT=null;

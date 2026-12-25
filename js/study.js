@@ -38,7 +38,7 @@ function rpM(k,id,ok){const R=rpG(),m=R[k]=R[k]||{},x=m[id],n=dayN();
  if(!Object.keys(m).length)delete R[k];store('rp',R)}
 const repL=k=>[...new Set(Object.keys(rpG()).concat(Object.keys(store('err')||{})))].filter(x=>erOk(x)&&(!k||erS(x)===k)).map(x=>[x,due(x).length]).filter(x=>x[1]);
 /* вызывают markE и markQ: ответ на вопрос засчитан */
-function ansM(k,id,ok){dyA(ok?{n:1,ok:1}:{n:1});rpM(k,id,ok)}
+function ansM(k,id,ok){dyA(ok?{n:1,ok:1}:{n:1});rpM(k,id,ok);if(typeof xAns==='function')xAns(ok)}
 HB.rep={t:'Повторить сегодня',s:'Вопросы, которым подошёл срок',i:'refresh',c:'a',fn:'frep',f(){const l=repL();return`<section class="card ntc"><header><h2>Повторить сегодня</h2></header>${l.map(x=>`<button data-a="run" data-t="rep" data-k="${esc(x[0])}"><span>${esc(S[erS(x[0])]?S[erS(x[0])].short:erN(x[0]))}<small>${esc(erN(x[0]))}</small></span><b class="num">${x[1]}</b></button>`).join('')||'<p class="mu">На сегодня всё повторено</p>'}</section>`}};
 
 /* ===== отмеченные вопросы: st {где:{вопрос:1}} ===== */
@@ -95,7 +95,7 @@ setInterval(()=>{if(SET.fpom)pmTk()},1000);
 Object.assign(AC,{pms(){store('pm',{e:Date.now()+pmN()[0]*6e4,m:'w'});try{pmAu=pmAu||new(window.AudioContext||window.webkitAudioContext)();pmAu.resume()}catch(e){}pmU()},pmp(){const s=pmG();if(!s)return;if(s.p!=null)store('pm',{e:Date.now()+s.p,m:s.m});else store('pm',{p:pmLf(),m:s.m});pmU()},pmq(){const s=pmG();if(s&&s.m==='w'){const m=Math.floor((pmN()[0]*6e4-pmLf())/6e4);if(m)dyA({m})}store('pm',null);if($('.pmd')&&$('#dlg').open)$('#dlg').close();pmU()},pmo(){dlg(`<h2>Таймер учёбы</h2><div class="pmd">${pmD()}</div>`,'360px')}});
 
 /* ===== ещё блоки главной ===== */
-HB.exd={t:'Дни до экзаменов',s:'Сколько осталось до каждого',i:'calendar',c:'a',d:0,f(){const l=exL();return l.length?`<section class="card ntc exd"><header><h2>Экзамены</h2></header>${l.map(x=>`<button data-a="lesg" data-w="${x.w}" data-d="${x.d}" data-r="${x.r}" data-k="${x.k}"><span>${esc(S[x.k].name)}<small>${x.at.getDate()} ${MON[x.at.getMonth()]}, ${T[x.r].start}, ауд. ${esc(aud(x.room))}</small></span><b class="num">${inDays(x.at)<1?'сегодня':inDays(x.at)===1?'завтра':plural(inDays(x.at),'день','дня','дней')}</b></button>`).join('')}</section>`:''}};
+HB.exd={t:'Дни до экзаменов',s:'Сколько осталось до каждого',i:'calendar',c:'a',d:0,f(){const l=exL();return l.length?`<section class="card ntc exd"><header><h2>Экзамены</h2></header>${l.map(x=>`<button data-a="lesg" data-w="${x.w}" data-d="${x.d}" data-r="${x.r}" data-k="${x.k}"><span>${esc(S[x.k].name)}<small>${x.at.getDate()} ${MON[x.at.getMonth()]}, ${tS(x).start}, ауд. ${esc(aud(x.room))}</small></span><b class="num">${inDays(x.at)<1?'сегодня':inDays(x.at)===1?'завтра':plural(inDays(x.at),'день','дня','дней')}</b></button>`).join('')}</section>`:''}};
 HB.cnt={t:'Продолжить',s:'Незаконченный тест и последняя лекция',i:'play',c:'m',d:0,f(){const u=unf()[0],p=store('pos')||{},k=store('lastS'),t=S[k]&&!S[k].done&&p[k]&&S[k].topics.find(x=>x.n===p[k]);return u||t?`<nav class="card hml cnt">${u?`<button data-a="run" ${dAt(u.e)}>${bxI('play')}<span>${esc(u.name)}<small>${esc(u.ttl)}, отвечено ${u.n} из ${u.N}</small></span><i class="bx bx-chevron-right"></i></button>`:''}${t?`<button data-go="sub/${k}/lec/${t.n}">${bxI('book-open')}<span>${esc(t.t)}<small>${esc(S[k].short)}, лекция ${t.n}</small></span><i class="bx bx-chevron-right"></i></button>`:''}</nav>`:''}};
 
 /* ===== заметка к паре: ln {'дата|пара|предмет':'текст'} ===== */
