@@ -832,6 +832,11 @@ body.kfo{background:#15151b}
 .spm .spk{outline:3px solid var(--red,#b52043)!important}
 .jrq section{border-top:1px solid var(--ln)}
 .jrq small{color:var(--mut)}
+.lnf{background:#1e1e1e}
+.lnf p{color:#bcc1c8}
+.lnf iframe,.lnr iframe{border:0}
+.lnf.ok iframe,.lnr iframe{background:#1e1e1e}
+.rdr.lnr{background:#1e1e1e}
 .lch{border-bottom:1px solid var(--ln)}
 .lch small,.lcp>small{color:var(--mut)}
 .lcs{outline:none}

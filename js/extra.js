@@ -214,6 +214,12 @@ GPA и перевод|GPA және курстан курсқа көшу|GPA and 
 Совёнок|Үкі|Owl
 Загуглить вопрос|Сұрақты Google-ден іздеу|Google this question
 Почитать в лекции|Дәрістен оқу|Read the lecture
+Лекция к вопросу|Дәріс, сұрақ|Lecture for question
+Лекция с пояснениями|Түсіндірмесі бар дәріс|Explained lecture
+Лекции с пояснениями|Түсіндірмесі бар дәрістер|Explained lectures
+С пояснениями|Түсіндірмемен|Explained
+с рисунками и примерами|суреттер мен мысалдар|with pictures and examples
+В новой вкладке|Жаңа бетте|In a new tab
 Вся лекция|Толық дәріс|Full lecture
 Только нужное место|Тек керекті жері|Only this part
 К вопросу|Сұраққа қайту|Back to question

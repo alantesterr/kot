@@ -36,14 +36,14 @@ const lcH=(b,t,hd)=>`<section class="lcp" data-y="${b.y}"${b.j!=null?` data-j="$
 function lcD(top,body,foot){dlg(`<header class="lch">${top}</header><div class="lcs" tabindex="-1">${body}</div>${foot?`<footer class="lcf">${foot}</footer>`:''}`,'780px');$('#dlg').classList.add('lec')}
 /* подсветить строку, где больше всего слов вопроса */
 function lcM(el,w){const W=Object.keys(w),l=[...el.querySelectorAll('p,li,tr,.co,pre')].filter(e=>!e.querySelector('p,li,tr'));if(l.length<4)return;const n=l.map(e=>lcT(e.textContent)),f=W.map(x=>Math.log(1+l.length/(n.filter(y=>y.includes(' '+x)).length+.5))),r=n.map((y,i)=>[W.reduce((s,x,j)=>s+(y.includes(' '+x)?w[x]*f[j]:0),0)/Math.pow(Math.max(y.length,60),.25),i]).sort((a,b)=>b[0]-a[0]);if(r[0][0]>1&&r[0][0]>r[1][0]*1.15)l[r[0][1]].classList.add('lcm')}
-function lcV(){const{k,r,all}=LC,s=S[k],nm=(s.topics.find(x=>x.n===r.t)||{t:''}).t,top=`<small>${esc(s.short)}, тема ${r.t}</small><h2>${esc(nm)}</h2>`,bk='<button class="btn" data-a="cls">К вопросу</button>';
+function lcV(){const{k,r,all}=LC,s=S[k],nm=(s.topics.find(x=>x.n===r.t)||{t:''}).t,top=`<small>${esc(s.short)}, тема ${r.t}</small><h2>${esc(nm)}</h2>`,bk=(LPN[k]?'<button class="btn o" data-a="lnl">С пояснениями</button>':'')+'<button class="btn" data-a="cls">К вопросу</button>';
  if(all){lcD(top,LC.d.lec.find(x=>x.n===r.t).secs.map((x,j)=>lcH({y:'a',j,h:x.t,m:x.md})).join(''),`<button class="btn o" data-a="lca">Только нужное место</button>${bk}`);const b=r.l||r.s||r.u[0],e=b&&$(`#dlg .lcp[data-j="${b.j}"]`);if(e){lcM(e,r.w);const c=$('#dlg .lcs');c.scrollTop=e.offsetTop-c.offsetTop-6}return}
  const ha=new Set(r.u.map(b=>norm(b.h))),cut=m=>m.split('\n').filter(x=>{const y=x.match(/^! Вопрос УМКД: \*\*(.+?)\*\*/);return!y||!ha.has(norm(y[1]))}).join('\n');
  lcD(top,r.u.map(b=>lcH({...b,j:null})).join('')+(r.s?lcH({...r.s,j:null},r.s.h===LCS?'Коротко о теме':0):'')+(r.l?lcH({...r.l,j:null,m:cut(r.l.m)},0,r.u.length||r.s?'Подробнее':''):''),`<button class="btn o" data-a="lca">Вся лекция</button>${bk}`);
  $$('#dlg .lcp[data-y=s],#dlg .lcp[data-y=l]').forEach(e=>lcM(e,r.w))}
 /* найти место по вопросу и открыть окно. Этим же пользуется Консул */
 async function lcGo(k,q,ht){const n=++lcI,bk='<button class="btn" data-a="cls">К вопросу</button>';lcD('<h2>Лекция</h2>','<p class="mu">Открываю…</p>');
-  try{const r=await lcQ(k,q,ht);if(n!==lcI||!$('#dlg').classList.contains('lec'))return;if(!r)return lcD('<h2>Лекция</h2>','<p>В лекциях про это не нашлось.</p>',bk);LC={k,r,d:await learn(k),all:0};if(n===lcI)lcV()}
+  try{const r=await lcQ(k,q,ht);if(n!==lcI||!$('#dlg').classList.contains('lec'))return;if(!r)return lcD('<h2>Лекция</h2>','<p>В лекциях про это не нашлось.</p>',bk);LC={k,r,q,ht,d:await learn(k),all:0};if(n===lcI)lcV()}
   catch(x){console.error(x);if(n===lcI)lcD('<h2>Лекция</h2>','<p>Не открылась. Проверь интернет и попробуй ещё раз.</p>',bk)}}
 Object.assign(AC,{lec(e){const i=+e.i,q=Z&&Z.Q[i],k=lcOn();if(!q||!k)return;jrHp(i);return lcGo(k,q,(String(Z.e.p||'').match(/Тема (\d+)/)||[])[1])},
  lca(){if(!LC)return;LC.all=!LC.all;lcV()}});

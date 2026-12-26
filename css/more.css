@@ -143,6 +143,11 @@ body.kfo{overflow:hidden;margin:0;background:#f5f5f9}body.kfo #wi{position:fixed
 .jrc{display:flex;gap:20px;align-items:center}.jrc>svg{width:70px;height:76px;flex:none}.jrc>div{flex:1;min-width:0}.jrc .o-hap,.jrc .o-sad,.jrc .o-blush,.jrc .o-tear,.jrc .o-fx,.jrc .o-q{display:none}.jrc .ch{margin-top:12px}.jrw{margin-top:26px}#owl .owj{margin-top:8px;width:100%}
 .jrq{margin-top:18px}.jrq section{border-top:1px solid var(--ln);padding:12px 0}.jrq small{color:var(--mut);font-size:14px}.jrq p{overflow-wrap:anywhere;margin:4px 0 0}.jrq .nn,.jrq .yy{padding-left:22px;position:relative}.jrq .nn:before,.jrq .yy:before{position:absolute;left:0}.jrq .nn:before{content:"✕"}.jrq .yy:before{content:"✓"}
 .ph .jrc{align-items:flex-start;gap:12px}.ph .jrc>svg{width:46px;height:50px}
+/* лекция с пояснениями: окно в тесте и отдельная страница */
+dialog.lekn[open]{height:min(94vh,980px);padding-top:14px}.lekn .lch{padding-bottom:10px}.lekn .lch small{margin-left:12px;font-weight:400}.lnf{flex:1;min-height:0;position:relative;background:#fff}.lnf p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#5d6570}.lnf.ok p{display:none}.lnf iframe,.lnr iframe{display:block;width:100%;height:100%;border:0}.lnf.ok iframe,.lnr iframe{background:#fff}.lnf iframe{position:relative}
+.lekn .lcf a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}#owl .own{margin-bottom:8px;white-space:nowrap}
+.rdr.lnr{height:100%;min-height:0;display:flex;flex-direction:column;background:#fff}.lnr .rh{flex:none}.lnr .rh a{margin-left:auto;white-space:nowrap}.lnr iframe{flex:1;min-height:0}
+.lnb .ck .bx{font-size:17px}.ph #dlg.lekn[open]{height:94dvh;max-height:94dvh;padding-top:12px!important}.ph .lnr .rh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ph #dlg.lekn .dx{top:9px}.ph .lekn .lch{padding-top:4px}.ph .lnb small{display:none}
 /* кусок лекции в тесте */
 .lcb{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 0;font-size:15.5px}.lk.lcb .bx{font-size:18px}
 dialog.lec[open]{display:flex;flex-direction:column;overflow:hidden;padding:20px 0 0}.lch{padding:0 60px 12px 26px;border-bottom:1px solid var(--ln)}.lch small,.lcp>small{color:var(--mut);font-size:14px}.lch h2{text-align:left;margin:2px 0 0!important;font-size:18px}
