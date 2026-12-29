@@ -856,6 +856,16 @@ body.kfo{background:#15151b}
 .lcp+.lcp{border-top:1px solid var(--ln)}
 .lcm{background:#39331d}
 .lcf{border-top:1px solid var(--ln)}
+.wif{color:#bec5cc}
+.wif>b{color:var(--ink)}
+.wif output b{color:var(--ink)}
+.wif output .wup{color:#6af0bb}
+.wif output .wdn{color:#e87973}
+.hwg h2,.hwg summary{color:var(--mut)}
+.hwg.hs0 h2{color:#e87973}
+.hwg.hs1 h2{color:var(--ink)}
+.hwg .hwr{border-top:0}
+.hwg+.hwg{border-top:1px solid var(--ln)}
 .xls i{color:#b1b9c2}
 .xls small{color:#b8c0c8}
 .xgr>*{background:#1e1e1e;border:1px solid #3a444d;color:inherit}

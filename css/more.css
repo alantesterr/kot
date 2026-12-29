@@ -155,3 +155,11 @@ dialog.lec[open]{display:flex;flex-direction:column;overflow:hidden;padding:20px
 .lcm{background:#fff3c9;border-radius:5px}.lcp p.lcm,.lcp .co.lcm{margin-left:-7px;margin-right:-7px;padding:3px 7px}.lcp li.lcm{padding:2px 7px 2px 4px;margin-left:-4px}
 .lcf{display:flex;gap:10px;justify-content:flex-end;padding:12px 26px;border-top:1px solid var(--ln)}
 .ph dialog.lec[open]{padding:22px 0 0!important}.ph .lch{padding:0 56px 10px 16px}.ph #dlg.lec h2{margin:2px 0 0!important;font-size:17px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.ph .lcs{padding:2px 16px 16px}.ph .lcf{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}.ph .lcf .btn{flex:1;padding-left:8px;padding-right:8px}
+/* ползунок «А если» */
+.wif{display:grid;grid-template-columns:auto minmax(0,1fr) 28px auto;align-items:center;gap:8px;padding:0 14px 14px;font-size:14px;color:#51606f;margin-top:-6px}.wif input{width:100%;height:28px;margin:0;accent-color:var(--red);cursor:pointer}.wif>b{font-weight:600;text-align:right;color:var(--ink)}.wif output{min-width:78px;text-align:right}.wif output b{font-weight:600;color:var(--ink)}.wif output .wup{color:#0c7a4e}.wif output .wdn{color:#b3261e}
+.wfs{display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap;cursor:pointer}.wfs .sw{flex:none}.k-pj .wif{padding:8px 0 0;margin:0}
+/* задания по срокам */
+.hwc:has(.hwg){padding:4px 18px 10px}.hwg h2,.hwg summary{font-size:14px;font-weight:600;color:var(--mut);margin:0;padding:12px 4px 0}.hwg i{font-style:normal;font-weight:400}.hwg.hs0 h2{color:#b3261e}.hwg.hs1 h2{color:var(--ink)}.hwg .hwr{border-top:0;padding:7px 4px}.hwg+.hwg{border-top:1px solid var(--ln);margin-top:4px}.hwg.hs1 .hwt,.hwg.hs2 .hwt,.hwg.hs5 .hwt,details.hwg .hwt{display:none}.hwg summary{cursor:pointer;min-height:40px;padding:10px 4px}
+/* длинные названия в шапке лекции и теста */
+.rh>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph .sph{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px}.ph .sph>div{grid-column:1/-1;grid-row:2}.ph .sph .tmr{text-align:right}

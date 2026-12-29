@@ -16,7 +16,7 @@ const CATP='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 let CATI=null;const cat=(c='')=>CATI?`<span class="cat ${c}"><img src="${CATI[0]}" alt=""><img class="c2" src="${CATI[1]}" alt=""><img class="c3" src="${CATI[2]}" alt=""></span>`:`<span class="cat ${c}">${CATP}</span>`;
 
 /* ===== настройки (хранятся на этом устройстве) ===== */
-const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,thm:'',fex:1,exn:40,frep:0,fstat:0,fstar:0,fcard:0,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6',gmod:'gemini-3.8-flash',ggr:0,ailen:0,aimnm:1,aichk:0,aiscr:1,aimem:1,ailim:5,
+const SET0={gra:'plat',gram:'sp',sch:'orig',schm:'shk',z:1,zs:1,clr:'',test:'plat',inst:null,tmr:1,owl:1,owt:5,otest:0,ord:'new',auto:0,open:'win',snow:1,gar:1,anim:1,hq:1,peek:1,cat:0,kcat:'KeyS',kfind:'',kfull:'',voice:0,name:'',goal:70,whif:1,thm:'',fex:1,exn:40,frep:0,fstat:0,fstar:0,fcard:0,fread:0,fgoal:0,goaln:40,fpom:0,pom:'25/5',fnote:1,fswp:0,fz:18,model:'claude-opus-5-6',gmod:'gemini-3.8-flash',ggr:0,ailen:0,aimnm:1,aichk:0,aiscr:1,aimem:1,ailim:5,
  /* Сверхрасширение (js/ext.js). Всё включается только вместе с xon */
  xon:0,xed:1,xrep:1,xmap:1,xfeed:1,xgame:1,xduel:1,xnum:1,xpl:0,xsch:1,xpic:1,xsub:1,xnote:1,xvid:1,xlook:1,xsnd:1,xsfx:0,xsel:0,xpet:1,xlk:null};
 const SET=Object.assign({},SET0);{const o=store('set')||{};for(const k in o)if(k in SET0)SET[k]=o[k];if(!['tt','orig','shk'].includes(SET.sch))SET.sch='orig'}
