@@ -10,9 +10,14 @@ const bxI=n=>`<i class="bx bx-${n}"></i>`,SX={
  lek:['Мои лекции',bxI('pencil'),'Лекции','pencil'],umk:['УМКД',bxI('book-open'),'УМКД','book-open'],cal:['Академический календарь',bxI('calendar'),'Календарь','calendar'],tran:['Транскрипт и GPA',bxI('layer'),'GPA','layer'],
  plan:['Индивидуальный учебный план',bxI('list-ul'),'План','list-plus'],aud:['Учебная аудитория',bxI('video'),'Аудитория','users'],own:['Свои тесты',bxI('upload'),'Свои тесты','upload'],kons:['Консул',bxI('group'),'Консул','group'],
  map:['Карта сайта',bxI('sitemap'),'Все разделы','sitemap'],set:['Настройки',MST,'Настройки','cog']};
-const MNP={o:['home','sch','gra','sub','tst','set','|','lek','hw','fil','umk','cal','map','tran','plan','aud','own','kons'],off:['home','tran','plan','aud','own','kons']},
- MNC={o:['home','sch','gra','sub','lek','tst','set','hw','fil','umk','cal','tran','plan','aud','own','kons','map'],off:['home','hw','fil','umk','cal','tran','plan','aud','own','kons','map']};
+const MNP={o:['home','sch','gra','sub','tst','set','|','lek','hw','fil','umk','cal','map','tran','plan','aud','own','kons'],off:['home','lek','tran','plan','aud','own','kons']},
+ MNC={o:['home','sch','gra','sub','lek','tst','set','hw','fil','umk','cal','tran','plan','aud','own','kons','map'],off:['home','lek','hw','fil','umk','cal','tran','plan','aud','own','kons','map']};
 const mnK=()=>phM()?'mnp':'mnc',BARN=5;
+/* один раз: «Мои лекции» теперь внутри предмета, из собранного раньше меню их убираем. Вернуть: Настройки, Меню */
+if(!store('lk52')){['mnp','mnc'].forEach(k=>{const s=store(k);if(s&&!(s.off||[]).includes('lek'))store(k,{...s,off:(s.off||[]).concat('lek')})});store('lk52',1)}
+/* раскрывашка «Ещё»: сама помнит, открыта ли она */
+const MRO={},more=(k,b,n='',t='Ещё')=>`<details class="mre" data-m="${k}"${MRO[k]?' open':''}><summary><span>${t}</span>${n?`<em>${n}</em>`:''}<i class="bx bx-chevron-down"></i></summary>${b}</details>`;
+document.addEventListener('toggle',e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)MRO[m]=e.target.open},true);
 /* порядок с учётом разделов, которых в сохранённом ещё не было */
 /* в комнате (index.html) «Главной» нет: там сама комната */
 function mnG(){const ph=phM(),d0=ph?MNP:MNC,d={o:d0.o.filter(x=>x!=='home'||window.TB).concat(SET.xon&&SX.ext?['ext']:[]),off:d0.off.filter(x=>x!=='home'||window.TB)},s=store(mnK())||d0,o=[...new Set((s.o||[]).filter(x=>x==='|'?ph:d.o.includes(x)))],nw=d.o.filter(x=>!o.includes(x)),off=(s.off||[]).filter(x=>d.o.includes(x)&&x!=='set').concat(s===d0?[]:nw.filter(x=>d.off.includes(x)));
