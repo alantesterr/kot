@@ -9,8 +9,8 @@ async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
  /* перерисовка не должна сбивать поле, в котором человек печатает */
- const a=document.activeElement,q=keep&&a&&el.contains(a)?a.id?'#'+a.id:a.dataset.ad?`[data-ad="${a.dataset.ad}"]`:a.dataset.a?`[data-a="${a.dataset.a}"]${['v','k','i','n','w','t','p'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(a.dataset[x])}"]`).join('')}`:a.dataset.go!=null?`[data-go="${a.dataset.go}"]`:'':'',v=q&&/^(text|textarea|search)$/.test(a.type)?[a.value,a.selectionStart]:null,sc=$('.stc,.sheet,.tgm',el),st=keep&&sc?sc.scrollTop:0,top=keep?el.scrollTop:0;
- el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet,.tgm');if(s)s.scrollTop=st}
+ const a=document.activeElement,q=keep&&a&&el.contains(a)?a.id?'#'+a.id:a.dataset.ad?`[data-ad="${a.dataset.ad}"]`:a.dataset.a?`[data-a="${a.dataset.a}"]${['v','k','i','n','w','t','p'].filter(x=>a.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(a.dataset[x])}"]`).join('')}`:a.dataset.go!=null?`[data-go="${a.dataset.go}"]`:'':'',v=q&&/^(text|textarea|search)$/.test(a.type)?[a.value,a.selectionStart]:null,sc=$('.stc,.sheet',el),st=keep&&sc?sc.scrollTop:0,top=keep?el.scrollTop:0;
+ el.classList.toggle('still',!!keep);el.innerHTML=h;el.scrollTop=top;if(st){const s=$('.stc,.sheet');if(s)s.scrollTop=st}
  if(q){const f=el.querySelector(q);if(f){f.focus({preventScroll:true});if(v){f.value=v[0];try{f.setSelectionRange(v[1],v[1])}catch(e){}}}}
  if(LG!=='ru')trDom(el);
  owS();if(typeof xS==='function')xS();if(SET.fpom)pmTk();
@@ -64,7 +64,7 @@ document.addEventListener('keydown',e=>{
  if(live()){if(Z.all)return;if(d){e.preventDefault();AC.q({i:Z.i+d})}else if(e.key==='Enter'&&!/^(BUTTON|A)$/.test(tg.tagName)){e.preventDefault();Z.i<Z.ids.length-1?AC.q({i:Z.i+1}):AC.fin()}else{const r=$$('.qa input')[e.key-1];if(r&&!r.disabled)r.click()}return}
  if(d&&page==='sch'){e.preventDefault();if(schM()==='shk'&&shkV==='day'){const n=dayI+d;if(n>=0&&n<6)return AC.dayi({v:n});const w=WK[WK.indexOf(week)+d];if(w){AC.wk({w});dayI=d>0?0:5;draw(1)}}else AC.wk({w:WK[WK.indexOf(week)+d]});return}});
 /* файлы можно бросить куда угодно: в «Тестах» это вопросы, в остальных местах они ложатся в тумбочку */
-['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.tgc')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;if(page==='ed'&&xo('xed'))return QE&&/^image\//.test(l[0].type)?qePi(l[0]):edIm(l[0],!!(arg[0]&&ED));
+['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.sbv .lbs')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;if(page==='ed'&&xo('xed'))return QE&&/^image\//.test(l[0].type)?qePi(l[0]):edIm(l[0],!!(arg[0]&&ED));
  if($('#hwf')&&$('#dlg').open){hwP.push(...l);return hwPl()}if(page==='hw'){hwP=l;return hwDlg(arg[0])}
  if(page==='tst'||page==='own'){if(!/\.(txt|docx?|mhtml?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
 setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},60000);

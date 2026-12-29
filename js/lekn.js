@@ -1,7 +1,7 @@
 'use strict';
 /* Лекции с пояснениями и рисунками: отдельная страница lekcii/<предмет>.html, старые лекции (js/lec.js) остаются как были.
    В тесте её открывает совёнок сразу на нужной строке. Место знает сама страница: в адресе номер вопроса, его тема и слова (по словам ищет, если вопрос незнакомый). */
-const LPN={arch:'lekcii/arch.html'};
+const LPN={};
 const lpK=()=>{const k=lcOn();return LPN[k]?k:''},
  lpH=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)},
  lpU=(k,q,ht)=>{const a=q.key||q.v[0],t=+q.t||(plain(q.why||'').match(/(?:^|\n)Тема (\d+)\. [^\n]*$/)||[])[1]||ht||'';

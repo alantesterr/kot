@@ -20,7 +20,7 @@
 .rgs{position:relative;flex:none;width:92px;height:92px}.rgs svg{width:92px;height:92px;transform:rotate(-90deg)}.rgs circle{fill:none;stroke:#e6eaef;stroke-width:4.500}.rgs .v{stroke:#15a34a;stroke-linecap:round;transition:stroke-dasharray .5s}.rgs b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:20px;font-weight:600;line-height:1.15}.rgs small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .pom .rgs .v,.pmd .rgs .v{stroke:var(--red)}.pmd{display:grid;justify-items:center;gap:16px;padding:6px 0}.pmd .rgs,.pmd .rgs svg{width:170px;height:170px}.pmd .rgs b{font-size:34px}.pmd .rgs small{font-size:14px}
 .gow{display:flex;gap:5px;height:24px;margin-top:10px;max-width:190px}.gow i{flex:1;position:relative;border-radius:3px;background:#e6eaef;overflow:hidden}.gow i:after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*100%);background:#15a34a}
-#pmp{position:fixed;z-index:43;left:96px;bottom:16px;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border:0;border-radius:18px;background:var(--red);color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.25)}#pmp.b{background:#0f7a5f}#pmp i{font-size:18px}.ph~#pmp,.ph #pmp{left:10px;bottom:calc(71px + env(safe-area-inset-bottom))}.ph:has(.tgw,.cdx) #pmp{bottom:calc(140px + env(safe-area-inset-bottom))}
+#pmp{position:fixed;z-index:43;left:96px;bottom:16px;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border:0;border-radius:18px;background:var(--red);color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.25)}#pmp.b{background:#0f7a5f}#pmp i{font-size:18px}.ph~#pmp,.ph #pmp{left:10px;bottom:calc(71px + env(safe-area-inset-bottom))}.ph:has(.cdx) #pmp{bottom:calc(140px + env(safe-area-inset-bottom))}
 
 /* ===== подготовка ===== */
 .prp{padding:18px 24px 8px}.prp .hml{padding:0;margin:0 -24px}.prp .hml button{padding-left:24px;padding-right:20px;border-top:1px solid #eceef1}.prp .hml button:hover{background:#f7f8fa}
@@ -114,7 +114,7 @@ body.kfo{overflow:hidden;margin:0;background:#f5f5f9}body.kfo #wi{position:fixed
 .ph .k-pgb{padding:16px 17px 24px}
 .ph .k-pj{padding:16px 21px 20px;margin-bottom:12px}
 .ph .k-pg .k-gpa{border-radius:18px;min-height:50px;padding:0 18px;margin-bottom:12px}
-.ph .tch button,.ph .pvs button,.ph .aas button,.ph .gpt>div,.ph .gpm,.ph .fle,.ph .tgb{border-radius:16px}
+.ph .tch button,.ph .pvs button,.ph .aas button,.ph .gpt>div,.ph .gpm,.ph .fle{border-radius:16px}
 .ph .pvs svg{border-radius:10px}
 .ph .btn,.ph .sel,.ph .lk.go,.ph .cnb,.ph .fo1,.ph .st.ad nav button{border-radius:12px}
 .ph .seg{border-radius:12px}.ph .seg button{border-radius:10px}

@@ -197,6 +197,7 @@ function Fetch-Grades($login, $password, $status) {
     }
     $status.Invoke('Беру транскрипт и GPA...')
     $script:Trn = $null; try { $script:Trn = Fetch-Transcript $studentID } catch {}
+    $script:Plan = @(); try { $script:Plan = Fetch-Plan $studentID $year $term $subjects } catch {}
     Build-Result $subjects $marks $year $term
 }
 
@@ -633,6 +634,7 @@ function StudyPlay-Json($res, $tt) {
         subjects = @($subs)
     }
     if ($res -and $script:Trn) { $o.transcript = $script:Trn }   # GPA, кредиты и минимум для перевода, без личных данных
+    if ($res -and @($script:Plan).Count) { $o.plan = @($script:Plan) }   # предметы и преподаватели по периодам: сайт узнает новый семестр
     if ($tt) { $o.timetable = $tt }   # расписание со ссылками — сайт подхватит его вместе с оценками
     $cal = Load-Calendar; if ($cal) { $o.calendar = $cal }   # академический календарь
     $o | ConvertTo-Json -Depth 8 -Compress
@@ -753,6 +755,17 @@ function Pick-Transcript($d) {
     if (-not $items.Count) { return $null }
     [ordered]@{ course = [int](Num-Of $d.transcript.currentCourseNumber); gpa = Num-Of $d.transcript.gpa; courseGpa = Num-Map $d.courseGpaMap; termGpa = Num-Map $d.termGpaMap; min = Num-Map $d.minimumTransferGpaMap; items = $items }
 }
+# Предметы и преподаватели каждого периода года: журнал следующего семестра Platonus открывает заранее
+function Fetch-Plan($studentID, $year, $term, $subjects) {
+    @(foreach ($n in 1, 2) {
+        $l = $subjects
+        if ("$n" -ne "$term") { try { $l = Json-Array (Get-Text "$Base/journal/$year/$n/$studentID") } catch { continue } }
+        foreach ($s in @($l)) {
+            if (-not $s -or -not $s.subjectName) { continue }
+            [ordered]@{ year = [int]$year; term = $n; subject = (Clean-Name $s.subjectName); tutor = [string](@($s.tutorList) -join '; ') }
+        }
+    })
+}
 function Fetch-Transcript($studentID) {
     $h = @{}; foreach ($k in $script:Auth.Keys) { $h[$k] = $script:Auth[$k] }
     $h['Accept'] = 'application/json, text/plain, */*'; $h['Accept-Language'] = 'ru'
@@ -804,7 +817,7 @@ $GiveScript = {
             $g.seen = $true; $g.last = [DateTime]::UtcNow
             $txt = $null
             switch ($q.Url.AbsolutePath) {
-                '/st' { $txt = @{ v = 4; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
+                '/st' { $txt = @{ v = 5; step = [string]$g.step; done = [bool]$g.done; bad = @($g.bad); data = [bool]$g.data; files = @($g.files).Count } | ConvertTo-Json -Compress }
                 '/data' { $txt = [string]$g.data }
                 '/list' { $txt = [string]$g.index }
                 '/bye' { $txt = '{}'; $g.bye = $true }

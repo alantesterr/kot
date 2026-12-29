@@ -6,30 +6,30 @@ const GPT=[[95,'A',4],[90,'A-',3.67],[85,'B+',3.33],[80,'B',3],[75,'B-',2.67],[7
 /* учебный план группы: пока нет транскрипта, предметы и кредиты берутся отсюда */
 const GPP={c:2,min:{1:1.9,2:2.1},l:[['Философия',5,1],['Информационно-коммуникационные технологии',5,1],['Исследование операций',5,1],['Объектно-ориентированное программирование (Borland C++Builder)',6,1],['Архитектура компьютера',5,1],['Физическая культура 3',2,1],['Психолого-педагогическая практика',2,1],['Физиология развития школьников',3,2],['Основы научных исследований',3,2],['Академическое письмо',3,2],['Основы робототехники',6,2],['3D моделирование',6,2],['Теория вероятностей и математическая статистика',5,2],['Физическая культура 4',2,2],['Учебная практика',2,2]]};
 /* какой период идёт сейчас: журнал на сайте именно за него */
-const trT=()=>{const m=new Date().getMonth();return m>7||!m?1:2};
+const trT=()=>GI.term||1;
 const trn=()=>store('trn'),trD=x=>x.a&&x.p>=50,trKy=x=>norm(x.n).slice(0,60)+x.t,f1c=x=>f2(x).replace('.',','),g2=x=>x==null?'':x.toFixed(2).replace('.',',');
-/* предмет журнала, если это он */
-const trK=n=>{const q=kMatch(n);return q[1]>1?q[0]:null};
+/* предмет журнала, если это он. За прошлый период: ключ, под которым остались его оценки */
+const trK=n=>{const q=kMatch(n);return q[1]>1?q[0]:null},trKt=(n,t)=>t===trT()?trK(n):pastK(n);
 /* средний балл по строкам: без буквенной оценки строка не считается, F считается как 0 */
 const trG=l=>{let c=0,s=0;l.forEach(x=>{if(!x.a)return;c+=x.cr;s+=x.cr*x.b});return c?{c,s,g:r2(s/c)}:null};
 /* кредиты предмета журнала */
-const trCr=k=>{const t=trn(),l=t?t.l.filter(x=>x.c===t.cur).map(x=>[x.n,x.cr,x.t]):GPP.l,x=l.find(x=>x[2]===trT()&&trK(x[0])===k);return x?x[1]:1};
+const trCr=k=>{const t=trn(),l=t?t.l.filter(x=>x.c===t.cur).map(x=>[x.n,x.cr,x.t]):GPP.l,x=l.find(x=>x[2]===trT()&&trK(x[0])===k);return x?x[1]:(S[k]||{}).cr||1};
 /* принять из программы: только перечисленные поля */
 function trImp(t){if(!t||!Array.isArray(t.items)||!t.items.length)return 0;const N=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?v:null},M=o=>{const r={};for(const k in o||{}){const v=N(o[k]);if(v!=null&&/^\d(_\d)?$/.test(k))r[k]=v}return r};
  const l=t.items.map(x=>({c:N(x.course)||1,t:N(x.term)||1,n:String(x.name||'').slice(0,160),cr:N(x.credits)||0,p:N(x.percent),a:String(x.letter||'').slice(0,3),b:N(x.points)||0,...(x.practice?{pr:1}:{})})).filter(x=>x.n&&x.cr);if(!l.length)return 0;
  store('trn',{at:Date.now(),cur:N(t.course)||Math.max(...l.map(x=>x.c)),gpa:N(t.gpa),cg:M(t.courseGpa),tg:M(t.termGpa),min:M(t.min),l});return l.length}
 /* без программы: план группы и итоги из журнала */
-const trOwn=()=>{const G=gr();return{own:1,at:Date.now(),cur:GPP.c,min:GPP.min,l:GPP.l.map(([n,cr,t])=>{const k=t===trT()?trK(n):null,v=k?total(G[k]):null,q=v!=null&&v>=50?gpL(v):null;return{c:GPP.c,t,n,cr,p:q?v:null,a:q?q[1]:'',b:q?q[2]:0}})}};
+const trOwn=()=>{const G=gr();return{own:1,at:Date.now(),cur:GPP.c,min:GPP.min,l:GPP.l.map(([n,cr,t])=>{const k=trKt(n,t),v=k?total(G[k]):null,q=v!=null&&v>=50?gpL(v):null;return{c:GPP.c,t,n,cr,p:q?v:null,a:q?q[1]:'',b:q?q[2]:0}})}};
 /* весь расчёт для нынешнего курса */
 function trC(t){const G=gr(),P=store('trp')||{},L=t.l.filter(x=>x.c===t.cur),done=L.filter(trD),min=t.min&&t.min[t.cur]||0;
- const left=L.filter(x=>!trD(x)).map(x=>{const k=x.t===trT()?trK(x.n):null,v=k?total(G[k]):null,q=P[trKy(x)];return{...x,k,fix:q!=null?q:v!=null&&v>=50?v:null,jr:q==null&&v!=null&&v>=50}});
+ const left=L.filter(x=>!trD(x)).map(x=>{const k=trKt(x.n,x.t),v=k?total(G[k]):null,q=P[trKy(x)];return{...x,k,fix:q!=null?q:v!=null&&v>=50?v:null,jr:q==null&&v!=null&&v>=50}});
  const S=L.reduce((s,x)=>s+x.cr,0),have=done.reduce((s,x)=>s+x.cr*x.b,0),fx=left.filter(x=>x.fix!=null),fr=left.filter(x=>x.fix==null),need=min*S-have-fx.reduce((s,x)=>s+x.cr*gpL(x.fix)[2],0),fc=fr.reduce((s,x)=>s+x.cr,0);
  /* одинаковая для всех оставшихся оценка, которой хватит */
  const lv=GPT.filter(x=>x[0]>=50).reverse(),bs=fc?lv.find(x=>x[2]*fc>=need-1e-9)||null:lv[0],no=!!fc&&!bs||!fc&&need>.005*S,use=bs||lv[lv.length-1];
  left.forEach(x=>{x.want=x.fix!=null?x.fix:use[0];x.w=gpL(x.want)});
  const end=have+left.reduce((s,x)=>s+x.cr*x.w[2],0),old=t.l.filter(x=>x.c!==t.cur&&x.a),oc=old.reduce((s,x)=>s+x.cr,0),os=old.reduce((s,x)=>s+x.cr*x.b,0);
  return{L,done,left,min,S,have,need,use,no,fc,fr,g:S?r2(end/S):0,all:r2((end+os)/(S+oc||1)),dn:trG(done),now:trG(L)}}
-const trEx=x=>{const g=x.k&&gr()[x.k];if(!g||g.e!=null||!full3(g)||x.k==='pe')return'';if(rate(g)<50)return', рейтинг ниже 50';const n=need(g,x.w[0]);return n>100?', экзаменом столько уже не набрать':`, на экзамене от ${Math.max(50,n)}`};
+const trEx=x=>{const g=x.k&&gr()[x.k];if(!g||g.e!=null||!full3(g)||isDZ(x.k))return'';if(rate(g)<50)return', рейтинг ниже 50';const n=need(g,x.w[0]);return n>100?', экзаменом столько уже не набрать':`, на экзамене от ${Math.max(50,n)}`};
 const trWh=t=>{const d=new Date(t.at);return`${d.getDate()} ${MON[d.getMonth()]}, ${d.toTimeString().slice(0,5)}`};
 function trTop(t,r){const n=t.cur+1,ok=!r.no,cr=r.left.reduce((s,x)=>s+x.cr,0),tl=(v,s)=>`<div><b class="num">${v}</b><small>${s}</small></div>`,mt=!r.min?`Если так и будет, GPA за курс станет ${g2(r.g)}.`:!r.left.length?(r.g>=r.min?`Курс закрыт, для перевода на ${n} курс хватает.`:`Для перевода на ${n} курс не хватает ${g2(r2(r.min-r.g))}. Спроси в деканате, что можно сделать.`):r.no?r.left.some(x=>x.fix!=null&&!x.jr)?`Так до ${g2(r.min)} не дотянуть. Выбери оценки повыше.`:`Даже если всё сдать на 95, будет ${g2(r.g)}, а нужно ${g2(r.min)}. Спроси в деканате, что можно сделать.`:r.fr.length?`Чтобы перейти на ${n} курс, хватит <b>${r.use[0]}</b> за каждый оставшийся предмет.`:`При таких оценках GPA за курс будет ${g2(r.g)}, для перевода хватает.`;
  return`<div class="gpt">${tl(g2(t.gpa!=null&&!t.own?t.gpa:(trG(t.l)||{}).g)||'—','GPA за всё время')}${tl(r.dn?g2(r.dn.g):'—',`${t.cur} курс, по сданным`)}${r.min?tl(g2(r.min),`нужно для ${n} курса`):''}</div>

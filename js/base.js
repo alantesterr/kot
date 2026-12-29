@@ -62,7 +62,7 @@ const wEv=w=>(SCH.events||[]).find(e=>e.from<=iso(dt(w,5))&&e.to>=w);
 const noHrs=s=>String(s||'').replace(/\(?\s*\d+\s*\/\s*\d+\s*ч(?:ас[а-я]*)?(?![а-яё])\.?\s*\)?/gi,' ');
 const hasTpl=w=>{const p=SCH.period;return w>=p.start&&w<iso(dt(p.start,p.weeks*7))};
 /* пары недели; null = расписание ещё не выложили */
-const lessons=w=>{const base=SCH.mine&&xWeek(w)||SCH.own[w]||(hasTpl(w)?SCH.tpl:null),ex=EXA.filter(e=>e.w===w);if(!base&&!ex.length)return period(w).kind==='study'?null:[];return(base||[]).concat(ex)};
+const lessons=w=>{const base=SCH.mine&&xWeek(w)||SCH.own[w]||(hasTpl(w)&&SCH.tpl.length?SCH.tpl:null),ex=EXA.filter(e=>e.w===w);if(!base&&!ex.length)return period(w).kind==='study'?null:[];return(base||[]).concat(ex)};
 const holiday=(w,d)=>{const i=iso(dt(w,d)),m=SCH.mine&&SCH.mine.h;return m&&i in m?m[i]?{date:i,name:m[i]}:undefined:(SCH.holidays||[]).find(h=>h.date===i)};
 /* время пары; у экзамена и консультации всегда настоящее, даже если время пар поменяли */
 const tS=l=>(l.at?SCH.timeSlots:T)[l.r];
@@ -70,6 +70,10 @@ const at=(w,l,end)=>{const d=dt(w,l.d),[h,m]=(end?tS(l).end:tS(l).start).split('
 const thisWeek=()=>{const d=new Date(),n=(d.getDay()+6)%7;d.setDate(d.getDate()-n+(n===6?7:0));const w=iso(d);return WK.includes(w)?w:w<WK[0]?WK[0]:WK[WK.length-1]};
 const wTitle=w=>{const p=period(w),e=wEv(w);return(p.kind==='study'?`${p.name}, неделя ${wNo(w)} из ${wTotal(p)}`:p.name)+(e?'. '+e.name:'')};
 const aud=r=>r.replace(' (Главный корпус)','').replace(/ \(Корпус №(\d)\)/,', корпус $1').replace('223 (спортзал)','спортзал 223');
+/* преподаватели предмета: из расписания, а пока его нет, из Platonus (поле t) */
+const tchs=k=>[...new Set(SCH.tpl.filter(l=>l.k===k).map(l=>l.teacher).filter(Boolean).concat((S[k]||{}).t||[]))],tcS1=t=>String(t||'').replace(/^(\S+) (\S)\S* (\S)\S*$/,'$1 $2.$3.');
+/* зачёт вместо экзамена; ключи прошлых семестров */
+const isDZ=k=>k==='pe'||!!(S[k]||{}).dz,pastL=()=>GI.past||[];
 const exOf=k=>EXA.find(x=>x.k===k&&x.kind==='ЭКЗ'),upcoming=()=>EXA.find(x=>x.kind==='ЭКЗ'&&x.at>Date.now()&&!S[x.k].done);
 /* порядок книг: свой, если человек переставил (store('so')), иначе ближайший экзамен первым, сданные в конце */
 const order=()=>ACT.map(s=>s.k).sort((a,b)=>{const so=store('so');if(so){const n=k=>{const i=so.indexOf(k);return i<0?99:i};if(n(a)!==n(b))return n(a)-n(b)}const f=k=>{const e=exOf(k);return!e?9e14:e.at<Date.now()?8e14:+e.at};return f(a)-f(b)});
