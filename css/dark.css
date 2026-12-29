@@ -222,6 +222,16 @@ pre{background:#23272e;color:#e8e8e8}
 .otw{border-left:3px solid #695c3a;color:#d5d3cc}
 .rdr details{border-bottom:1px solid #6e5d35}
 .gl1 select{border:1px solid #414b56;background:#1e1e1e}
+.gnl{border:1px solid #3d4650;background:#1e1e1e}
+.gnl summary b{color:#69f2da}
+.gnl summary span{color:#b8c0c8}
+.gnl>button{border:0;background:none;color:#b8c0c8}
+.gnl li{border-top:1px solid #39404b}
+.gnl li small{color:#b8c0c8}
+.gnl li .g{color:#7be09a}
+.gnl li .b{color:#74b3e7}
+.gnl li .y{color:#f7d564}
+.gnl li .r{color:#e47c77}
 .jc{border:1px solid var(--ln);background:#1e1e1e}
 .jh{border:0;color:#fff}
 .rg circle{fill:none}

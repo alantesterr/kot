@@ -25,7 +25,17 @@ const gCol=v=>v==null||!v?'#e5e5ea':v>=90?'#34c759':v>=70?'#5aa9e6':v>=50?'#e3c9
 function gSp(s,i){const g=gr()[s.k]||{},ring=(f,v,t)=>`<label class="rn1${f?'':' ro'}"><span class="rw"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" style="stroke:${gCol(v)};stroke-dasharray:${(v||0)*1.005} 101"/></svg>${f?gIn(s.k,f,v,t):`<b class="num">${v==null?0:Math.round(v)}</b>`}</span>${t}</label>`;
  return`<section class="gs" data-c="${s.k}"><header><div><b>${esc(s.name)}</b><small>${esc(teach(s.k).t)}</small></div><button class="lk" data-a="ged" data-k="${s.k}">Текущие${(g.m||[]).length?': '+g.m.length:''}</button></header><div class="gr4">${ring('c',avg(g),'Ср. тек.')}${ring('',rate(g),'Рейтинг')}${ring('e',g.e,exN(s.k))}${ring('',total(g),'Итог')}${ring('r1',g.r1,'РК 1')}${ring('r2',g.r2,'РК 2')}</div>${wIf(s.k)||`<p class="jhint">${hintG(s.k,g)}</p>`}</section>`}
 const sumG=()=>{const a=gpa();return a?`<div class="gsum"><span>Средний итог <b class="num">${f2(a.avg)}</b></span><span>GPA <b class="num">${a.gpa.toFixed(2)}</b></span><span class="mu">по ${plural(a.n,'предмету','предметам','предметам')}</span></div>`:'<p class="mu">Нажми на клетку и впиши балл. Оценки остаются только на этом устройстве.</p>'};
-PG.gra=()=>graM()==='sp'?`<div class="gsp"><header><h1>Оценки</h1>${gBar()}</header>${sumG()}<div class="gsg">${SUBS.map(gSp).join('')}</div>${gpB()}</div>`:shell(bc('Журнал обучающегося')+`<div class="card jcrd"><div class="fl2"><p class="fx1"><span>Год:</span><b>${GI.year||2026}</b></p><p class="fx1"><span>Академический период:</span><b>${trT()}</b></p>${gBar()}</div>${sumG()}<div class="jr">${SUBS.map(gPlat).join('')}</div>${gpB()}</div>`);
+/* новые оценки из Platonus: тонкая строка над журналом, список открывается по нажатию, крестик убирает.
+   store('gse'): что уже видели, {предмет:{r1,r2,e,m:['дата|балл']}}. Вписанное руками сюда не попадает */
+const gnC=()=>{const P=store('grp')||{},D=store('grd')||{},o={};for(const k in P){let m=(D[k]||[]).map(x=>x[0]+'|'+x[2]);if(!m.length)try{m=(JSON.parse(P[k].mc)[0]||[]).map(v=>'|'+v)}catch(e){}o[k]={r1:P[k].r1||null,r2:P[k].r2||null,e:P[k].e||null,m}}return o};
+function gnL(){const C=gnC(),W=store('gse');if(!W){if(Object.keys(C).length)store('gse',C);return[]}
+ const o=[];SUBS.forEach(({k})=>{const c=C[k],w=W[k]||{},m=(w.m||[]).slice();if(!c)return;const add=(t,v)=>o.push({k,t,v});
+  c.m.forEach(x=>{const[d,v]=x.split('|');let i=m.indexOf(x);if(i<0&&d)i=m.indexOf('|'+v);if(i>=0)return void m.splice(i,1);add(/^н/i.test(v)?'пропуск':'текущая',v);if(d)o[o.length-1].d=dt(d).toLocaleDateString('ru',{day:'numeric',month:'long'})});
+  [['r1','РК 1'],['r2','РК 2'],['e',exN(k)]].forEach(([f,t])=>{if(c[f]!=null&&c[f]!==w[f])add(t,f2(c[f]))})});return o}
+function gnV(){const l=gnL();if(!l.length)return'';const by={};l.forEach(x=>(by[x.k]=by[x.k]||[]).push(x.v));const ab=l.every(x=>x.t==='пропуск');
+ return`<div class="gnl"><details><summary><b>${ab?'Новые пропуски':'Новые оценки'}: ${l.length}</b><span>${Object.keys(by).map(k=>esc(S[k].short+' '+by[k].join(', '))).join(' · ')}</span><i class="bx bx-chevron-down"></i></summary><ul>${l.map(x=>`<li><span>${esc(phM()?S[x.k].short:S[x.k].name)}</span><small>${x.t}${x.d?', '+x.d:''}</small><b class="num ${x.t==='пропуск'?'r':gMc(num0(x.v))}">${esc(x.v)}</b></li>`).join('')}</ul></details><button data-a="gnx" aria-label="Убрать, я посмотрел" title="Убрать"><i class="bx bx-x"></i></button></div>`}
+AC.gnx=()=>{store('gse',gnC());$$('.gnl').forEach(x=>x.remove())};
+PG.gra=()=>graM()==='sp'?`<div class="gsp"><header><h1>Оценки</h1>${gBar()}</header>${gnV()}${sumG()}<div class="gsg">${SUBS.map(gSp).join('')}</div>${gpB()}</div>`:shell(bc('Журнал обучающегося')+`<div class="card jcrd"><div class="fl2"><p class="fx1"><span>Год:</span><b>${GI.year||2026}</b></p><p class="fx1"><span>Академический период:</span><b>${trT()}</b></p>${gBar()}</div>${gnV()}${sumG()}<div class="jr">${SUBS.map(gPlat).join('')}</div>${gpB()}</div>`);
 const num0=v=>{v=String(v==null?'':v).replace(',','.').trim();return v===''||!/^\d+(\.\d+)?$/.test(v)?null:Math.max(0,Math.min(100,r2(+v)))};
 /* сохранить клетку, не теряя фокус в соседней */
 function setG(k,f,v){const G=gr(),g=G[k]=G[k]||{};if(v==null)delete g[f];else g[f]=v;if(!Object.keys(g).length)delete G[k];store('gr',G);setTimeout(()=>reG(k),0);if(R3)R3.redo()}
@@ -84,13 +94,15 @@ async function readProg(t){t=String(t).trim();const m=t.match(/studyplay-(grades
 /* оценки остаются только в этом браузере */
 /* то, что есть в Platonus, главнее. Своё, вписанное руками, остаётся только там, где в Platonus пусто или ещё 0. store('grp'): что взяли в прошлый раз */
 function grImp(d){const G=gr(),P=store('grp')||{},DT=store('grd')||{},hit={},miss=[];let old=0;
+ /* первый раз: всё, что было до этой загрузки, уже видели; если не было ничего, новым не считаем и это */
+ const g1=!store('gse');if(g1&&Object.keys(P).length)store('gse',gnC());
  [].concat(d.subjects||[]).forEach(s=>{const x=s.exams||{},ks=Object.keys(x),by=re=>{const y=ks.find(y=>re.test(y.trim()));return y==null?null:num0(x[y])},ek=ks.find(y=>/^экз/i.test(y.trim()))||ks.find(y=>!/^(ср|рк|рейт|итог)/i.test(y.trim())&&num0(x[y])!=null),m=[].concat(s.current||[]).map(c=>num0(c&&c.mark)).filter(v=>v!=null),p={c:by(/^ср/i),r1:by(/^рк\s*1/i),r2:by(/^рк\s*2/i),e:ek?num0(x[ek]):null};
   if(p.e===0&&!/^экз/i.test(ek.trim()))p.e=null;if(m.length)p.m=m;if(!m.length&&Object.values(p).every(v=>v==null))return;const[k,q]=kMatch(s.subject);if(pastK(s.subject))return void old++;if(!k)return void miss.push(s.subject);if(!hit[k]||hit[k].q<q)hit[k]={q,p,l:[].concat(s.current||[]).filter(c=>c&&/^\d{4}-\d\d-\d\d/.test(c.date||'')&&String(c.mark==null?'':c.mark).trim()).map(c=>[c.date.slice(0,10),String(c.type||'').slice(0,60),String(c.mark).trim().slice(0,8)]).sort((a,b)=>a[0]<b[0]?-1:1)}});
  Object.keys(hit).forEach(k=>{const p=hit[k].p,o=G[k]||{},l=P[k]||{},g={},cs=x=>JSON.stringify([x.m||null,x.c==null?null:x.c]),me=((o.m||[]).length||o.c!=null)&&cs(o)!==l.mc;
   if(p.m)g.m=p.m;else if(p.c!=null&&(p.c||!me))g.c=p.c;else if(me){if(o.m)g.m=o.m;else g.c=o.c}
   ['r1','r2','e'].forEach(f=>{const own=o[f]!=null&&o[f]!==l[f],v=p[f]==null||p[f]===0&&own?own?o[f]:null:p[f];if(v!=null)g[f]=v});
   if(hit[k].l.length)DT[k]=hit[k].l;G[k]=g;P[k]={r1:p.r1,r2:p.r2,e:p.e,mc:p.m||p.c!=null?cs(g):''}});
- store('gr',G);store('grp',P);store('grd',DT);return{n:Object.keys(hit).length,miss,old}}
+ store('gr',G);store('grp',P);store('grd',DT);if(g1&&!store('gse'))store('gse',gnC());return{n:Object.keys(hit).length,miss,old}}
 /* q: тихо, для автообновления. Возвращает nw: что появилось нового */
 async function importText(t,q){
  let d;const G0=JSON.parse(JSON.stringify(gr())),W0=JSON.stringify(store('ttw')||{});try{d=await readProg(t);if(!d||!/^studyplay-/.test(d.format))throw 0}catch(e){if(!q)toast('Это не данные программы «Сборщик»');return false}

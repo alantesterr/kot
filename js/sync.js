@@ -4,7 +4,7 @@
    2) Через свой ЗАКРЫТЫЙ репозиторий GitHub, сам, в обе стороны: Админ → «Мой телефон».
       progress.json это всё из localStorage, t/<номер>.json свои тесты, f/<номер> файлы из тумбочки.
    Токен и ключ ИИ никуда не уходят. store('gs') {repo,tok,br}: подключение. db('sybase') {sha,ls}: что было при прошлой сверке */
-const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons|ownr|xsd|xc)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull','xlk'],SYAT={gor:0,gr:2,grd:1,grp:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0,msch:0,msub:0,nts:1};
+const SYX=/^(key|gh|gs|adm|z|mode|pv|phv|au|aul|pm|syt|sys|lastS|aiu|kons|ownr|xsd|xc)$/,SYD=['z','zs','open','hq','anim','snow','gar','peek','kcat','kfind','kfull','xlk'],SYAT={gor:0,gr:2,grd:1,grp:1,gse:1,rp:2,zs:1,ttw:1,trn:0,ttx:0,ql:0,hbo:0,mnp:0,mnc:0,msch:0,msub:0,nts:1};
 const FMX=25*1048576;
 let syN=0,syB=0,syD=0,syTm,syP='',syFl=0;
 /* зовёт store() при каждой записи */
