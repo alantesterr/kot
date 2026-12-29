@@ -46,6 +46,7 @@ async function memTx(f,far){let t=await db('txt:'+f.i).catch(()=>null);if(t!=nul
 async function memB(on){if(MB)return MB;if(mbP)return mbP;return mbP=(async()=>{const o=[],add=(s,k,t,x)=>{const n=norm(t);if(n)o.push({s,k,t,n:' '+norm(s)+' '+n,...x})};await loadTX();
  TX.forEach(x=>x.q?add(x.l.split('. Ответ')[0],x.k,x.w+'\nВерный ответ: '+x.l.split('Ответ: ').slice(1).join('Ответ: ')+(x.y?'\n'+plain(x.y).slice(0,500):''),{q:1}):cutC(x.w).forEach(t=>add('Лекция. '+x.l,x.k,t)));
  for(const x of ownL())try{(await oQ(x.id)||[]).forEach(q=>add('Свой тест «'+x.name+'»',x.k,plain(q.q)+'\nВерный ответ: '+(q.key||q.v.slice(0,q.n||1).map(plain).join('; '))+(q.why?'\n'+plain(q.why).slice(0,400):''),{q:1}))}catch(e){}
+ {const N=nts();lkL().forEach(i=>cutC((N[i].x||N[i].r||'').replace(/```svg[\s\S]*?```/g,'')).forEach(t=>add('Моя лекция «'+(N[i].t||'Лекция')+'»',N[i].k,t)))}
  const F=memF();mbT=F.length;mbN=0;for(const f of F){const t=await memTx(f);mbN++;if(on&&mbN%5===0)on(mbN,mbT);if(t)cutC(t).forEach(c=>add('Файл «'+f.n+'»',f.k,c,{f:f.i}))}
  mbP=null;return MB=o})().catch(e=>{mbP=null;throw e})}
 const STW=new Set('что как это для или при его она они все чем где кто чего если есть был была были нет про под над the and for are with what how'.split(' '));

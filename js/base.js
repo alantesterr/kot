@@ -80,10 +80,12 @@ const order=()=>ACT.map(s=>s.k).sort((a,b)=>{const so=store('so');if(so){const n
 
 /* ===== текст конспектов ===== */
 const inl=t=>esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1">').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*\*/g,'');
+/* рисунок от помощника: показываем картинкой, внутри неё скрипты и чужие ссылки не работают */
+const svgI=t=>{const m=String(t).match(/<svg[\s\S]*<\/svg>/i);if(!m)return'<p class="mu">Рисую</p>';let x=m[0];if(!/\sxmlns=/.test(x.slice(0,x.indexOf('>'))))x=x.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');const n=(x.match(/<title[^>]*>([^<]*)/)||[])[1]||'Рисунок';return`<figure class="svi"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}" alt="${esc(n.replace(/&\w+;/g,' '))}"></figure>`};
 function md(src){
  const L=String(src).replace(/\r/g,'').split('\n'),o=[];let i=0;
  while(i<L.length){const s=L[i];
-  if(/^\s*```/.test(s)){const b=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))b.push(L[i++]);i++;o.push('<pre>'+esc(b.join('\n'))+'</pre>');continue}
+  if(/^\s*```/.test(s)){const b=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))b.push(L[i++]);i++;if(/^\s*```\s*svg/i.test(s)||/^\s*<svg[\s>]/i.test(b[0]||'')){o.push(svgI(b.join('\n')));continue}o.push('<pre>'+esc(b.join('\n'))+'</pre>');continue}
   if(/^\s*\|/.test(s)){const r=[];while(i<L.length&&/^\s*\|/.test(L[i]))r.push(L[i++]);const cells=x=>x.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>inl(c.trim().replace(/\\\|/g,'|')));const hd=r[1]&&/^[\s|:\-]+$/.test(r[1]);
    o.push('<div class="tw"><table>'+r.map((x,n)=>hd&&n===1?'':'<tr>'+cells(x).map(c=>hd&&n===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')+'</tr>').join('')+'</table></div>');continue}
   if(/^\s*[-•]\s+/.test(s)){const b=[];while(i<L.length&&/^\s*[-•]\s+/.test(L[i]))b.push('<li>'+inl(L[i++].replace(/^\s*[-•]\s+/,''))+'</li>');o.push('<ul>'+b.join('')+'</ul>');continue}

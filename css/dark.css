@@ -407,6 +407,25 @@ header+.sbo{border-top:0}
 .mdq small{color:#b8c0c8}
 .sml li{border-top:1px solid var(--ln)}
 .sml small{color:var(--mut)}
+.ppt{border:1px solid transparent;color:inherit}
+.ppt:hover{border-color:#9fb0c0}
+.ppt>i{background:color-mix(in srgb,var(--c) 13%,#1e1e1e);color:color-mix(in srgb,var(--c) 45%,#fff)}
+.ppt b{color:#d3d8dd}
+.ppt small{color:var(--mut)}
+.ppt u{color:var(--mut)}
+.ppt em,.f1 .fnw{background:var(--red);color:#fff}
+.fds button{border:1px solid #404a54;background:#1e1e1e;color:#d3d8dd}
+.fds button:hover{border-color:#4e5968}
+.fds [aria-current]{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
+.lkd{border:2px dashed #414c57}
+.lkd.on{border-color:#1a6a94;background:#161b1d}
+.lkp img{border:1px solid var(--ln);background:#1e1e1e}
+.lkp figure>i{color:#64c4f7;border:1px solid var(--ln)}
+.lkp figcaption{color:var(--mut)}
+.lkp figure button{border:0;background:rgba(23,26,31,0.72);color:#fff}
+.lkh{border-top:1px solid var(--ln)}
+.lkq{background:#39321d;color:inherit}
+.svi img{background:#1e1e1e;border:1px solid #3b444e}
 #toast{background:var(--teal);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #bub{background:#1e1e1e;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 #pan{background:#1e1e1e;box-shadow:0 16px 50px rgba(10,30,30,.45)}

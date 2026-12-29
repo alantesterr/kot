@@ -1,10 +1,10 @@
 'use strict';
 /* Переходы между разделами, нажатия, запуск */
-const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les','kons'].concat(typeof XPL==='undefined'?[]:XPL),live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1];
+const PLT=['home','own','tst','hw','umk','map','cal','plan','tran','aud','set','fil','les','kons'].concat(typeof XPL==='undefined'?[]:XPL),live=()=>page==='run'&&Z&&!Z.done,isRead=()=>page==='sub'&&!!arg[1]&&!ppN(arg[1]);
 const LVT=window.TB?'Идёт тест. Выйти можно через меню, ответы сохранятся':'Идёт тест. Выйти можно кнопкой «'+HOMN+'», ответы сохранятся';
 let dn=0;
 /* боковое меню есть везде; pl это страницы со шрифтом и шапкой Platonus */
-function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&!arg[1]||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();railC();koPl()}
+function chrome(){const c=document.body.classList,p=page;c.toggle('pl',PLT.includes(p)||p==='sub'&&(!arg[1]||!!ppN(arg[1]))||p==='lek'&&!(arg[0]&&nts()[arg[0]]&&arg[1]!=='ed')||p==='gra'&&graM()!=='sp'||p==='run'&&SET.test!=='sp');c.toggle('pg',!!p);lookS();railC();koPl()}
 async function draw(keep){
  const n=++dn,el=$('#page'),r=PG[page](arg);let h=r;
  if(r&&r.then){if(!keep)el.innerHTML=wait;try{h=await r}catch(e){console.error(e);h=emp('Не загрузилось','Проверь интернет и открой ещё раз.')}if(n!==dn)return}
@@ -64,8 +64,8 @@ document.addEventListener('keydown',e=>{
  if(live()){if(Z.all)return;if(d){e.preventDefault();AC.q({i:Z.i+d})}else if(e.key==='Enter'&&!/^(BUTTON|A)$/.test(tg.tagName)){e.preventDefault();Z.i<Z.ids.length-1?AC.q({i:Z.i+1}):AC.fin()}else{const r=$$('.qa input')[e.key-1];if(r&&!r.disabled)r.click()}return}
  if(d&&page==='sch'){e.preventDefault();if(schM()==='shk'&&shkV==='day'){const n=dayI+d;if(n>=0&&n<6)return AC.dayi({v:n});const w=WK[WK.indexOf(week)+d];if(w){AC.wk({w});dayI=d>0?0:5;draw(1)}}else AC.wk({w:WK[WK.indexOf(week)+d]});return}});
 /* файлы можно бросить куда угодно: в «Тестах» это вопросы, в остальных местах они ложатся в тумбочку */
-['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='sub'?$('.sbv .lbs')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;if(page==='ed'&&xo('xed'))return QE&&/^image\//.test(l[0].type)?qePi(l[0]):edIm(l[0],!!(arg[0]&&ED));
- if($('#hwf')&&$('#dlg').open){hwP.push(...l);return hwPl()}if(page==='hw'){hwP=l;return hwDlg(arg[0])}
+['dragover','drop','dragleave'].forEach(n=>document.addEventListener(n,async e=>{const o=page==='fil'?$('.flc'):page==='lek'?$('#lkd'):page==='sub'?$('.sbv .lbs')||$('.sbv')||$('.sheet'):$('#drop');if(n!=='dragleave')e.preventDefault();if(o)o.classList.toggle('on',n==='dragover');const l=n==='drop'?[...e.dataTransfer.files]:[];if(!l.length||page==='adm'||live())return;if(page==='ed'&&xo('xed'))return QE&&/^image\//.test(l[0].type)?qePi(l[0]):edIm(l[0],!!(arg[0]&&ED));
+ if($('#hwf')&&$('#dlg').open){hwP.push(...l);return hwPl()}if(page==='lek'||page==='sub'&&arg[1]==='lek'){if(page==='sub'){lkN(arg[0]);lkAd(l);return go('lek/new/'+arg[0])}lkRd();lkAd(l);return path.startsWith('lek/new')?draw(1):go('lek/new')}if(page==='hw'){hwP=l;return hwDlg(arg[0])}
  if(page==='tst'||page==='own'){if(!/\.(txt|docx?|mhtml?)$/i.test(l[0].name))return toast('Для теста подходят .docx, .doc и .txt');return addOwn(l[0].name,await l[0].arrayBuffer())}const k=intoD(l[0]);if(page!=='fil'&&page!=='sub')await go('fil/'+k);addF(l,k)}));
 setInterval(()=>{if(page==='sch'&&!$('#pop').classList.contains('on'))draw(1)},60000);
 addEventListener('beforeunload',saveZ);

@@ -87,7 +87,7 @@ const SYS=()=>`Ты «Кот учёный», помощник на учебно�
 - Расчёт показывай целиком, каждый шаг с новой строки, и в конце проверь ответ обратным действием. Код давай рабочий и короткий, с пояснением важных строк.
 - Человек не понял: не повторяй то же самое, а объясни другим способом, ещё проще, с другим примером.
 - Вопрос неясный: ответь на самый вероятный смысл и одной фразой скажи, как ты его понял.
-- Сайт показывает **жирный**, списки через «- », таблицы через | и код в тройных кавычках. LaTeX не показывает, формулы пиши обычным текстом. Жирным выделяй только самое главное.
+- Сайт показывает **жирный**, списки через «- », таблицы через | и код в тройных кавычках. LaTeX не показывает, формулы пиши обычным текстом. Когда понятнее показать (схема, график, устройство, порядок действий) или просят нарисовать, вставь рисунок блоком \`\`\`svg: один <svg> с viewBox="0 0 640 360", белый фон, простые фигуры, подписи по-русски от 18 пикселей, текст не налезает и не выходит за край, без скриптов и ссылок. Жирным выделяй только самое главное.
 - Не уверен, так и скажи. Не выдумывай номера страниц, даты, баллы и цитаты.
 ${aiSt()}
 Откуда брать
@@ -116,8 +116,8 @@ const AIS={search_materials:'Ищу в материалах',read_file:'Чита
 /* сами умения. me.b: кнопки под ответом */
 const AIX={
  async search_materials(a){const l=memFind(await memB(),str(a.query,'query'),sK(a.subject),5);return l.length?l.map(x=>`[${x.s}]\n${x.t.slice(0,900)}`).join('\n\n'):'Ничего не нашлось.'},
- async read_file(a){const n=norm(str(a.name,'name').replace(/\.\w+$/,'')),w=stm(n),p=Math.max(1,a.part|0||1),hit=x=>{const y=norm(x);return y.includes(n)?2:w.length&&w.every(z=>y.includes(z))?1:0},F=memF().map(f=>[hit(f.n),f]).filter(x=>x[0]).sort((x,y)=>y[0]-x[0])[0];let t='',s='';
-  if(F){s='Файл «'+F[1].n+'»';t=await memTx(F[1],1);if(!t)return s+': текста внутри нет, только картинки. Попроси студента приложить нужную страницу скрепкой.'}else{await loadTX();const g=TX.filter(x=>!x.q&&hit(x.l));if(!g.length)return'Такого файла или темы нет. Посмотри названия: site_data, what=files.';const l=g[0].l;s=l;t=TX.filter(x=>x.l===l).map(x=>x.w).join('\n\n')}
+ async read_file(a){const n=norm(str(a.name,'name').replace(/\.\w+$/,'')),w=stm(n),p=Math.max(1,a.part|0||1),hit=x=>{const y=norm(x);return y.includes(n)?2:w.length&&w.every(z=>y.includes(z))?1:0};let F=memF().map(f=>[hit(f.n),f]).filter(x=>x[0]).sort((x,y)=>y[0]-x[0])[0],t='',s='';
+  if(F){s='Файл «'+F[1].n+'»';t=await memTx(F[1],1);if(!t)return s+': текста внутри нет, только картинки. Попроси студента приложить нужную страницу скрепкой.'}else if((F=lkL().find(i=>hit(nts()[i].t||'')))){const q=nts()[F];s='Моя лекция «'+q.t+'»';t=(q.x||q.r||'').replace(/```svg[\s\S]*?```/g,'')}else{await loadTX();const g=TX.filter(x=>!x.q&&hit(x.l));if(!g.length)return'Такого файла или темы нет. Посмотри названия: site_data, what=files.';const l=g[0].l;s=l;t=TX.filter(x=>x.l===l).map(x=>x.w).join('\n\n')}
   const N=Math.max(1,Math.ceil(t.length/6000));return p>N?`${s}: всего частей ${N}`:`${s}, часть ${p} из ${N}\n${t.slice((p-1)*6000,p*6000)}`},
  site_data(a){if(!aiGr()&&/^(grades|gpa)$/.test(a.what))return'Оценки и GPA тебе не передаются: студент это не включал. Скажи, что посмотреть их можно в разделе «Оценки», а разрешить в Настройках помощника.';const k=sK(a.subject),G=gr(),L=k?[S[k]]:SUBS;switch(a.what){
   case'schedule':return[0,1,2,3,4,5,6].map(i=>noT(dayT(dt(iso(new Date()),i)))).join('\n');
@@ -127,7 +127,7 @@ const AIX={
   case'mistakes':return aiErr(k);
   case'homework':return hwL(k||undefined).filter(h=>!h.ok).map(h=>`${h.subject||''}: ${h.text}${h.due?', до '+h.due:''}`).join('\n')||'Невыполненных заданий нет.';
   case'progress':return(k?[S[k]]:ACT).map(s=>`${s.name}: прочитано тем ${readT(s.k).length} из ${s.topics.length} (не прочитаны: ${s.topics.filter(t=>!readT(s.k).includes(t.n)).map(t=>t.n+'. '+t.t).join('; ')||'нет'}), ошибок накоплено ${errs(s.k).length}`).join('\n');
-  case'files':return fls().f.filter(f=>!k||f.k===k).map(f=>`${dirN(f.k)}: ${f.n}`).slice(0,150).join('\n')||'Файлов нет.'}throw new Error('Такого нет')},
+  case'files':return fls().f.filter(f=>!k||f.k===k).map(f=>`${dirN(f.k)}${S[f.k]&&ppN(fdF(f))?', '+ppN(fdF(f)):''}: ${f.n}`).slice(0,150).concat(lkL(k||undefined).map(i=>`${S[nts()[i].k]?S[nts()[i].k].short:'Без предмета'}, Мои лекции: ${nts()[i].t}`)).join('\n')||'Файлов нет.'}throw new Error('Такого нет')},
  async open_page(a,me){if(live())return'Идёт тест, страницу сейчас не меняю.';const k=sK(a.subject),t={schedule:'sch',grades:'gra',gpa:'tran',tests:'tst',homework:'hw',files:'fil',subject:k?'sub/'+k+(a.topic&&S[k].topics.some(t=>t.n===a.topic)?'/lec/'+a.topic:''):'sub'}[a.page];if(!t)throw new Error('Нет такой страницы');await go(t);$('#pan').classList.add('on');return'Открыто.'},
  add_homework(a,me){const k=sK(a.subject),h={subject:k?S[k].name:'',text:str(a.text,'text').slice(0,300),due:/^\d{4}-\d\d-\d\d$/.test(a.due||'')?a.due:'',kind:''};if(!hwL().some(x=>x.id===hwId(h)))store('hw',(store('hw')||[]).concat(h));me.b.push(['Открыть задания','data-go="hw"']);return'Записано.'},
  async make_test(a,me){const nm=str(a.name,'name').slice(0,80).replace(/[\\/:*?"<>|]/g,' '),c=t=>String(t==null?'':t).trim();if(!Array.isArray(a.questions)||!a.questions.length)throw new Error('Нет вопросов');const q=a.questions.map(x=>({q:c(x.q),v:[c(x.right),...(Array.isArray(x.wrong)?x.wrong:[]).map(c)].filter(Boolean),why:c(x.why)})).filter(x=>x.q&&x.v.length>1&&new Set(x.v).size===x.v.length);if(!q.length)throw new Error('В вопросах нет вариантов');
@@ -159,7 +159,7 @@ const scrP=/^(sub|tst|own|les|sch|hw|umk|cal|run)$/;
 /* ===== что сейчас на экране ===== */
 const qCtx=(i,z=Z)=>{const q=z.Q[i],a=z.a[i];return`Тренировочный тест «${z.name}», вопрос:\n${plain(q.q)}\n${q.key?'Верный ответ: '+q.key:q.v.map((v,j)=>`${j<qn(q)?'[верный] ':'- '}${plain(v)}`).join('\n')}${ansd(i)?`\nСтудент выбрал: ${q.key?a:[].concat(a).map(j=>plain(q.v[j])).join('; ')}`:'\nСтудент ещё не ответил.'}${q.why?`\nОбъяснение на сайте: ${plain(q.why)}`:''}`};
 function ctx(){const c=ctx0();if(!SET.aiscr||!scrP.test(page)||page==='run'&&Z&&!Z.done&&!Z.all||page==='sub'&&arg[2]&&$('#art')||aiF.some(f=>f.n==='Экран'))return c;const t=scrT($('#page'),1).slice(0,3000);return t?c+'\nСейчас на экране видно:\n'+t:c}
-function ctx0(){if(page==='run'&&Z&&!Z.done)return qCtx(qI());if(page==='sub'&&arg[2]&&$('#art'))return`Открыто: ${S[arg[0]].name} (${arg[0]}), тема ${arg[2]}\n`+$('#art').innerText.slice(0,9000);if(page==='sub'&&arg[0]&&S[arg[0]])return'Открыт предмет: '+S[arg[0]].name+` (${arg[0]}). Темы: `+S[arg[0]].topics.map(t=>t.n+'. '+t.t).join('; ');return page?'Открыта страница «'+noT(ttlP()||'')+'».':''}
+function ctx0(){if(page==='run'&&Z&&!Z.done)return qCtx(qI());if(page==='sub'&&arg[2]&&$('#art'))return`Открыто: ${S[arg[0]].name} (${arg[0]}), тема ${arg[2]}\n`+$('#art').innerText.slice(0,9000);if(page==='sub'&&arg[0]&&S[arg[0]])return'Открыт предмет: '+S[arg[0]].name+` (${arg[0]}). Темы: `+S[arg[0]].topics.map(t=>t.n+'. '+t.t).join('; ')+fdX(arg[0],arg[1]);if(page==='lek'&&nts()[arg[0]]){const n=nts()[arg[0]];return`Открыта лекция студента «${n.t}»${S[n.k]?', '+S[n.k].name:''}:\n`+(n.x||n.r||'').replace(/```svg[\s\S]*?```/g,'').slice(0,9000)}return page?'Открыта страница «'+noT(ttlP()||'')+'».':''}
 
 /* ===== Gemini: бесплатный ключ Google. Разговор хранится как для Claude, перед отправкой переводится. g у ответа: части Gemini как пришли, с подписями */
 const gE=t=>Object.assign(new Error(t),{g:1});
